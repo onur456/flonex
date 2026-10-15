@@ -200,6 +200,7 @@ export interface ShopifyCatalogProduct {
   handle: string;
   description: string;
   imageUrl: string | null;
+  featuredMediaId: string | null;
   price: string | null;
   currency: string | null;
   has3d: boolean;
@@ -284,6 +285,7 @@ const PRODUCTS_QUERY = `
           handle
           description
           featuredImage { url altText }
+          featuredMedia { id }
           priceRangeV2 {
             minVariantPrice { amount currencyCode }
           }
@@ -313,6 +315,7 @@ export async function listShopifyProducts(
           handle?: string | null;
           description?: string | null;
           featuredImage?: { url?: string | null } | null;
+          featuredMedia?: { id?: string | null } | null;
           priceRangeV2?: {
             minVariantPrice?: { amount?: string | null; currencyCode?: string | null } | null;
           } | null;
@@ -331,6 +334,7 @@ export async function listShopifyProducts(
     handle: node.handle || "",
     description: node.description || "",
     imageUrl: node.featuredImage?.url || null,
+    featuredMediaId: node.featuredMedia?.id || null,
     price: node.priceRangeV2?.minVariantPrice?.amount || null,
     currency: node.priceRangeV2?.minVariantPrice?.currencyCode || null,
     has3d: Boolean(
@@ -489,4 +493,116 @@ export async function publishToShopify(
   }
 
   return { productId: product.id, title: product.title };
+}
+
+export interface ShopifyProductImage {
+  productId: string;
+  title: string;
+  imageUrl: string | null;
+  mediaId: string | null;
+}
+
+const PRODUCT_IMAGE_QUERY = `
+  query ProductImage($id: ID!) {
+    product(id: $id) {
+      id
+      title
+      featuredImage { url }
+      featuredMedia { id }
+    }
+  }
+`;
+
+export async function getShopifyProductImage(
+  shopDomain: string,
+  accessToken: string,
+  productId: string
+): Promise<ShopifyProductImage | null> {
+  const data = await shopifyGraphql<{
+    product: {
+      id: string;
+      title: string;
+      featuredImage?: { url?: string | null } | null;
+      featuredMedia?: { id?: string | null } | null;
+    } | null;
+  }>(shopDomain, accessToken, PRODUCT_IMAGE_QUERY, { id: productId });
+
+  if (!data.product) return null;
+
+  return {
+    productId: data.product.id,
+    title: data.product.title,
+    imageUrl: data.product.featuredImage?.url || null,
+    mediaId: data.product.featuredMedia?.id || null,
+  };
+}
+
+const PRODUCT_CREATE_IMAGE_MEDIA = `
+  mutation ProductCreateImageMedia($productId: ID!, $media: [CreateMediaInput!]!) {
+    productCreateMedia(productId: $productId, media: $media) {
+      media { id }
+      mediaUserErrors { field message }
+    }
+  }
+`;
+
+const PRODUCT_REORDER_MEDIA = `
+  mutation ProductReorderMedia($id: ID!, $moves: [MoveInput!]!) {
+    productReorderMedia(id: $id, moves: $moves) {
+      job { id }
+      mediaUserErrors { field message }
+    }
+  }
+`;
+
+/**
+ * Делает картинку главной (первой) у товара. Если у картинки ещё нет media в
+ * Shopify, она загружается по URL. Возвращает id media, чтобы повторное
+ * применение не создавало дубликат.
+ */
+export async function setShopifyFeaturedImage(input: {
+  shopDomain: string;
+  accessToken: string;
+  productId: string;
+  imageUrl: string;
+  mediaId: string | null;
+  alt?: string;
+}): Promise<{ mediaId: string }> {
+  let mediaId = input.mediaId;
+
+  if (!mediaId) {
+    const created = await shopifyGraphql<{
+      productCreateMedia: {
+        media: Array<{ id: string }> | null;
+        mediaUserErrors?: UserError[];
+      };
+    }>(input.shopDomain, input.accessToken, PRODUCT_CREATE_IMAGE_MEDIA, {
+      productId: input.productId,
+      media: [
+        {
+          originalSource: input.imageUrl,
+          mediaContentType: "IMAGE",
+          alt: input.alt,
+        },
+      ],
+    });
+
+    const createError = firstUserError(created.productCreateMedia.mediaUserErrors);
+    if (createError) throw new Error(createError);
+
+    mediaId = created.productCreateMedia.media?.[0]?.id ?? null;
+    if (!mediaId) throw new Error("Shopify не вернул id загруженной картинки");
+  }
+
+  const reordered = await shopifyGraphql<{
+    productReorderMedia: { mediaUserErrors?: UserError[] };
+  }>(input.shopDomain, input.accessToken, PRODUCT_REORDER_MEDIA, {
+    id: input.productId,
+    moves: [{ id: mediaId, newPosition: "0" }],
+  });
+
+  const reorderError = firstUserError(reordered.productReorderMedia.mediaUserErrors);
+  if (reorderError) throw new Error(reorderError);
+
+  return { mediaId };
 }

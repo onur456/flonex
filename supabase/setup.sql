@@ -356,3 +356,80 @@ create policy "Users can read own shopify stores"
 revoke insert, update, delete on public.shopify_stores from anon, authenticated;
 grant select on public.shopify_stores to authenticated;
 
+
+-- Image A/B tests. Variant A is usually the product's current Shopify image,
+-- variant B a FLONEX generation. Tests are written only by the server
+-- (service_role), which also owns the Shopify token used to apply the winner.
+create table if not exists public.product_ab_tests (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  shop_domain text not null,
+  product_id text not null,
+  product_title text not null,
+  variant_a_image_url text not null,
+  variant_a_media_id text,
+  variant_b_image_url text not null,
+  variant_b_media_id text,
+  duration_days integer not null,
+  status text not null default 'active',
+  winner text,
+  started_at timestamptz not null default now(),
+  ends_at timestamptz not null,
+  applied_at timestamptz,
+  created_at timestamptz not null default now(),
+  constraint product_ab_tests_status_check check (status in ('active', 'completed')),
+  constraint product_ab_tests_winner_check check (winner is null or winner in ('A', 'B')),
+  constraint product_ab_tests_duration_check check (duration_days between 1 and 90),
+  constraint product_ab_tests_variants_differ check (variant_a_image_url <> variant_b_image_url)
+);
+
+-- Two simultaneous tests on one product would split the same traffic.
+create unique index if not exists product_ab_tests_one_active_per_product
+  on public.product_ab_tests (user_id, shop_domain, product_id)
+  where status = 'active';
+
+create index if not exists product_ab_tests_user_created_idx
+  on public.product_ab_tests (user_id, created_at desc);
+
+alter table public.product_ab_tests enable row level security;
+
+drop policy if exists "Users can read own ab tests" on public.product_ab_tests;
+create policy "Users can read own ab tests"
+  on public.product_ab_tests for select
+  using (auth.uid() = user_id);
+
+revoke insert, update, delete on public.product_ab_tests from anon, authenticated;
+grant select on public.product_ab_tests to authenticated;
+
+-- One row per window in which a variant was the live product image.
+-- The rotation job swaps the image and fills the counters for its window.
+create table if not exists public.test_rotations (
+  id uuid default gen_random_uuid() primary key,
+  test_id uuid not null references public.product_ab_tests(id) on delete cascade,
+  variant text not null,
+  started_at timestamptz not null default now(),
+  ended_at timestamptz,
+  impressions integer not null default 0,
+  clicks integer not null default 0,
+  orders integer not null default 0,
+  constraint test_rotations_variant_check check (variant in ('A', 'B')),
+  constraint test_rotations_counters_check check (impressions >= 0 and clicks >= 0 and orders >= 0)
+);
+
+create index if not exists test_rotations_test_idx
+  on public.test_rotations (test_id, started_at);
+
+alter table public.test_rotations enable row level security;
+
+drop policy if exists "Users can read own test rotations" on public.test_rotations;
+create policy "Users can read own test rotations"
+  on public.test_rotations for select
+  using (
+    exists (
+      select 1 from public.product_ab_tests t
+      where t.id = test_rotations.test_id and t.user_id = auth.uid()
+    )
+  );
+
+revoke insert, update, delete on public.test_rotations from anon, authenticated;
+grant select on public.test_rotations to authenticated;

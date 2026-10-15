@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { ProductsStoresView } from "@/components/stores/ProductsStoresView";
+import { ABTestsView } from "@/components/ab-tests/ABTestsView";
 import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
@@ -59,7 +60,7 @@ interface GenerationItem {
 }
 
 /** Разделы сайдбара, у которых есть собственный рабочий экран. */
-type WorkspaceView = "create" | "stores" | "social" | "calendar";
+type WorkspaceView = "create" | "stores" | "ab-tests" | "social" | "calendar";
 
 const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string }> = {
   create: {
@@ -70,6 +71,10 @@ const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string
     title: "E-Commerce Stores",
     subtitle:
       "Connect your e-commerce platforms to automatically push AI generations directly to your store catalogs.",
+  },
+  "ab-tests": {
+    title: "A/B Tests & CTR",
+    subtitle: "Compare product images on live traffic and ship the winner to Shopify",
   },
   social: {
     title: "Social Auto-Publish",
@@ -82,7 +87,13 @@ const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string
 };
 
 function isWorkspaceView(value: string | null): value is WorkspaceView {
-  return value === "create" || value === "stores" || value === "social" || value === "calendar";
+  return (
+    value === "create" ||
+    value === "stores" ||
+    value === "ab-tests" ||
+    value === "social" ||
+    value === "calendar"
+  );
 }
 
 function workspacePath(view: WorkspaceView): string {
@@ -687,7 +698,12 @@ const [isUploading, setIsUploading] = useState(false);
               <Store className="w-4 h-4" />
               Products & Stores
             </GlassTabButton>
-            <GlassTabButton active={false} layoutId="sidebarActive" stretch disabled>
+            <GlassTabButton
+              active={activeView === "ab-tests"}
+              layoutId="sidebarActive"
+              stretch
+              onClick={() => openWorkspace("ab-tests")}
+            >
               <BarChart3 className="w-4 h-4" />
               A/B Tests & CTR
             </GlassTabButton>
@@ -817,6 +833,12 @@ const [isUploading, setIsUploading] = useState(false);
               productName={productName}
               notice={socialNotice}
             />
+          </div>
+        )}
+
+        {activeView === "ab-tests" && (
+          <div className="p-8 max-w-6xl mx-auto w-full">
+            <ABTestsView authReady={authReady} isSignedIn={Boolean(user)} />
           </div>
         )}
 
