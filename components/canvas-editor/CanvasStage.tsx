@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ImagePlus, Loader2 } from "lucide-react";
 import type { CanvasImage, CanvasTool } from "@/lib/canvasEditor";
@@ -20,6 +20,8 @@ interface CanvasStageProps {
   maskRef: Ref<MaskCanvasHandle>;
   onMaskChange: (hasMask: boolean) => void;
   runningLabel: string | null;
+  /** Кнопки выбора изображения на пустом холсте. */
+  emptyActions?: ReactNode;
 }
 
 const CHECKERBOARD = {
@@ -45,6 +47,7 @@ export function CanvasStage({
   maskRef,
   onMaskChange,
   runningLabel,
+  emptyActions,
 }: CanvasStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState<Size | null>(null);
@@ -74,7 +77,8 @@ export function CanvasStage({
               <ImagePlus className="w-5 h-5" />
             </div>
             <p className="text-sm font-medium text-slate-300">No image selected</p>
-            <p className="text-xs">Pick a generation below or upload a product photo</p>
+            <p className="text-xs">Upload a product photo or choose one of your FLONEX generations</p>
+            {emptyActions && <div className="mt-3">{emptyActions}</div>}
           </div>
         ) : (
           <div

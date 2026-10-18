@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { AlertTriangle, CheckCircle2, Download, ImageOff, Loader2, Redo2, Undo2, Upload } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Download, ImageOff, Loader2, Redo2, Undo2 } from "lucide-react";
+import { GenerationPickerModal } from "@/components/generations/GenerationPickerModal";
+import { ImageSourceButtons } from "@/components/generations/ImageSourceButtons";
 import { GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import {
   BADGE_LIBRARY,
@@ -114,7 +116,8 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
   const [exportedName, setExportedName] = useState<string | null>(null);
 
   const uploadUrlRef = useRef<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const closePicker = useCallback(() => setIsPickerOpen(false), []);
 
   const loadedImage = useLoadedImage(photo?.url ?? null);
   const preset = findPreset(doc.presetId);
@@ -205,6 +208,7 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
   }, [doc.elements, selectedId, updateElements]);
 
   useEffect(() => {
+    if (isPickerOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
       const mod = event.ctrlKey || event.metaKey;
@@ -255,7 +259,7 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedId, deleteSelected, duplicateSelected, updateElements, undo, redo]);
+  }, [isPickerOpen, selectedId, deleteSelected, duplicateSelected, updateElements, undo, redo]);
 
   const changeDocument = (patch: DocumentPatch) => {
     updateDoc((prev) => ({ ...prev, ...patch }), `doc:${Object.keys(patch).join(",")}`);
@@ -321,14 +325,17 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
     setExportedName(null);
   };
 
-  const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file || !file.type.startsWith("image/")) return;
+  const handleUpload = (file: File) => {
     if (uploadUrlRef.current) URL.revokeObjectURL(uploadUrlRef.current);
     const url = URL.createObjectURL(file);
     uploadUrlRef.current = url;
     selectPhoto({ url, label: file.name, source: "upload" });
+  };
+
+  const handlePickGeneration = (asset: GenerationAsset) => {
+    setGenerations((current) => (current.some((item) => item.id === asset.id) ? current : [asset, ...current]));
+    selectPhoto({ url: asset.url, label: asset.productName ?? "Generation", source: "generation" });
+    setIsPickerOpen(false);
   };
 
   const isPhotoLoading = Boolean(photo) && !loadedImage;
@@ -489,16 +496,9 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
           onDropItem={dropLibraryItem}
         />
 
-        <div className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1">
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="h-16 w-16 shrink-0 rounded-xl border border-dashed border-violet-900/50 bg-slate-950/40 flex flex-col items-center justify-center gap-1 text-[10px] text-slate-400 transition hover:border-violet-500/40 hover:text-slate-200"
-          >
-            <Upload className="w-4 h-4" />
-            Upload
-          </button>
-          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
+        <div className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1 [scrollbar-color:#4c1d95_transparent] [scrollbar-width:thin]">
+          <ImageSourceButtons onFile={handleUpload} onChooseGeneration={() => setIsPickerOpen(true)} />
+          <span className="mx-1 h-10 w-px shrink-0 bg-violet-900/40" aria-hidden />
 
           <button
             type="button"
@@ -574,6 +574,12 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
           onAddDiscountBadge={addDiscountBadge}
         />
       </aside>
+      <GenerationPickerModal
+        open={isPickerOpen}
+        onClose={closePicker}
+        onSelect={handlePickGeneration}
+        selectedUrl={photo?.url}
+      />
     </div>
   );
 }

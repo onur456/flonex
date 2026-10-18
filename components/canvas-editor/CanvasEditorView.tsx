@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
-import { Loader2, Maximize2, Paintbrush, Replace, Scissors, Upload, type LucideIcon } from "lucide-react";
+import { Loader2, Maximize2, Paintbrush, Replace, Scissors, type LucideIcon } from "lucide-react";
+import { GenerationPickerModal } from "@/components/generations/GenerationPickerModal";
+import { ImageSourceButtons } from "@/components/generations/ImageSourceButtons";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import {
   BRUSH_SIZE,
@@ -57,7 +59,8 @@ export function CanvasEditorView() {
   const maskRef = useRef<MaskCanvasHandle>(null);
   const abortRef = useRef<AbortController | null>(null);
   const uploadUrlRef = useRef<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const closePicker = useCallback(() => setIsPickerOpen(false), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -98,14 +101,23 @@ export function CanvasEditorView() {
     setError(null);
   };
 
-  const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file || !file.type.startsWith("image/")) return;
+  const handleUpload = (file: File) => {
     if (uploadUrlRef.current) URL.revokeObjectURL(uploadUrlRef.current);
     const url = URL.createObjectURL(file);
     uploadUrlRef.current = url;
     selectImage({ url, label: file.name, source: "upload" });
+  };
+
+  const handlePickGeneration = (asset: GenerationAsset) => {
+    setGenerations((current) => (current.some((item) => item.id === asset.id) ? current : [asset, ...current]));
+    selectImage({ url: asset.url, label: asset.productName ?? "Generation", source: "generation" });
+    setIsPickerOpen(false);
+  };
+
+  const imageSourceProps = {
+    onFile: handleUpload,
+    onChooseGeneration: () => setIsPickerOpen(true),
+    disabled: runningTool !== null,
   };
 
   const updateSettings = useCallback((patch: Partial<ToolSettings>) => {
@@ -212,19 +224,12 @@ export function CanvasEditorView() {
             maskRef={maskRef}
             onMaskChange={setHasMask}
             runningLabel={runningTool ? RUNNING_LABEL[runningTool] : null}
+            emptyActions={<ImageSourceButtons variant="hero" {...imageSourceProps} />}
           />
 
-          <div className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isRunning}
-              className="h-16 w-16 shrink-0 rounded-xl border border-dashed border-violet-900/50 bg-slate-950/40 flex flex-col items-center justify-center gap-1 text-[10px] text-slate-400 transition hover:border-violet-500/40 hover:text-slate-200 disabled:opacity-40"
-            >
-              <Upload className="w-4 h-4" />
-              Upload
-            </button>
-            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleUpload} className="hidden" />
+          <div className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1 [scrollbar-color:#4c1d95_transparent] [scrollbar-width:thin]">
+            <ImageSourceButtons {...imageSourceProps} />
+            <span className="mx-1 h-10 w-px shrink-0 bg-violet-900/40" aria-hidden />
 
             {image?.source === "upload" && (
               <button
@@ -288,6 +293,12 @@ export function CanvasEditorView() {
           />
         </aside>
       </div>
+      <GenerationPickerModal
+        open={isPickerOpen}
+        onClose={closePicker}
+        onSelect={handlePickGeneration}
+        selectedUrl={image?.url}
+      />
     </MotionConfig>
   );
 }
