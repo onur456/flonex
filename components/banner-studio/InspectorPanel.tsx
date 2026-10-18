@@ -1,17 +1,28 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowLeft, BadgePercent, BringToFront, Copy, MousePointerClick, Tag, Trash2, Type } from "lucide-react";
+import {
+  ArrowLeft,
+  BadgePercent,
+  BringToFront,
+  Copy,
+  MousePointerClick,
+  SendToBack,
+  Tag,
+  Trash2,
+  Type,
+} from "lucide-react";
 import {
   BACKGROUND_SWATCHES,
   BADGE_SHAPES,
   BANNER_FONTS,
   COLOR_SWATCHES,
   CURRENCIES,
-  ELEMENT_SIZE,
   IMAGE_DIM_MAX,
+  SHAPE_SIZE,
   TEXT_WEIGHTS,
   discountPercent,
+  elementSizeRange,
   formatPrice,
   type BadgeElement,
   type BannerDocument,
@@ -19,13 +30,17 @@ import {
   type CurrencyCode,
   type ImageFit,
   type PriceElement,
+  type ShapeElement,
   type TextElement,
 } from "@/lib/bannerStudio";
 import { BANNER_FONT_FAMILY } from "./fonts";
 
 type EditableFields<T> = Omit<T, "id" | "kind">;
 export type ElementPatch = Partial<
-  EditableFields<TextElement> & EditableFields<BadgeElement> & EditableFields<PriceElement>
+  EditableFields<TextElement> &
+    EditableFields<BadgeElement> &
+    EditableFields<PriceElement> &
+    EditableFields<ShapeElement>
 >;
 export type DocumentPatch = Partial<Omit<BannerDocument, "elements" | "presetId">>;
 
@@ -39,6 +54,7 @@ interface InspectorPanelProps {
   onDelete: () => void;
   onDuplicate: () => void;
   onBringToFront: () => void;
+  onSendToBack: () => void;
   onAddText: () => void;
   onAddPrice: () => void;
   onAddDiscountBadge: (percent: number) => void;
@@ -51,6 +67,7 @@ const ELEMENT_TITLES: Record<BannerElement["kind"], string> = {
   text: "Text layer",
   badge: "Badge",
   price: "Price tag",
+  shape: "Shape",
 };
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -237,8 +254,190 @@ function PriceGenerator({
   );
 }
 
+function RangeField({
+  label,
+  hint,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <Field label={label} hint={hint}>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="w-full accent-violet-500"
+      />
+    </Field>
+  );
+}
+
+function ShapeFields({ element, onChange }: { element: ShapeElement; onChange: (patch: ElementPatch) => void }) {
+  const height = element.size * element.aspect;
+  return (
+    <>
+      <Field label="Fill">
+        <ColorPicker label="Fill" value={element.color} swatches={COLOR_SWATCHES} onChange={(color) => onChange({ color })} />
+      </Field>
+      <RangeField
+        label="Width"
+        hint={`${element.size.toFixed(1)}%`}
+        min={SHAPE_SIZE.min}
+        max={SHAPE_SIZE.max}
+        step={0.5}
+        value={element.size}
+        onChange={(size) => onChange({ size, aspect: height / size })}
+      />
+      <RangeField
+        label="Height"
+        hint={`${height.toFixed(1)}%`}
+        min={0.3}
+        max={SHAPE_SIZE.max}
+        step={0.1}
+        value={height}
+        onChange={(next) => onChange({ aspect: next / element.size })}
+      />
+    </>
+  );
+}
+
+type TypedElement = TextElement | BadgeElement | PriceElement;
+
+function TypographyFields({
+  selected,
+  onElementChange,
+  onAddDiscountBadge,
+}: {
+  selected: TypedElement;
+  onElementChange: (patch: ElementPatch) => void;
+  onAddDiscountBadge: (percent: number) => void;
+}) {
+  const sizeRange = elementSizeRange(selected);
+  return (
+    <>
+      {selected.kind === "price" ? (
+        <PriceGenerator element={selected} onChange={onElementChange} onAddDiscountBadge={onAddDiscountBadge} />
+      ) : (
+        <Field label="Text">
+          {selected.kind === "text" ? (
+            <textarea
+              value={selected.text}
+              onChange={(event) => onElementChange({ text: event.target.value })}
+              rows={3}
+              className={inputClass}
+            />
+          ) : (
+            <input
+              value={selected.text}
+              onChange={(event) => onElementChange({ text: event.target.value })}
+              maxLength={32}
+              className={inputClass}
+            />
+          )}
+        </Field>
+      )}
+
+      <Field label="Font family">
+        <div className="grid grid-cols-3 gap-1.5">
+          {BANNER_FONTS.map((font) => {
+            const active = font.id === selected.fontId;
+            return (
+              <button
+                key={font.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onElementChange({ fontId: font.id })}
+                className={`rounded-xl border px-2 py-2 text-left transition ${
+                  active
+                    ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
+                    : "border-violet-900/30 bg-slate-950/40 text-slate-300 hover:border-violet-500/20 hover:bg-white/[0.05]"
+                }`}
+              >
+                <span className="block text-lg leading-none" style={{ fontFamily: BANNER_FONT_FAMILY[font.id] }}>
+                  Aa
+                </span>
+                <span className="mt-1 block truncate text-[11px] text-slate-400">{font.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Field>
+
+      {selected.kind === "text" && (
+        <Field label="Weight">
+          <Segmented options={TEXT_WEIGHTS} value={selected.weight} onChange={(weight) => onElementChange({ weight })} />
+        </Field>
+      )}
+
+      <RangeField
+        label="Size"
+        hint={`${selected.size.toFixed(1)}%`}
+        min={sizeRange.min}
+        max={sizeRange.max}
+        step={0.2}
+        value={selected.size}
+        onChange={(size) => onElementChange({ size })}
+      />
+
+      {selected.kind !== "text" && (
+        <Field label={selected.kind === "badge" ? "Badge background" : "Tag background"}>
+          <ColorPicker
+            label="Background"
+            value={selected.background}
+            swatches={COLOR_SWATCHES}
+            onChange={(background) => onElementChange({ background })}
+          />
+        </Field>
+      )}
+
+      <Field label="Text color">
+        <ColorPicker
+          label="Text color"
+          value={selected.color}
+          swatches={COLOR_SWATCHES}
+          onChange={(color) => onElementChange({ color })}
+        />
+      </Field>
+
+      {selected.kind === "badge" && (
+        <Field label="Shape">
+          <Segmented options={BADGE_SHAPES} value={selected.shape} onChange={(shape) => onElementChange({ shape })} />
+        </Field>
+      )}
+
+      {selected.kind === "text" && (
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-violet-900/30 bg-slate-950/40 px-3 py-2.5">
+          <span className="text-xs font-medium text-slate-400">Text shadow</span>
+          <input
+            type="checkbox"
+            checked={Boolean(selected.shadow)}
+            onChange={(event) => onElementChange({ shadow: event.target.checked })}
+            className="h-4 w-4 accent-violet-500"
+          />
+        </label>
+      )}
+    </>
+  );
+}
+
 function ElementInspector(props: InspectorPanelProps & { selected: BannerElement }) {
-  const { selected, onElementChange, onAddDiscountBadge, onDeselect, onDelete, onDuplicate, onBringToFront } = props;
+  const { selected, onElementChange, onAddDiscountBadge, onDeselect, onDelete, onDuplicate, onBringToFront, onSendToBack } =
+    props;
+  const opacity = selected.opacity ?? 1;
 
   return (
     <div className="flex h-full flex-col gap-5">
@@ -251,106 +450,32 @@ function ElementInspector(props: InspectorPanelProps & { selected: BannerElement
           <ArrowLeft className="h-3 w-3" /> Banner settings
         </button>
         <h3 className="text-sm font-semibold text-slate-100">{ELEMENT_TITLES[selected.kind]}</h3>
-        <p className="mt-1 text-xs text-slate-400">Drag it on the canvas to reposition</p>
+        <p className="mt-1 text-xs text-slate-400">Drag to move, pull a corner to resize</p>
       </div>
 
       <div className="space-y-4">
-        {selected.kind === "price" ? (
-          <PriceGenerator element={selected} onChange={onElementChange} onAddDiscountBadge={onAddDiscountBadge} />
+        {selected.kind === "shape" ? (
+          <ShapeFields element={selected} onChange={onElementChange} />
         ) : (
-          <Field label="Text">
-            {selected.kind === "text" ? (
-              <textarea
-                value={selected.text}
-                onChange={(event) => onElementChange({ text: event.target.value })}
-                rows={3}
-                className={inputClass}
-              />
-            ) : (
-              <input
-                value={selected.text}
-                onChange={(event) => onElementChange({ text: event.target.value })}
-                maxLength={32}
-                className={inputClass}
-              />
-            )}
-          </Field>
+          <TypographyFields selected={selected} onElementChange={onElementChange} onAddDiscountBadge={onAddDiscountBadge} />
         )}
-
-        <Field label="Font family">
-          <div className="grid grid-cols-2 gap-1.5">
-            {BANNER_FONTS.map((font) => {
-              const active = font.id === selected.fontId;
-              return (
-                <button
-                  key={font.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onElementChange({ fontId: font.id })}
-                  className={`rounded-xl border px-2.5 py-2 text-left transition ${
-                    active
-                      ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
-                      : "border-violet-900/30 bg-slate-950/40 text-slate-300 hover:border-violet-500/20 hover:bg-white/[0.05]"
-                  }`}
-                >
-                  <span className="block text-lg leading-none" style={{ fontFamily: BANNER_FONT_FAMILY[font.id] }}>
-                    Aa
-                  </span>
-                  <span className="mt-1 block truncate text-[11px] text-slate-400">{font.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Field>
-
-        {selected.kind === "text" && (
-          <Field label="Weight">
-            <Segmented options={TEXT_WEIGHTS} value={selected.weight} onChange={(weight) => onElementChange({ weight })} />
-          </Field>
-        )}
-
-        <Field label="Size" hint={`${selected.size.toFixed(1)}%`}>
-          <input
-            type="range"
-            min={ELEMENT_SIZE.min}
-            max={ELEMENT_SIZE.max}
-            step={0.2}
-            value={selected.size}
-            onChange={(event) => onElementChange({ size: Number(event.target.value) })}
-            className="w-full accent-violet-500"
-          />
-        </Field>
-
-        {selected.kind !== "text" && (
-          <Field label={selected.kind === "badge" ? "Badge background" : "Tag background"}>
-            <ColorPicker
-              label="Background"
-              value={selected.background}
-              swatches={COLOR_SWATCHES}
-              onChange={(background) => onElementChange({ background })}
-            />
-          </Field>
-        )}
-
-        <Field label="Text color">
-          <ColorPicker
-            label="Text color"
-            value={selected.color}
-            swatches={COLOR_SWATCHES}
-            onChange={(color) => onElementChange({ color })}
-          />
-        </Field>
-
-        {selected.kind === "badge" && (
-          <Field label="Shape">
-            <Segmented options={BADGE_SHAPES} value={selected.shape} onChange={(shape) => onElementChange({ shape })} />
-          </Field>
-        )}
+        <RangeField
+          label="Opacity"
+          hint={`${Math.round(opacity * 100)}%`}
+          min={0.05}
+          max={1}
+          step={0.05}
+          value={opacity}
+          onChange={(value) => onElementChange({ opacity: value })}
+        />
       </div>
 
-      <div className="mt-auto flex gap-1.5">
+      <div className="mt-auto grid grid-cols-2 gap-1.5">
         <SecondaryButton onClick={onBringToFront}>
           <BringToFront className="h-3.5 w-3.5" /> Front
+        </SecondaryButton>
+        <SecondaryButton onClick={onSendToBack}>
+          <SendToBack className="h-3.5 w-3.5" /> Back
         </SecondaryButton>
         <SecondaryButton onClick={onDuplicate}>
           <Copy className="h-3.5 w-3.5" /> Duplicate

@@ -1,8 +1,9 @@
 "use client";
 
-import { BADGE_DRAG_TYPE, BADGE_LIBRARY, type BadgeShape, type BadgeTemplate } from "@/lib/bannerStudio";
+import { encodeLibraryItem, LIBRARY_DRAG_TYPE, type BadgeShape, type BadgeTemplate } from "@/lib/bannerStudio";
 
 interface BadgeLibraryProps {
+  badges: readonly BadgeTemplate[];
   onAdd: (template: BadgeTemplate) => void;
 }
 
@@ -12,16 +13,16 @@ const SHAPE_CLASS: Record<BadgeShape, string> = {
   circle: "h-12 w-12 rounded-full px-1",
 };
 
-export function BadgeLibrary({ onAdd }: BadgeLibraryProps) {
+export function BadgeLibrary({ badges, onAdd }: BadgeLibraryProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {BADGE_LIBRARY.map((badge) => (
+      {badges.map((badge) => (
         <button
           key={badge.id}
           type="button"
           draggable
           onDragStart={(event) => {
-            event.dataTransfer.setData(BADGE_DRAG_TYPE, badge.id);
+            event.dataTransfer.setData(LIBRARY_DRAG_TYPE, encodeLibraryItem({ kind: "badge", id: badge.id }));
             event.dataTransfer.effectAllowed = "copy";
           }}
           onClick={() => onAdd(badge)}

@@ -1,8 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from "react";
-import { BADGE_DRAG_TYPE, clamp01, findPreset, type BannerDocument } from "@/lib/bannerStudio";
-import { hitTest, renderBanner, type ElementBox } from "@/lib/bannerRender";
+import {
+  LIBRARY_DRAG_TYPE,
+  clamp01,
+  decodeLibraryItem,
+  elementSizeRange,
+  findPreset,
+  type BannerDocument,
+  type LibraryItemRef,
+} from "@/lib/bannerStudio";
+import { hitTest, renderBanner, selectionCorners, type ElementBox } from "@/lib/bannerRender";
 import { BANNER_FONT_FAMILY } from "./fonts";
 
 interface Size {
@@ -18,14 +26,27 @@ interface BannerCanvasProps {
   fontsVersion: number;
   onSelect: (id: string | null) => void;
   onMove: (id: string, x: number, y: number) => void;
-  onDropBadge: (templateId: string, x: number, y: number) => void;
+  onResize: (id: string, size: number) => void;
+  onDropItem: (ref: LibraryItemRef, x: number, y: number) => void;
 }
 
-interface DragState {
-  id: string;
-  offsetX: number;
-  offsetY: number;
-}
+type DragState =
+  | { mode: "move"; id: string; offsetX: number; offsetY: number }
+  | {
+      mode: "resize";
+      id: string;
+      centerX: number;
+      centerY: number;
+      startDistance: number;
+      startSize: number;
+      min: number;
+      max: number;
+    };
+
+/** Радиус захвата уголка рамки, в экранных px. */
+const HANDLE_GRAB = 9;
+/** Курсоры для уголков в порядке selectionCorners: ↖ ↗ ↙ ↘. */
+const CORNER_CURSORS = ["nwse-resize", "nesw-resize", "nesw-resize", "nwse-resize"];
 
 const CHECKERBOARD = {
   backgroundImage: "conic-gradient(#111827 25%, #0b0f19 0 50%, #111827 0 75%, #0b0f19 0)",
@@ -44,7 +65,8 @@ export function BannerCanvas({
   fontsVersion,
   onSelect,
   onMove,
-  onDropBadge,
+  onResize,
+  onDropItem,
 }: BannerCanvasProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -95,10 +117,39 @@ export function BannerCanvas({
     };
   };
 
-  const tolerance = displayWidth ? (6 * preset.width) / displayWidth : 0;
+  /** Banner px на один экранный px. */
+  const pixelSize = displayWidth ? preset.width / displayWidth : 0;
+  const tolerance = 6 * pixelSize;
+
+  /** Индекс уголка выделенного слоя под точкой или -1. */
+  const cornerAt = (x: number, y: number): number => {
+    const box = selectedId ? boxesRef.current.find((item) => item.id === selectedId) : undefined;
+    if (!box) return -1;
+    const grab = HANDLE_GRAB * pixelSize;
+    return selectionCorners(box, pixelSize).findIndex(([cx, cy]) => Math.abs(x - cx) <= grab && Math.abs(y - cy) <= grab);
+  };
 
   const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
     const point = toBannerPoint(event.clientX, event.clientY);
+    const selected = selectedId ? doc.elements.find((el) => el.id === selectedId) : undefined;
+    if (selected && cornerAt(point.x, point.y) !== -1) {
+      const centerX = selected.x * preset.width;
+      const centerY = selected.y * preset.height;
+      const range = elementSizeRange(selected);
+      dragRef.current = {
+        mode: "resize",
+        id: selected.id,
+        centerX,
+        centerY,
+        startDistance: Math.max(1, Math.hypot(point.x - centerX, point.y - centerY)),
+        startSize: selected.size,
+        min: range.min,
+        max: range.max,
+      };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
+
     const hit = hitTest(boxesRef.current, point.x, point.y, tolerance);
     const element = hit ? doc.elements.find((el) => el.id === hit.id) : undefined;
     if (!element) {
@@ -107,6 +158,7 @@ export function BannerCanvas({
     }
     onSelect(element.id);
     dragRef.current = {
+      mode: "move",
       id: element.id,
       offsetX: point.x - element.x * preset.width,
       offsetY: point.y - element.y * preset.height,
@@ -117,7 +169,7 @@ export function BannerCanvas({
   const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
     const point = toBannerPoint(event.clientX, event.clientY);
     const drag = dragRef.current;
-    if (drag) {
+    if (drag?.mode === "move") {
       onMove(
         drag.id,
         clamp01((point.x - drag.offsetX) / preset.width),
@@ -125,7 +177,15 @@ export function BannerCanvas({
       );
       return;
     }
-    event.currentTarget.style.cursor = hitTest(boxesRef.current, point.x, point.y, tolerance) ? "move" : "default";
+    if (drag?.mode === "resize") {
+      const distance = Math.hypot(point.x - drag.centerX, point.y - drag.centerY);
+      const size = (drag.startSize * distance) / drag.startDistance;
+      onResize(drag.id, Math.round(Math.min(drag.max, Math.max(drag.min, size)) * 10) / 10);
+      return;
+    }
+    const corner = cornerAt(point.x, point.y);
+    event.currentTarget.style.cursor =
+      corner !== -1 ? CORNER_CURSORS[corner] : hitTest(boxesRef.current, point.x, point.y, tolerance) ? "move" : "default";
   };
 
   const endDrag = () => {
@@ -133,7 +193,7 @@ export function BannerCanvas({
   };
 
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
-    if (!event.dataTransfer.types.includes(BADGE_DRAG_TYPE)) return;
+    if (!event.dataTransfer.types.includes(LIBRARY_DRAG_TYPE)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
     setIsDropTarget(true);
@@ -141,11 +201,11 @@ export function BannerCanvas({
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     setIsDropTarget(false);
-    const templateId = event.dataTransfer.getData(BADGE_DRAG_TYPE);
-    if (!templateId || !canvasRef.current) return;
+    const ref = decodeLibraryItem(event.dataTransfer.getData(LIBRARY_DRAG_TYPE));
+    if (!ref || !canvasRef.current) return;
     event.preventDefault();
     const point = toBannerPoint(event.clientX, event.clientY);
-    onDropBadge(templateId, clamp01(point.x / preset.width), clamp01(point.y / preset.height));
+    onDropItem(ref, clamp01(point.x / preset.width), clamp01(point.y / preset.height));
   };
 
   return (

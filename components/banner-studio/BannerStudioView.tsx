@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { AlertTriangle, CheckCircle2, Download, ImageOff, Loader2, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, ImageOff, Loader2, Redo2, Undo2, Upload } from "lucide-react";
 import { GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import {
   BADGE_LIBRARY,
@@ -9,24 +9,25 @@ import {
   clamp01,
   createBadge,
   createElementId,
+  createLibraryElements,
   createPriceTag,
   createText,
   findPreset,
-  type BadgeTemplate,
-  type BannerDocument,
   type BannerElement,
   type BannerPresetId,
+  type LibraryItemRef,
 } from "@/lib/bannerStudio";
 import { exportBanner, loadBannerFonts, type BannerExportFormat } from "@/lib/bannerRender";
+import { applyTemplate, type BannerTemplate } from "@/lib/bannerTemplates";
 import type { CanvaImportResult } from "@/lib/canvaClient";
 import { fetchGenerationAssets, type GenerationAsset } from "@/lib/generations";
 import { CanvaButton, CanvaNoticeBar } from "@/components/canva/CanvaControls";
 import { useCanvaBridge, type CanvaReturnEvent } from "@/components/canva/useCanvaBridge";
-import { BadgeLibrary } from "./BadgeLibrary";
 import { BannerCanvas } from "./BannerCanvas";
 import { BANNER_FONT_FAMILY } from "./fonts";
 import { InspectorPanel, type DocumentPatch, type ElementPatch } from "./InspectorPanel";
-import { PresetPicker } from "./PresetPicker";
+import { StudioSidebar } from "./StudioSidebar";
+import { useDocumentHistory } from "./useDocumentHistory";
 
 interface ProductPhoto {
   url: string;
@@ -99,7 +100,7 @@ interface BannerStudioViewProps {
 const EXPORT_BLOCKED = "This photo's host blocks canvas export. Download it and use Upload instead.";
 
 export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerStudioViewProps) {
-  const [doc, setDoc] = useState<BannerDocument>(INITIAL_BANNER);
+  const { doc, update: updateDoc, undo, redo, canUndo, canRedo } = useDocumentHistory(INITIAL_BANNER);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [fontsVersion, setFontsVersion] = useState(0);
 
@@ -160,21 +161,34 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
     []
   );
 
-  const updateElements = useCallback((update: (elements: BannerElement[]) => BannerElement[]) => {
-    setDoc((prev) => ({ ...prev, elements: update(prev.elements) }));
-    setExportedName(null);
-  }, []);
+  /** `key` склеивает серию однотипных правок (перетаскивание, слайдер) в один шаг отмены. */
+  const updateElements = useCallback(
+    (update: (elements: BannerElement[]) => BannerElement[], key?: string) => {
+      updateDoc((prev) => ({ ...prev, elements: update(prev.elements) }), key);
+      setExportedName(null);
+    },
+    [updateDoc]
+  );
 
   const moveElement = useCallback(
     (id: string, x: number, y: number) =>
-      updateElements((elements) => elements.map((el) => (el.id === id ? { ...el, x, y } : el))),
+      updateElements((elements) => elements.map((el) => (el.id === id ? { ...el, x, y } : el)), `move:${id}`),
     [updateElements]
   );
 
-  const addElement = (element: BannerElement) => {
-    updateElements((elements) => [...elements, element]);
-    setSelectedId(element.id);
+  const resizeElement = useCallback(
+    (id: string, size: number) =>
+      updateElements((elements) => elements.map((el) => (el.id === id ? { ...el, size } : el)), `resize:${id}`),
+    [updateElements]
+  );
+
+  const addElements = (added: BannerElement[]) => {
+    if (added.length === 0) return;
+    updateElements((elements) => [...elements, ...added]);
+    setSelectedId(added[0].id);
   };
+
+  const addElement = (element: BannerElement) => addElements([element]);
 
   const deleteSelected = useCallback(() => {
     if (!selectedId) return;
@@ -182,10 +196,36 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
     setSelectedId(null);
   }, [selectedId, updateElements]);
 
+  const duplicateSelected = useCallback(() => {
+    const source = doc.elements.find((el) => el.id === selectedId);
+    if (!source) return;
+    const copy = { ...source, id: createElementId(), x: clamp01(source.x + 0.03), y: clamp01(source.y + 0.03) };
+    updateElements((elements) => [...elements, copy]);
+    setSelectedId(copy.id);
+  }, [doc.elements, selectedId, updateElements]);
+
   useEffect(() => {
-    if (!selectedId) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isTypingTarget(event.target)) return;
+      const mod = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
+      if (mod && key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redo();
+        else undo();
+        return;
+      }
+      if (mod && key === "y") {
+        event.preventDefault();
+        redo();
+        return;
+      }
+      if (!selectedId) return;
+      if (mod && key === "d") {
+        event.preventDefault();
+        duplicateSelected();
+        return;
+      }
       if (event.key === "Delete" || event.key === "Backspace") {
         event.preventDefault();
         deleteSelected();
@@ -205,44 +245,53 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
       const move = delta[event.key];
       if (!move) return;
       event.preventDefault();
-      updateElements((elements) =>
-        elements.map((el) =>
-          el.id === selectedId ? { ...el, x: clamp01(el.x + move[0]), y: clamp01(el.y + move[1]) } : el
-        )
+      updateElements(
+        (elements) =>
+          elements.map((el) =>
+            el.id === selectedId ? { ...el, x: clamp01(el.x + move[0]), y: clamp01(el.y + move[1]) } : el
+          ),
+        `nudge:${selectedId}`
       );
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedId, deleteSelected, updateElements]);
+  }, [selectedId, deleteSelected, duplicateSelected, updateElements, undo, redo]);
 
   const changeDocument = (patch: DocumentPatch) => {
-    setDoc((prev) => ({ ...prev, ...patch }));
+    updateDoc((prev) => ({ ...prev, ...patch }), `doc:${Object.keys(patch).join(",")}`);
     setExportedName(null);
   };
 
   const changePreset = (presetId: BannerPresetId) => {
-    setDoc((prev) => ({ ...prev, presetId }));
+    updateDoc((prev) => (prev.presetId === presetId ? prev : { ...prev, presetId }));
+    setExportedName(null);
+    setExportError(null);
+  };
+
+  const handleApplyTemplate = (template: BannerTemplate) => {
+    updateDoc((prev) => applyTemplate(prev, template));
+    setSelectedId(null);
     setExportedName(null);
     setExportError(null);
   };
 
   const changeSelected = (patch: ElementPatch) => {
     if (!selectedId) return;
-    updateElements((elements) =>
-      elements.map((el) => (el.id === selectedId ? ({ ...el, ...patch } as BannerElement) : el))
+    updateElements(
+      (elements) => elements.map((el) => (el.id === selectedId ? ({ ...el, ...patch } as BannerElement) : el)),
+      `patch:${selectedId}:${Object.keys(patch).join(",")}`
     );
   };
 
   const cascadeOffset = () => ((doc.elements.length % 5) - 2) * 0.04;
 
-  const addBadgeFromLibrary = (template: BadgeTemplate) => {
+  const addLibraryItem = (ref: LibraryItemRef) => {
     const offset = cascadeOffset();
-    addElement(createBadge(template, 0.5 + offset, 0.5 + offset));
+    addElements(createLibraryElements(ref, 0.5 + offset, 0.5 + offset));
   };
 
-  const dropBadge = (templateId: string, x: number, y: number) => {
-    const template = BADGE_LIBRARY.find((badge) => badge.id === templateId);
-    if (template) addElement(createBadge(template, x, y));
+  const dropLibraryItem = (ref: LibraryItemRef, x: number, y: number) => {
+    addElements(createLibraryElements(ref, x, y));
   };
 
   const addDiscountBadge = (percent: number) => {
@@ -256,14 +305,14 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
     );
   };
 
-  const duplicateSelected = () => {
-    if (!selected) return;
-    addElement({ ...selected, id: createElementId(), x: clamp01(selected.x + 0.03), y: clamp01(selected.y + 0.03) });
-  };
-
   const bringSelectedToFront = () => {
     if (!selected) return;
     updateElements((elements) => [...elements.filter((el) => el.id !== selected.id), selected]);
+  };
+
+  const sendSelectedToBack = () => {
+    if (!selected) return;
+    updateElements((elements) => [selected, ...elements.filter((el) => el.id !== selected.id)]);
   };
 
   const selectPhoto = (next: ProductPhoto | null) => {
@@ -343,31 +392,48 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
 
   return (
     <div className="flex h-[calc(100vh-4rem)] min-h-[600px] gap-4 p-6">
-      <aside className="w-64 shrink-0 space-y-4 overflow-y-auto">
-        <section className="space-y-2">
-          <p className="px-1 text-[11px] font-semibold uppercase tracking-widest text-slate-500">Size</p>
-          <div className={`${GLASS_TAB_GROUP} p-1`}>
-            <PresetPicker value={doc.presetId} onChange={changePreset} />
-          </div>
-        </section>
-        <section className="space-y-2">
-          <p className="px-1 text-[11px] font-semibold uppercase tracking-widest text-slate-500">Marketing badges</p>
-          <div className={`${GLASS_TAB_GROUP} space-y-3 p-3`}>
-            <BadgeLibrary onAdd={addBadgeFromLibrary} />
-            <p className="text-[11px] leading-relaxed text-slate-500">Drag a badge onto the canvas or click to add it.</p>
-          </div>
-        </section>
-      </aside>
+      <StudioSidebar
+        doc={doc}
+        image={loadedImage?.image ?? null}
+        fontsVersion={fontsVersion}
+        onApplyTemplate={handleApplyTemplate}
+        onAddItem={addLibraryItem}
+        onPresetChange={changePreset}
+      />
 
       <section className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-100">
-              {preset.label} <span className="font-normal text-slate-500">{preset.ratio}</span>
-            </p>
-            <p className="text-[11px] tabular-nums text-slate-500">
-              {preset.width} × {preset.height}px · {doc.elements.length} layers
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex rounded-xl border border-violet-900/30 bg-slate-950/40 p-1">
+              <button
+                type="button"
+                onClick={undo}
+                disabled={!canUndo}
+                title="Undo (Ctrl+Z)"
+                aria-label="Undo"
+                className="rounded-lg p-1.5 text-slate-300 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
+              >
+                <Undo2 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={redo}
+                disabled={!canRedo}
+                title="Redo (Ctrl+Shift+Z)"
+                aria-label="Redo"
+                className="rounded-lg p-1.5 text-slate-300 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent"
+              >
+                <Redo2 className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-100">
+                {preset.label} <span className="font-normal text-slate-500">{preset.ratio}</span>
+              </p>
+              <p className="text-[11px] tabular-nums text-slate-500">
+                {preset.width} × {preset.height}px · {doc.elements.length} layers
+              </p>
+            </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {exportError && (
@@ -419,7 +485,8 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
           fontsVersion={fontsVersion}
           onSelect={setSelectedId}
           onMove={moveElement}
-          onDropBadge={dropBadge}
+          onResize={resizeElement}
+          onDropItem={dropLibraryItem}
         />
 
         <div className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1">
@@ -501,6 +568,7 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
           onDelete={deleteSelected}
           onDuplicate={duplicateSelected}
           onBringToFront={bringSelectedToFront}
+          onSendToBack={sendSelectedToBack}
           onAddText={() => addElement(createText(0.5, 0.5 + cascadeOffset()))}
           onAddPrice={() => addElement(createPriceTag(0.5 + cascadeOffset(), 0.75))}
           onAddDiscountBadge={addDiscountBadge}
