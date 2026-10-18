@@ -30,11 +30,29 @@ export const CANVA_SCOPES = [
 export const CANVA_CALLBACK_PATH = "/api/canva/oauth/callback";
 export const CANVA_RETURN_PATH = "/api/canva/return";
 
-/** Canva не принимает `localhost` в redirect URL — для локальной разработки только 127.0.0.1. */
-function canvaOrigin(requestUrl: string): string {
+function isLoopbackHost(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+/**
+ * Публичный origin запроса важнее `NEXT_PUBLIC_APP_URL`: на Vercel в env часто
+ * остаётся localhost, и тогда OAuth уводит живой сайт на 127.0.0.1.
+ * Canva не принимает `localhost` — локально подставляем 127.0.0.1.
+ */
+export function canvaOrigin(requestUrl: string): string {
+  const request = new URL(requestUrl);
+  if (!isLoopbackHost(request.hostname)) return request.origin;
+
   const origin = new URL(appOrigin(requestUrl));
   if (origin.hostname === "localhost") origin.hostname = "127.0.0.1";
   return origin.origin;
+}
+
+/** Куда вернуть пользователя после OAuth: живой домен или localhost из env. */
+export function studioOrigin(requestUrl: string): string {
+  const request = new URL(requestUrl);
+  if (!isLoopbackHost(request.hostname)) return request.origin;
+  return appOrigin(requestUrl);
 }
 
 export function canvaRedirectUri(requestUrl: string): string {

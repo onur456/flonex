@@ -1,17 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { revokeCanvaToken } from "@/lib/canva";
-import { canvaErrorResponse, requireCanvaContext } from "@/lib/canvaRoute";
+import { CANVA_NOT_CONFIGURED, isCanvaConfigured, revokeCanvaToken } from "@/lib/canva";
+import { canvaErrorResponse, requireCanvaAuth, requireCanvaContext } from "@/lib/canvaRoute";
 import { deleteCanvaConnection, getCanvaStatus } from "@/lib/canvaStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const context = await requireCanvaContext(request);
+  const context = await requireCanvaAuth(request);
   if (context instanceof NextResponse) return context;
 
+  if (!isCanvaConfigured) {
+    return NextResponse.json({
+      connected: false,
+      displayName: null,
+      connectedAt: null,
+      configured: false,
+      reason: CANVA_NOT_CONFIGURED,
+    });
+  }
+
   try {
-    return NextResponse.json(await getCanvaStatus(context.admin, context.userId));
+    const status = await getCanvaStatus(context.admin, context.userId);
+    return NextResponse.json({ ...status, configured: true });
   } catch (error) {
     return canvaErrorResponse("connection", error);
   }

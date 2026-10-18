@@ -46,7 +46,7 @@ export function CanvaButton({ bridge, onOpen, disabled }: CanvaButtonProps) {
         <button
           type="button"
           onClick={bridge.connect}
-          disabled={Boolean(busy) || Boolean(unavailableReason)}
+          disabled={Boolean(busy)}
           title={unavailableReason ?? "Connect your Canva account"}
           className={OUTLINE_BUTTON}
         >
@@ -185,8 +185,8 @@ function CanvaConnectDialog({ bridge }: { bridge: CanvaBridge }) {
           Connect Canva
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-slate-400">
-          Signing in with Google on Canva&apos;s permission page often ends on a blank white screen. That is a Canva bug.
-          Sign in on canva.com first, then come back here.
+          First sign in to FLONEX in this browser. Then sign in to canva.com with the same Gmail you already used.
+          Do not use Continue with Google on the permission page — it often shows a white screen or 403.
         </p>
         <ol className="mt-4 space-y-3 text-sm text-slate-200">
           <li className="flex gap-3">

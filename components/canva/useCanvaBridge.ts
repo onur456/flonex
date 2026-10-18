@@ -110,8 +110,16 @@ export function useCanvaBridge({ returnEvent, onReturnHandled, onImported }: Use
       .then((result) => {
         if (cancelled) return;
         setConnection(result);
+        setUnavailableReason(result.configured === false ? result.reason ?? "Canva не настроена на этом сервере" : null);
         if (result.connected) {
           clearOAuthPending();
+          return;
+        }
+        if (result.configured === false) {
+          setNotice({
+            kind: "error",
+            text: result.reason ?? "Canva не настроена на этом сервере. Добавьте ключи и Redirect URL живого сайта.",
+          });
           return;
         }
         if (wasOAuthPending() && !returnEvent) {
@@ -123,8 +131,10 @@ export function useCanvaBridge({ returnEvent, onReturnHandled, onImported }: Use
       })
       .catch((error) => {
         if (cancelled) return;
+        const message = errorMessage(error, "Canva недоступна");
         setConnection({ connected: false, displayName: null, connectedAt: null });
-        setUnavailableReason(errorMessage(error, "Canva недоступна"));
+        setUnavailableReason(message);
+        setNotice({ kind: "error", text: message });
       });
     return () => {
       cancelled = true;

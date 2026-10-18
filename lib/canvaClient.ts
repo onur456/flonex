@@ -16,6 +16,8 @@ export interface CanvaConnection {
   connected: boolean;
   displayName: string | null;
   connectedAt: string | null;
+  configured?: boolean;
+  reason?: string;
 }
 
 export interface CanvaDesignLink {
