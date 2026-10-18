@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CANVA_NOT_CONFIGURED, CanvaApiError, isCanvaConfigured, studioOrigin } from "./canva";
-import { getSupabaseAdmin } from "./supabaseAdmin";
+import { getSupabaseAdmin, supabaseAdminIssue } from "./supabaseAdmin";
 import { getRequestAuth } from "./supabaseRequest";
 
 export interface CanvaRouteContext {
@@ -18,10 +18,7 @@ export async function requireCanvaAuth(request: Request): Promise<CanvaRouteCont
   const admin = getSupabaseAdmin();
   if (!admin) {
     return NextResponse.json(
-      {
-        error:
-          "На сервере нет SUPABASE_SERVICE_ROLE_KEY. Добавьте её в Vercel → Settings → Environment Variables (как в .env.local) и сделайте Redeploy.",
-      },
+      { error: supabaseAdminIssue() ?? "На сервере нет SUPABASE_SERVICE_ROLE_KEY" },
       { status: 500 }
     );
   }

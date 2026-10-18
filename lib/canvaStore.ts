@@ -73,7 +73,13 @@ async function readConnection(admin: SupabaseClient, userId: string): Promise<Ca
     .eq("user_id", userId)
     .maybeSingle()
     .overrideTypes<CanvaConnectionRow | null, { merge: false }>();
-  if (error) throw new Error(`Не удалось прочитать подключение Canva: ${error.message}`);
+  if (error) {
+    const extra =
+      error.message === "Invalid API key"
+        ? " Проверьте в Vercel: NEXT_PUBLIC_SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY из одного проекта, без кавычек, затем Redeploy."
+        : "";
+    throw new Error(`Не удалось прочитать подключение Canva: ${error.message}.${extra}`);
+  }
   return data;
 }
 
