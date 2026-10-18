@@ -435,8 +435,8 @@ revoke insert, update, delete on public.test_rotations from anon, authenticated;
 grant select on public.test_rotations to authenticated;
 
 
--- Canva Connect. access_token / refresh_token hold AES-GCM ciphertext. RLS is on
--- with no policies: only service_role (API routes) reads or writes this table.
+-- Canva Connect. access_token / refresh_token hold AES-GCM ciphertext.
+-- Пользователь читает и пишет только свою строку — service_role на Vercel не нужен.
 create table if not exists public.canva_connections (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text,
@@ -449,4 +449,13 @@ create table if not exists public.canva_connections (
 );
 
 alter table public.canva_connections enable row level security;
-revoke all on public.canva_connections from anon, authenticated;
+revoke all on public.canva_connections from anon;
+grant select, insert, update, delete on public.canva_connections to authenticated;
+
+drop policy if exists "canva_connections_own" on public.canva_connections;
+create policy "canva_connections_own"
+  on public.canva_connections
+  for all
+  to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());

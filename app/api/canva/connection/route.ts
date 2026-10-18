@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CANVA_NOT_CONFIGURED, isCanvaConfigured, revokeCanvaToken } from "@/lib/canva";
+import { clearPendingCanvaCookie, readPendingCanvaCookie } from "@/lib/canvaPending";
 import { canvaErrorResponse, requireCanvaAuth, requireCanvaContext } from "@/lib/canvaRoute";
-import { deleteCanvaConnection, getCanvaStatus } from "@/lib/canvaStore";
+import { deleteCanvaConnection, getCanvaStatus, saveCanvaConnection } from "@/lib/canvaStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,8 +22,14 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const pending = readPendingCanvaCookie(request);
+    if (pending && pending.userId === context.userId) {
+      await saveCanvaConnection(context.admin, context.userId, pending.tokens, pending.displayName);
+    }
     const status = await getCanvaStatus(context.admin, context.userId);
-    return NextResponse.json({ ...status, configured: true });
+    const response = NextResponse.json({ ...status, configured: true });
+    if (pending) clearPendingCanvaCookie(response);
+    return response;
   } catch (error) {
     return canvaErrorResponse("connection", error);
   }

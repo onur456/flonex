@@ -3,8 +3,8 @@ import { CanvaApiError, canvaClientSecret, refreshCanvaToken, type CanvaTokens }
 import { decryptToken, encryptToken } from "./tokenCrypto";
 
 /**
- * Токены Canva лежат в `canva_connections` шифротекстом. RLS включён без
- * политик: читает и пишет только service_role из API-роутов.
+ * Токены Canva лежат в `canva_connections` шифротекстом. Строку читает и
+ * пишет сам пользователь (RLS: user_id = auth.uid()).
  */
 const TABLE = "canva_connections";
 const CRYPTO_LABEL = "flonex:canva-token:v1";
@@ -38,6 +38,13 @@ export class CanvaNotConnectedError extends CanvaApiError {
 const encrypt = (token: string) => encryptToken(token, canvaClientSecret, CRYPTO_LABEL);
 const decrypt = (token: string) => decryptToken(token, canvaClientSecret, CRYPTO_LABEL);
 
+function canvaDbError(action: string, message: string): never {
+  if (/permission denied|row-level security|42501/i.test(message)) {
+    throw new Error(`${action}: откройте Supabase → SQL Editor и выполните supabase/canva_rls.sql`);
+  }
+  throw new Error(`${action}: ${message}`);
+}
+
 function tokenColumns(tokens: CanvaTokens) {
   return {
     access_token: encrypt(tokens.accessToken),
@@ -63,7 +70,7 @@ export async function saveCanvaConnection(
     },
     { onConflict: "user_id" }
   );
-  if (error) throw new Error(`Не удалось сохранить подключение Canva: ${error.message}`);
+  if (error) canvaDbError("Не удалось сохранить подключение Canva", error.message);
 }
 
 async function readConnection(admin: SupabaseClient, userId: string): Promise<CanvaConnectionRow | null> {
@@ -73,13 +80,7 @@ async function readConnection(admin: SupabaseClient, userId: string): Promise<Ca
     .eq("user_id", userId)
     .maybeSingle()
     .overrideTypes<CanvaConnectionRow | null, { merge: false }>();
-  if (error) {
-    const extra =
-      error.message === "Invalid API key"
-        ? " Проверьте в Vercel: NEXT_PUBLIC_SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY из одного проекта, без кавычек, затем Redeploy."
-        : "";
-    throw new Error(`Не удалось прочитать подключение Canva: ${error.message}.${extra}`);
-  }
+  if (error) canvaDbError("Не удалось прочитать подключение Canva", error.message);
   return data;
 }
 
@@ -96,7 +97,7 @@ export async function getCanvaStatus(admin: SupabaseClient, userId: string): Pro
 export async function deleteCanvaConnection(admin: SupabaseClient, userId: string): Promise<string | null> {
   const row = await readConnection(admin, userId);
   const { error } = await admin.from(TABLE).delete().eq("user_id", userId);
-  if (error) throw new Error(`Не удалось отключить Canva: ${error.message}`);
+  if (error) canvaDbError("Не удалось отключить Canva", error.message);
   if (!row) return null;
 
   try {
@@ -137,6 +138,6 @@ export async function getCanvaAccessToken(admin: SupabaseClient, userId: string)
   }
 
   const { error } = await admin.from(TABLE).update(tokenColumns(tokens)).eq("user_id", userId);
-  if (error) throw new Error(`Не удалось обновить токен Canva: ${error.message}`);
+  if (error) canvaDbError("Не удалось обновить токен Canva", error.message);
   return tokens.accessToken;
 }

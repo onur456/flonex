@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CANVA_NOT_CONFIGURED, CanvaApiError, isCanvaConfigured, studioOrigin } from "./canva";
-import { getSupabaseAdmin, supabaseAdminIssue } from "./supabaseAdmin";
 import { getRequestAuth } from "./supabaseRequest";
 
 export interface CanvaRouteContext {
@@ -9,23 +8,19 @@ export interface CanvaRouteContext {
   admin: SupabaseClient;
 }
 
-/** Пользователь вошёл и есть service_role — без проверки ключей Canva. */
+/**
+ * Сессия пользователя. Пишем canva_connections его JWT (RLS), а не service_role:
+ * на Vercel этот ключ часто битый и даёт Invalid API key при живом anon.
+ */
 export async function requireCanvaAuth(request: Request): Promise<CanvaRouteContext | NextResponse> {
   const auth = await getRequestAuth(request);
   if (!auth) {
     return NextResponse.json({ error: "Войдите в аккаунт FLONEX, чтобы подключить Canva" }, { status: 401 });
   }
-  const admin = getSupabaseAdmin();
-  if (!admin) {
-    return NextResponse.json(
-      { error: supabaseAdminIssue() ?? "На сервере нет SUPABASE_SERVICE_ROLE_KEY" },
-      { status: 500 }
-    );
-  }
-  return { userId: auth.userId, admin };
+  return { userId: auth.userId, admin: auth.client };
 }
 
-/** Общая проверка для роутов Canva: пользователь вошёл, Canva и service_role настроены. */
+/** Общая проверка для роутов Canva: пользователь вошёл и Canva настроена. */
 export async function requireCanvaContext(request: Request): Promise<CanvaRouteContext | NextResponse> {
   const context = await requireCanvaAuth(request);
   if (context instanceof NextResponse) return context;
