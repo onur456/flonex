@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useId } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -7,6 +9,7 @@ import {
   Info,
   Link2,
   Loader2,
+  LogIn,
   PenTool,
   RefreshCw,
   Unlink,
@@ -14,6 +17,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { CanvaBridge, CanvaNotice } from "./useCanvaBridge";
+
+const CANVA_LOGIN_URL = "https://www.canva.com/login";
 
 interface CanvaButtonProps {
   bridge: CanvaBridge;
@@ -37,16 +42,19 @@ export function CanvaButton({ bridge, onOpen, disabled }: CanvaButtonProps) {
 
   if (!connection.connected) {
     return (
-      <button
-        type="button"
-        onClick={bridge.connect}
-        disabled={Boolean(busy) || Boolean(unavailableReason)}
-        title={unavailableReason ?? "Connect your Canva account"}
-        className={OUTLINE_BUTTON}
-      >
-        {busy === "connect" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
-        Connect Canva
-      </button>
+      <>
+        <button
+          type="button"
+          onClick={bridge.connect}
+          disabled={Boolean(busy) || Boolean(unavailableReason)}
+          title={unavailableReason ?? "Connect your Canva account"}
+          className={OUTLINE_BUTTON}
+        >
+          {busy === "connect" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
+          Connect Canva
+        </button>
+        <CanvaConnectDialog bridge={bridge} />
+      </>
     );
   }
 
@@ -138,5 +146,86 @@ export function CanvaNoticeBar({ bridge }: { bridge: CanvaBridge }) {
         </button>
       )}
     </div>
+  );
+}
+
+function CanvaConnectDialog({ bridge }: { bridge: CanvaBridge }) {
+  const titleId = useId();
+  const { connectDialogOpen, closeConnectDialog, confirmConnect, busy } = bridge;
+
+  useEffect(() => {
+    if (!connectDialogOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeConnectDialog();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [connectDialogOpen, closeConnectDialog]);
+
+  if (typeof document === "undefined" || !connectDialogOpen) return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={closeConnectDialog} aria-hidden />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative w-full max-w-md rounded-2xl border border-violet-900/40 bg-[#0b0f19]/95 p-6 shadow-[0_0_60px_rgba(124,58,237,0.25)]"
+      >
+        <button
+          type="button"
+          onClick={closeConnectDialog}
+          aria-label="Close"
+          className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
+        <h2 id={titleId} className="pr-8 text-base font-semibold text-slate-100">
+          Connect Canva
+        </h2>
+        <p className="mt-2 text-xs leading-relaxed text-slate-400">
+          Signing in with Google on Canva&apos;s permission page often ends on a blank white screen. That is a Canva bug.
+          Sign in on canva.com first, then come back here.
+        </p>
+        <ol className="mt-4 space-y-3 text-sm text-slate-200">
+          <li className="flex gap-3">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-600/30 text-[11px] font-semibold text-violet-100">
+              1
+            </span>
+            <span className="pt-0.5">
+              Open Canva and sign in with Google. Leave that tab open when you see your homepage.
+            </span>
+          </li>
+          <li className="flex gap-3">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-600/30 text-[11px] font-semibold text-violet-100">
+              2
+            </span>
+            <span className="pt-0.5">Return here and click Continue. Canva should only ask you to Allow FLONEX.</span>
+          </li>
+        </ol>
+        <div className="mt-5 flex flex-col gap-2">
+          <a
+            href={CANVA_LOGIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-900/40 bg-slate-950/60 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-violet-500/40 hover:text-white"
+          >
+            <LogIn className="h-4 w-4" />
+            Open Canva login
+          </a>
+          <button
+            type="button"
+            onClick={() => void confirmConnect()}
+            disabled={busy === "connect"}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-500/40 bg-gradient-to-r from-violet-600/40 via-indigo-600/30 to-fuchsia-600/30 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-violet-400/70 disabled:opacity-40"
+          >
+            {busy === "connect" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
+            I&apos;m signed in — Continue
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
   );
 }

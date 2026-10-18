@@ -69,6 +69,13 @@ export function buildCanvaAuthorizeUrl(redirectUri: string, state: string): stri
   return `${AUTHORIZE_URL}?${params.toString()}`;
 }
 
+/**
+ * Обычная страница входа Canva. Google-логин прямо с `/api/oauth/authorize`
+ * часто заканчивается белым экраном: Canva теряет OAuth-сессию после SSO.
+ * Сначала вход здесь, потом authorize — остаётся только кнопка Allow.
+ */
+export const CANVA_LOGIN_URL = "https://www.canva.com/login";
+
 export class CanvaApiError extends Error {
   readonly status: number;
   readonly code: string | null;

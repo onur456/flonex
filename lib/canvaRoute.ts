@@ -44,5 +44,17 @@ export function redirectToStudio(requestUrl: string, params: Record<string, stri
   const target = new URL("/", appOrigin(requestUrl));
   target.searchParams.set("view", "banner-studio");
   for (const [key, value] of Object.entries(params)) target.searchParams.set(key, value);
-  return NextResponse.redirect(target);
+  const href = target.toString();
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${escapeHtml(href)}"><title>Returning to FLONEX</title>
+<style>html,body{margin:0;height:100%;background:#0b0f19;color:#e2e8f0;font:14px/1.5 system-ui,sans-serif;display:flex;align-items:center;justify-content:center}a{color:#c4b5fd}</style></head>
+<body><p>Returning to FLONEX… <a href="${escapeHtml(href)}">Continue</a></p>
+<script>location.replace(${JSON.stringify(href)})</script></body></html>`;
+  return new NextResponse(html, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }

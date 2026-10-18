@@ -31,6 +31,32 @@ export function parseCanvaReturn(params: URLSearchParams): CanvaReturnEvent | nu
 
 export type CanvaBusy = "connect" | "open" | "import" | "disconnect" | null;
 
+const OAUTH_PENDING_KEY = "flonex:canva-oauth-pending";
+
+function markOAuthPending() {
+  try {
+    sessionStorage.setItem(OAUTH_PENDING_KEY, "1");
+  } catch {
+    /* private mode */
+  }
+}
+
+function clearOAuthPending() {
+  try {
+    sessionStorage.removeItem(OAUTH_PENDING_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
+function wasOAuthPending(): boolean {
+  try {
+    return sessionStorage.getItem(OAUTH_PENDING_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export interface CanvaNotice {
   kind: "success" | "error" | "info";
   text: string;
@@ -75,13 +101,25 @@ export function useCanvaBridge({ returnEvent, onReturnHandled, onImported }: Use
     returnEvent?.kind === "returned" ? { id: returnEvent.designId, title: null, editUrl: null } : null
   );
   const [notice, setNotice] = useState<CanvaNotice | null>(() => initialNotice(returnEvent));
+  const [connectDialogOpen, setConnectDialogOpen] = useState(false);
   const handledReturnRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
     fetchCanvaConnection()
       .then((result) => {
-        if (!cancelled) setConnection(result);
+        if (cancelled) return;
+        setConnection(result);
+        if (result.connected) {
+          clearOAuthPending();
+          return;
+        }
+        if (wasOAuthPending() && !returnEvent) {
+          setNotice({
+            kind: "info",
+            text: "If Canva showed a white screen after Google, you are already signed in. Click Connect Canva again — you should only see Allow.",
+          });
+        }
       })
       .catch((error) => {
         if (cancelled) return;
@@ -91,7 +129,7 @@ export function useCanvaBridge({ returnEvent, onReturnHandled, onImported }: Use
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [returnEvent]);
 
   const handleNotConnected = (error: unknown) => {
     if (error instanceof CanvaClientError && error.code === "not_connected") {
@@ -120,6 +158,7 @@ export function useCanvaBridge({ returnEvent, onReturnHandled, onImported }: Use
 
   const handleReturn = useEffectEvent((event: CanvaReturnEvent) => {
     onReturnHandled();
+    if (event.kind === "connected") clearOAuthPending();
     if (event.kind === "returned") void performImport(event.designId);
   });
 
@@ -129,11 +168,23 @@ export function useCanvaBridge({ returnEvent, onReturnHandled, onImported }: Use
     handleReturn(returnEvent);
   }, [returnEvent]);
 
-  const connect = async () => {
+  const openConnectDialog = () => {
+    setNotice(null);
+    setConnectDialogOpen(true);
+  };
+
+  const closeConnectDialog = () => {
+    if (busy === "connect") return;
+    setConnectDialogOpen(false);
+  };
+
+  /** OAuth только после входа на canva.com — иначе Google SSO с authorize даёт белый экран. */
+  const confirmConnect = async () => {
     setBusy("connect");
     setNotice(null);
     try {
       const { url } = await startCanvaOAuth();
+      markOAuthPending();
       window.location.assign(url);
     } catch (error) {
       setNotice({ kind: "error", text: errorMessage(error, "Не удалось начать подключение Canva") });
@@ -196,7 +247,10 @@ export function useCanvaBridge({ returnEvent, onReturnHandled, onImported }: Use
     busy,
     design,
     notice,
-    connect,
+    connect: openConnectDialog,
+    confirmConnect,
+    connectDialogOpen,
+    closeConnectDialog,
     openInCanva,
     importDesign,
     disconnect,
