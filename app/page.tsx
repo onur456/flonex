@@ -26,12 +26,14 @@ import {
   LogOut,
   Send,
   Box,
-  Calendar
+  Calendar,
+  LayoutTemplate
 } from "lucide-react";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { ProductsStoresView } from "@/components/stores/ProductsStoresView";
 import { ABTestsView } from "@/components/ab-tests/ABTestsView";
 import { CanvasEditorView } from "@/components/canvas-editor/CanvasEditorView";
+import { BannerStudioView } from "@/components/banner-studio/BannerStudioView";
 import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
@@ -61,7 +63,14 @@ interface GenerationItem {
 }
 
 /** Разделы сайдбара, у которых есть собственный рабочий экран. */
-type WorkspaceView = "create" | "canvas-editor" | "stores" | "ab-tests" | "social" | "calendar";
+type WorkspaceView =
+  | "create"
+  | "canvas-editor"
+  | "banner-studio"
+  | "stores"
+  | "ab-tests"
+  | "social"
+  | "calendar";
 
 const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string }> = {
   create: {
@@ -71,6 +80,10 @@ const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string
   "canvas-editor": {
     title: "AI Canvas Editor",
     subtitle: "Remove backgrounds, inpaint, upscale and swap objects on product images",
+  },
+  "banner-studio": {
+    title: "Banner & Infographic Studio",
+    subtitle: "Compose promo banners with badges, prices and text, then export ready-to-post images",
   },
   stores: {
     title: "E-Commerce Stores",
@@ -95,6 +108,7 @@ function isWorkspaceView(value: string | null): value is WorkspaceView {
   return (
     value === "create" ||
     value === "canvas-editor" ||
+    value === "banner-studio" ||
     value === "stores" ||
     value === "ab-tests" ||
     value === "social" ||
@@ -705,6 +719,15 @@ const [isUploading, setIsUploading] = useState(false);
               AI Canvas Editor
             </GlassTabButton>
             <GlassTabButton
+              active={activeView === "banner-studio"}
+              layoutId="sidebarActive"
+              stretch
+              onClick={() => openWorkspace("banner-studio")}
+            >
+              <LayoutTemplate className="w-4 h-4" />
+              Banner Studio
+            </GlassTabButton>
+            <GlassTabButton
               active={activeView === "stores"}
               layoutId="sidebarActive"
               stretch
@@ -852,6 +875,8 @@ const [isUploading, setIsUploading] = useState(false);
         )}
 
         {activeView === "canvas-editor" && <CanvasEditorView />}
+
+        {activeView === "banner-studio" && <BannerStudioView />}
 
         {activeView === "ab-tests" && (
           <div className="p-8 max-w-6xl mx-auto w-full">
