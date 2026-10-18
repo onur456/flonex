@@ -34,6 +34,7 @@ import { ProductsStoresView } from "@/components/stores/ProductsStoresView";
 import { ABTestsView } from "@/components/ab-tests/ABTestsView";
 import { CanvasEditorView } from "@/components/canvas-editor/CanvasEditorView";
 import { BannerStudioView } from "@/components/banner-studio/BannerStudioView";
+import { parseCanvaReturn, type CanvaReturnEvent } from "@/components/canva/useCanvaBridge";
 import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
@@ -172,6 +173,7 @@ const [isUploading, setIsUploading] = useState(false);
   const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [publishTarget, setPublishTarget] = useState<SocialPlatform | null>(null);
   const [socialNotice, setSocialNotice] = useState<SocialNotice | null>(null);
+  const [canvaReturn, setCanvaReturn] = useState<CanvaReturnEvent | null>(null);
 
   const openPublishModal = (platform?: SocialPlatform) => {
     setPublishTarget(platform ?? null);
@@ -197,6 +199,14 @@ const [isUploading, setIsUploading] = useState(false);
 
     if (isWorkspaceView(view)) {
       setActiveView(view);
+    }
+
+    const canvaEvent = parseCanvaReturn(params);
+    if (canvaEvent) {
+      setActiveView("banner-studio");
+      setCanvaReturn(canvaEvent);
+      window.history.replaceState(null, "", workspacePath("banner-studio"));
+      return;
     }
 
     if (shopify) {
@@ -876,7 +886,9 @@ const [isUploading, setIsUploading] = useState(false);
 
         {activeView === "canvas-editor" && <CanvasEditorView />}
 
-        {activeView === "banner-studio" && <BannerStudioView />}
+        {activeView === "banner-studio" && (
+          <BannerStudioView canvaReturn={canvaReturn} onCanvaReturnHandled={() => setCanvaReturn(null)} />
+        )}
 
         {activeView === "ab-tests" && (
           <div className="p-8 max-w-6xl mx-auto w-full">

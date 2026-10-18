@@ -433,3 +433,20 @@ create policy "Users can read own test rotations"
 
 revoke insert, update, delete on public.test_rotations from anon, authenticated;
 grant select on public.test_rotations to authenticated;
+
+
+-- Canva Connect. access_token / refresh_token hold AES-GCM ciphertext. RLS is on
+-- with no policies: only service_role (API routes) reads or writes this table.
+create table if not exists public.canva_connections (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text,
+  access_token text not null,
+  refresh_token text not null,
+  expires_at timestamptz not null,
+  scopes text not null default '',
+  connected_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.canva_connections enable row level security;
+revoke all on public.canva_connections from anon, authenticated;
