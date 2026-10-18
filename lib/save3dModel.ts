@@ -1,15 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
-import {
-  formatSupabaseError,
-  supabaseAnonKey,
-  supabaseUrl,
-} from "./supabaseConfig";
+import { formatSupabaseError, supabase } from "./supabase";
 
 const BUCKET = "3d-models";
-
-function getSupabase() {
-  return createClient(supabaseUrl, supabaseAnonKey);
-}
 
 /** Скачивает GLB с Fal.ai и кладёт в публичный bucket `3d-models`. */
 export async function saveGlbToStorage(modelUrl: string): Promise<string | null> {
@@ -23,8 +14,6 @@ export async function saveGlbToStorage(modelUrl: string): Promise<string | null>
     const contentType = response.headers.get("content-type") || "model/gltf-binary";
     const fileName = `model-${Date.now()}-${Math.random().toString(36).slice(2, 9)}.glb`;
     const buffer = await response.arrayBuffer();
-
-    const supabase = getSupabase();
     const { error: uploadError } = await supabase.storage.from(BUCKET).upload(fileName, buffer, {
       contentType,
       cacheControl: "31536000",
@@ -57,8 +46,6 @@ export async function saveGeneratedModelRecord(input: {
   modelUrl: string;
   productName?: string;
 }): Promise<SavedGeneratedModel | null> {
-  const supabase = getSupabase();
-
   const { data, error } = await supabase
     .from("generated_models")
     .insert([
@@ -80,7 +67,6 @@ export async function saveGeneratedModelRecord(input: {
 }
 
 export async function fetchGeneratedModels(limit = 12): Promise<SavedGeneratedModel[]> {
-  const supabase = getSupabase();
   const { data, error } = await supabase
     .from("generated_models")
     .select("*")

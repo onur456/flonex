@@ -1,13 +1,4 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import {
-  formatSupabaseError,
-  supabaseAnonKey,
-  supabaseUrl,
-} from "./supabaseConfig";
-
-function getSupabase(): SupabaseClient {
-  return createClient(supabaseUrl, supabaseAnonKey);
-}
+import { formatSupabaseError, supabase } from "./supabase";
 
 function extensionFromContentType(contentType: string): string {
   if (contentType.includes("mp4")) return "mp4";
@@ -33,8 +24,6 @@ export async function saveGeneratedImageToStorage(
     const ext = extensionFromContentType(contentType);
     const fileName = `generated-${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
     const imageBuffer = await response.arrayBuffer();
-
-    const supabase = getSupabase();
     const { error: uploadError } = await supabase.storage
       .from("generations")
       .upload(fileName, imageBuffer, {
@@ -76,8 +65,6 @@ export async function saveGenerationRecord(data: {
   productName?: string;
   category?: string;
 }): Promise<SavedGeneration | null> {
-  const supabase = getSupabase();
-
   const { data: record, error } = await supabase
     .from("generations")
     .insert([
