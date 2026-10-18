@@ -31,6 +31,7 @@ import {
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { ProductsStoresView } from "@/components/stores/ProductsStoresView";
 import { ABTestsView } from "@/components/ab-tests/ABTestsView";
+import { CanvasEditorView } from "@/components/canvas-editor/CanvasEditorView";
 import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
@@ -60,12 +61,16 @@ interface GenerationItem {
 }
 
 /** Разделы сайдбара, у которых есть собственный рабочий экран. */
-type WorkspaceView = "create" | "stores" | "ab-tests" | "social" | "calendar";
+type WorkspaceView = "create" | "canvas-editor" | "stores" | "ab-tests" | "social" | "calendar";
 
 const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string }> = {
   create: {
     title: "Content Studio",
     subtitle: "Generate studio-quality media & publish in 1 click",
+  },
+  "canvas-editor": {
+    title: "AI Canvas Editor",
+    subtitle: "Remove backgrounds, inpaint, upscale and swap objects on product images",
   },
   stores: {
     title: "E-Commerce Stores",
@@ -89,6 +94,7 @@ const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string
 function isWorkspaceView(value: string | null): value is WorkspaceView {
   return (
     value === "create" ||
+    value === "canvas-editor" ||
     value === "stores" ||
     value === "ab-tests" ||
     value === "social" ||
@@ -690,6 +696,15 @@ const [isUploading, setIsUploading] = useState(false);
               Create Content
             </GlassTabButton>
             <GlassTabButton
+              active={activeView === "canvas-editor"}
+              layoutId="sidebarActive"
+              stretch
+              onClick={() => openWorkspace("canvas-editor")}
+            >
+              <Wand2 className="w-4 h-4" />
+              AI Canvas Editor
+            </GlassTabButton>
+            <GlassTabButton
               active={activeView === "stores"}
               layoutId="sidebarActive"
               stretch
@@ -835,6 +850,8 @@ const [isUploading, setIsUploading] = useState(false);
             />
           </div>
         )}
+
+        {activeView === "canvas-editor" && <CanvasEditorView />}
 
         {activeView === "ab-tests" && (
           <div className="p-8 max-w-6xl mx-auto w-full">
