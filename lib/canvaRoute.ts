@@ -17,7 +17,13 @@ export async function requireCanvaAuth(request: Request): Promise<CanvaRouteCont
   }
   const admin = getSupabaseAdmin();
   if (!admin) {
-    return NextResponse.json({ error: "На сервере нет SUPABASE_SERVICE_ROLE_KEY" }, { status: 500 });
+    return NextResponse.json(
+      {
+        error:
+          "На сервере нет SUPABASE_SERVICE_ROLE_KEY. Добавьте её в Vercel → Settings → Environment Variables (как в .env.local) и сделайте Redeploy.",
+      },
+      { status: 500 }
+    );
   }
   return { userId: auth.userId, admin };
 }
