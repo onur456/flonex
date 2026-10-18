@@ -21,10 +21,7 @@ import {
 } from "@/lib/bannerStudio";
 import { exportBanner, loadBannerFonts, type BannerExportFormat } from "@/lib/bannerRender";
 import { applyTemplate, type BannerTemplate } from "@/lib/bannerTemplates";
-import type { CanvaImportResult } from "@/lib/canvaClient";
 import { fetchGenerationAssets, type GenerationAsset } from "@/lib/generations";
-import { CanvaButton, CanvaNoticeBar } from "@/components/canva/CanvaControls";
-import { useCanvaBridge, type CanvaReturnEvent } from "@/components/canva/useCanvaBridge";
 import { BannerCanvas } from "./BannerCanvas";
 import { BANNER_FONT_FAMILY } from "./fonts";
 import { InspectorPanel, type DocumentPatch, type ElementPatch } from "./InspectorPanel";
@@ -94,14 +91,9 @@ function downloadBlob(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-interface BannerStudioViewProps {
-  canvaReturn: CanvaReturnEvent | null;
-  onCanvaReturnHandled: () => void;
-}
-
 const EXPORT_BLOCKED = "This photo's host blocks canvas export. Download it and use Upload instead.";
 
-export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerStudioViewProps) {
+export function BannerStudioView() {
   const { doc, update: updateDoc, undo, redo, canUndo, canRedo } = useDocumentHistory(INITIAL_BANNER);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [fontsVersion, setFontsVersion] = useState(0);
@@ -340,41 +332,8 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
 
   const isPhotoLoading = Boolean(photo) && !loadedImage;
 
-  const handleCanvaImported = useCallback((result: CanvaImportResult) => {
-    setGenerations((current) => [
-      {
-        id: result.generationId,
-        url: result.imageUrl,
-        type: "image",
-        productName: result.title,
-        createdAt: new Date().toISOString(),
-      },
-      ...current.filter((asset) => asset.id !== result.generationId),
-    ]);
-  }, []);
-
-  const canva = useCanvaBridge({
-    returnEvent: canvaReturn,
-    onReturnHandled: onCanvaReturnHandled,
-    onImported: handleCanvaImported,
-  });
-
   const renderBannerBlob = (format: BannerExportFormat) =>
     exportBanner(doc, { image: loadedImage?.image ?? null, fontFamily: BANNER_FONT_FAMILY }, format);
-
-  const handleOpenInCanva = () => {
-    if (loadedImage && !loadedImage.exportable) {
-      setExportError(EXPORT_BLOCKED);
-      return;
-    }
-    setExportError(null);
-    const headline = doc.elements.find((el) => el.kind === "text")?.text.split("\n")[0].trim();
-    void canva.openInCanva(() => renderBannerBlob("png"), {
-      title: `${headline || "FLONEX banner"} · ${preset.label}`,
-      width: preset.width,
-      height: preset.height,
-    });
-  };
 
   const handleExport = async () => {
     setExportError(null);
@@ -455,7 +414,6 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
                 {exportedName}
               </span>
             )}
-            <CanvaButton bridge={canva} onOpen={handleOpenInCanva} disabled={isPhotoLoading} />
             <div className="flex rounded-xl border border-violet-900/30 bg-slate-950/40 p-1">
               {EXPORT_FORMATS.map((format) => (
                 <button
@@ -482,8 +440,6 @@ export function BannerStudioView({ canvaReturn, onCanvaReturnHandled }: BannerSt
             </button>
           </div>
         </div>
-
-        <CanvaNoticeBar bridge={canva} />
 
         <BannerCanvas
           doc={doc}

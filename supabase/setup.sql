@@ -433,29 +433,3 @@ create policy "Users can read own test rotations"
 
 revoke insert, update, delete on public.test_rotations from anon, authenticated;
 grant select on public.test_rotations to authenticated;
-
-
--- Canva Connect. access_token / refresh_token hold AES-GCM ciphertext.
--- Пользователь читает и пишет только свою строку — service_role на Vercel не нужен.
-create table if not exists public.canva_connections (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  display_name text,
-  access_token text not null,
-  refresh_token text not null,
-  expires_at timestamptz not null,
-  scopes text not null default '',
-  connected_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-alter table public.canva_connections enable row level security;
-revoke all on public.canva_connections from anon;
-grant select, insert, update, delete on public.canva_connections to authenticated;
-
-drop policy if exists "canva_connections_own" on public.canva_connections;
-create policy "canva_connections_own"
-  on public.canva_connections
-  for all
-  to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());

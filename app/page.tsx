@@ -32,9 +32,7 @@ import {
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { ProductsStoresView } from "@/components/stores/ProductsStoresView";
 import { ABTestsView } from "@/components/ab-tests/ABTestsView";
-import { CanvasEditorView } from "@/components/canvas-editor/CanvasEditorView";
 import { BannerStudioView } from "@/components/banner-studio/BannerStudioView";
-import { parseCanvaReturn, type CanvaReturnEvent } from "@/components/canva/useCanvaBridge";
 import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
@@ -66,7 +64,6 @@ interface GenerationItem {
 /** Разделы сайдбара, у которых есть собственный рабочий экран. */
 type WorkspaceView =
   | "create"
-  | "canvas-editor"
   | "banner-studio"
   | "stores"
   | "ab-tests"
@@ -77,10 +74,6 @@ const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string
   create: {
     title: "Content Studio",
     subtitle: "Generate studio-quality media & publish in 1 click",
-  },
-  "canvas-editor": {
-    title: "AI Canvas Editor",
-    subtitle: "Remove backgrounds, inpaint, upscale and swap objects on product images",
   },
   "banner-studio": {
     title: "Banner & Infographic Studio",
@@ -108,7 +101,6 @@ const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string
 function isWorkspaceView(value: string | null): value is WorkspaceView {
   return (
     value === "create" ||
-    value === "canvas-editor" ||
     value === "banner-studio" ||
     value === "stores" ||
     value === "ab-tests" ||
@@ -173,7 +165,6 @@ const [isUploading, setIsUploading] = useState(false);
   const [isPublishOpen, setIsPublishOpen] = useState(false);
   const [publishTarget, setPublishTarget] = useState<SocialPlatform | null>(null);
   const [socialNotice, setSocialNotice] = useState<SocialNotice | null>(null);
-  const [canvaReturn, setCanvaReturn] = useState<CanvaReturnEvent | null>(null);
 
   const openPublishModal = (platform?: SocialPlatform) => {
     setPublishTarget(platform ?? null);
@@ -199,14 +190,6 @@ const [isUploading, setIsUploading] = useState(false);
 
     if (isWorkspaceView(view)) {
       setActiveView(view);
-    }
-
-    const canvaEvent = parseCanvaReturn(params);
-    if (canvaEvent) {
-      setActiveView("banner-studio");
-      setCanvaReturn(canvaEvent);
-      window.history.replaceState(null, "", workspacePath("banner-studio"));
-      return;
     }
 
     if (shopify) {
@@ -720,15 +703,6 @@ const [isUploading, setIsUploading] = useState(false);
               Create Content
             </GlassTabButton>
             <GlassTabButton
-              active={activeView === "canvas-editor"}
-              layoutId="sidebarActive"
-              stretch
-              onClick={() => openWorkspace("canvas-editor")}
-            >
-              <Wand2 className="w-4 h-4" />
-              AI Canvas Editor
-            </GlassTabButton>
-            <GlassTabButton
               active={activeView === "banner-studio"}
               layoutId="sidebarActive"
               stretch
@@ -884,11 +858,7 @@ const [isUploading, setIsUploading] = useState(false);
           </div>
         )}
 
-        {activeView === "canvas-editor" && <CanvasEditorView />}
-
-        {activeView === "banner-studio" && (
-          <BannerStudioView canvaReturn={canvaReturn} onCanvaReturnHandled={() => setCanvaReturn(null)} />
-        )}
+        {activeView === "banner-studio" && <BannerStudioView />}
 
         {activeView === "ab-tests" && (
           <div className="p-8 max-w-6xl mx-auto w-full">
