@@ -27,12 +27,14 @@ import {
   Send,
   Box,
   Calendar,
+  LayoutGrid,
   LayoutTemplate
 } from "lucide-react";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { ProductsStoresView } from "@/components/stores/ProductsStoresView";
 import { ABTestsView } from "@/components/ab-tests/ABTestsView";
 import { BannerStudioView } from "@/components/banner-studio/BannerStudioView";
+import { GenerationsView } from "@/components/generations/GenerationsView";
 import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
@@ -87,6 +89,7 @@ interface GenerationItem {
 type WorkspaceView =
   | "create"
   | "banner-studio"
+  | "generations"
   | "stores"
   | "ab-tests"
   | "social"
@@ -100,6 +103,10 @@ const WORKSPACE_HEADERS: Record<WorkspaceView, { title: string; subtitle: string
   "banner-studio": {
     title: "Banner & Infographic Studio",
     subtitle: "Compose promo banners with badges, prices and text, then export ready-to-post images",
+  },
+  generations: {
+    title: "Generations",
+    subtitle: "All photos, videos, banners and 3D models saved from FLONEX",
   },
   stores: {
     title: "E-Commerce Stores",
@@ -124,6 +131,7 @@ function isWorkspaceView(value: string | null): value is WorkspaceView {
   return (
     value === "create" ||
     value === "banner-studio" ||
+    value === "generations" ||
     value === "stores" ||
     value === "ab-tests" ||
     value === "social" ||
@@ -133,6 +141,11 @@ function isWorkspaceView(value: string | null): value is WorkspaceView {
 
 function workspacePath(view: WorkspaceView): string {
   return view === "create" ? "/" : `/?view=${view}`;
+}
+
+function keepWorkspacePath(): string {
+  const view = new URLSearchParams(window.location.search).get("view");
+  return isWorkspaceView(view) ? workspacePath(view) : "/";
 }
 
 function isVideoMediaUrl(url: string): boolean {
@@ -388,7 +401,7 @@ const [isUploading, setIsUploading] = useState(false);
       } catch {
         /* ignore */
       }
-      window.history.replaceState({}, "", window.location.pathname);
+      window.history.replaceState({}, "", keepWorkspacePath());
     }
   }, []);
 
@@ -420,7 +433,7 @@ const [isUploading, setIsUploading] = useState(false);
             } catch {
               /* ignore */
             }
-            window.history.replaceState({}, "", window.location.pathname);
+            window.history.replaceState({}, "", keepWorkspacePath());
             return;
           }
           const errorText =
@@ -849,6 +862,15 @@ const [isUploading, setIsUploading] = useState(false);
               Banner Studio
             </GlassTabButton>
             <GlassTabButton
+              active={activeView === "generations"}
+              layoutId="sidebarActive"
+              stretch
+              onClick={() => openWorkspace("generations")}
+            >
+              <LayoutGrid className="w-4 h-4" />
+              Generations
+            </GlassTabButton>
+            <GlassTabButton
               active={activeView === "stores"}
               layoutId="sidebarActive"
               stretch
@@ -1016,6 +1038,18 @@ const [isUploading, setIsUploading] = useState(false);
         )}
 
         {activeView === "banner-studio" && <BannerStudioView />}
+
+        {activeView === "generations" && (
+          <GenerationsView
+            onCreate={() => openWorkspace("create")}
+            onPublish={(media, name) => {
+              if (name) setProductName(name);
+              setGeneratedImage(media.url);
+              setGeneratedIsVideo(media.type === "video");
+              openPublishModal();
+            }}
+          />
+        )}
 
         {activeView === "ab-tests" && (
           <div className="p-8 max-w-6xl mx-auto w-full">

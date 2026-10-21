@@ -25,7 +25,10 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "nume
 
 function loadImages(): Promise<LoadState> {
   return fetchGenerationAssets(PICKER_LIMIT).then(
-    (assets) => ({ status: "ready", assets: assets.filter((asset) => asset.type === "image") }),
+    (assets) => ({
+      status: "ready",
+      assets: assets.filter((asset) => asset.assetType === "photo" || asset.assetType === "banner"),
+    }),
     (err: unknown) => ({ status: "error", message: err instanceof Error ? err.message : "Could not load generations" })
   );
 }

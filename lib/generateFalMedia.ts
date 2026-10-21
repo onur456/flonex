@@ -45,7 +45,8 @@ function falErrorResponse(scope: string, error: FalRequestError) {
 }
 
 export async function generateImageResponse(
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
+  userId?: string
 ): Promise<NextResponse> {
   try {
     if (!getFalKey()) {
@@ -120,6 +121,8 @@ export async function generateImageResponse(
       style,
       productName,
       category,
+      type: "photo",
+      userId,
     });
 
     return NextResponse.json({
@@ -137,7 +140,8 @@ export async function generateImageResponse(
 }
 
 export async function generateVideoResponse(
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
+  userId?: string
 ): Promise<NextResponse> {
   try {
     if (!getFalKey()) {
@@ -199,6 +203,8 @@ export async function generateVideoResponse(
       style,
       productName,
       category,
+      type: "video",
+      userId,
     });
 
     return NextResponse.json({

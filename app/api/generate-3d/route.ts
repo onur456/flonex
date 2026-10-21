@@ -9,6 +9,7 @@ import {
   pickString,
   runFalModel,
 } from "@/lib/fal";
+import { saveGenerationRecord } from "@/lib/saveGeneratedImage";
 import { saveGlbToStorage } from "@/lib/save3dModel";
 
 export const runtime = "nodejs";
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return withSettledCharge(request, "GENERATION_3D", async () => {
+    return withSettledCharge(request, "GENERATION_3D", async (auth) => {
       try {
       console.log("[generate-3d] Calling Fal.ai", { model: FAL_3D_MODEL });
 
@@ -73,11 +74,23 @@ export async function POST(request: Request) {
       }
 
       const storedUrl = (await saveGlbToStorage(falModelUrl)) || falModelUrl;
+      const productName = pickString(body, "productName", "product_name");
+
+      const savedGeneration = await saveGenerationRecord({
+        originalImageUrl: imageUrl,
+        resultImageUrl: storedUrl,
+        prompt: "Image to 3D",
+        style: "3d",
+        productName,
+        type: "3d",
+        userId: auth.userId,
+      });
 
       return NextResponse.json({
         success: true,
         modelUrl: storedUrl,
         sourceImageUrl: imageUrl,
+        generation: savedGeneration,
       });
       } catch (error) {
         if (error instanceof FalRequestError) {

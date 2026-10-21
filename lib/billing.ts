@@ -200,12 +200,12 @@ export async function requireBillingAuth(request: Request): Promise<RequestAuth>
 export async function withSettledCharge(
   request: Request,
   action: CreditAction,
-  run: () => Promise<NextResponse>
+  run: (auth: RequestAuth) => Promise<NextResponse>
 ): Promise<NextResponse> {
   try {
     const auth = await requireBillingAuth(request);
     await assertActionAllowed(auth.client, auth.userId, action);
-    const result = await run();
+    const result = await run(auth);
     const body = (await result.json().catch(() => ({}))) as Record<string, unknown>;
     if (!result.ok) {
       return NextResponse.json(body, { status: result.status });

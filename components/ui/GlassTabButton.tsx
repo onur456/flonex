@@ -7,7 +7,7 @@ export const GLASS_TAB_GROUP =
   "rounded-2xl border border-violet-900/30 bg-[#0b0f19]/60 backdrop-blur-md";
 
 const ACTIVE_PILL =
-  "absolute inset-0 rounded-xl bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 backdrop-blur-xl border border-violet-500/40 shadow-[0_0_25px_rgba(124,58,237,0.3)]";
+  "pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 backdrop-blur-xl border border-violet-500/40 shadow-[0_0_25px_rgba(124,58,237,0.3)]";
 
 const TAB_TRANSITION = { type: "spring" as const, stiffness: 400, damping: 30 };
 

@@ -15,10 +15,14 @@ export async function POST(request: Request) {
       pickString(body, "contentType", "content_type") || "photo";
 
     if (contentType === "video") {
-      return withSettledCharge(request, "GENERATION_VIDEO", () => generateVideoResponse(body));
+      return withSettledCharge(request, "GENERATION_VIDEO", (auth) =>
+        generateVideoResponse(body, auth.userId)
+      );
     }
 
-    return withSettledCharge(request, "GENERATION_PHOTO", () => generateImageResponse(body));
+    return withSettledCharge(request, "GENERATION_PHOTO", (auth) =>
+      generateImageResponse(body, auth.userId)
+    );
   } catch (error) {
     console.error("[generate] Unexpected error:", error);
     return NextResponse.json(

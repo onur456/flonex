@@ -22,6 +22,8 @@ import {
 import { exportBanner, loadBannerFonts, type BannerExportFormat } from "@/lib/bannerRender";
 import { applyTemplate, type BannerTemplate } from "@/lib/bannerTemplates";
 import { fetchGenerationAssets, type GenerationAsset } from "@/lib/generations";
+import { saveGenerationRecord, uploadGenerationBlob } from "@/lib/saveGeneratedImage";
+import { supabase } from "@/lib/supabase";
 import { BannerCanvas } from "./BannerCanvas";
 import { BANNER_FONT_FAMILY } from "./fonts";
 import { InspectorPanel, type DocumentPatch, type ElementPatch } from "./InspectorPanel";
@@ -132,7 +134,9 @@ export function BannerStudioView() {
     fetchGenerationAssets(24)
       .then((assets) => {
         if (cancelled) return;
-        const images = assets.filter((asset) => asset.type === "image");
+        const images = assets.filter(
+          (asset) => asset.assetType === "photo" || asset.assetType === "banner"
+        );
         setGenerations(images);
         setPhoto((current) =>
           current ?? (images[0] ? { url: images[0].url, label: images[0].productName ?? "Generation", source: "generation" } : null)
@@ -346,9 +350,28 @@ export function BannerStudioView() {
     setIsExporting(true);
     try {
       const blob = await renderBannerBlob(exportFormat);
-      const fileName = `flonex-${preset.id}-${preset.width}x${preset.height}.${exportFormat === "png" ? "png" : "jpg"}`;
+      const ext = exportFormat === "png" ? "png" : "jpg";
+      const fileName = `flonex-${preset.id}-${preset.width}x${preset.height}.${ext}`;
       downloadBlob(blob, fileName);
       setExportedName(fileName);
+
+      const storedUrl = await uploadGenerationBlob({
+        blob,
+        fileName: `banner-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`,
+        contentType: blob.type || (exportFormat === "png" ? "image/png" : "image/jpeg"),
+      });
+      if (storedUrl) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        await saveGenerationRecord({
+          originalImageUrl: photo?.url || storedUrl,
+          resultImageUrl: storedUrl,
+          prompt: `Banner ${preset.label}`,
+          style: "banner",
+          productName: photo?.label || preset.label,
+          type: "banner",
+          userId: sessionData.session?.user.id,
+        });
+      }
     } catch (err) {
       setExportError(err instanceof Error ? err.message : "Export failed");
     } finally {

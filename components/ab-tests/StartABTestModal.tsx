@@ -128,7 +128,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
         setStores(storePayload.stores);
         setShopDomain(firstShop);
         setIsLoadingProducts(Boolean(firstShop));
-        setGenerations(assets.filter((asset) => asset.type === "image"));
+        setGenerations(assets.filter((asset) => asset.assetType === "photo" || asset.assetType === "banner"));
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Не удалось загрузить данные");
       } finally {

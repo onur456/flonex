@@ -147,7 +147,10 @@ export function PublishModal({
         id: "latest",
         url: initialMedia.url,
         type: initialMedia.type,
+        assetType: initialMedia.type === "video" ? "video" : "photo",
+        title: productName ?? "Latest generation",
         productName: productName ?? "Latest generation",
+        previewUrl: initialMedia.url,
         createdAt: new Date().toISOString(),
       });
     }
