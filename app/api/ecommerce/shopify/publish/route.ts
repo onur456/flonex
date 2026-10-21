@@ -93,4 +93,3 @@ export async function POST(request: NextRequest) {
     return toBillingResponse(error);
   }
 }
-}
