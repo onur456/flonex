@@ -401,10 +401,13 @@ begin
   )
   on conflict (id) do update
     set plan_tier = excluded.plan_tier,
-        credits = case when already then public.profiles.credits else excluded.credits end,
+        credits = case
+          when already then public.profiles.credits
+          else public.profiles.credits + excluded.credits
+        end,
         credits_balance = case
           when already then public.profiles.credits_balance
-          else excluded.credits_balance
+          else public.profiles.credits_balance + excluded.credits_balance
         end,
         stripe_customer_id = coalesce(excluded.stripe_customer_id, public.profiles.stripe_customer_id),
         stripe_subscription_id = coalesce(excluded.stripe_subscription_id, public.profiles.stripe_subscription_id),
@@ -461,8 +464,8 @@ begin
     update public.profiles
     set
       plan_tier = p_plan,
-      credits = case when already then credits else p_credits end,
-      credits_balance = case when already then credits_balance else p_credits end,
+      credits = case when already then credits else credits + p_credits end,
+      credits_balance = case when already then credits_balance else credits_balance + p_credits end,
       stripe_customer_id = coalesce(nullif(p_customer_id, ''), stripe_customer_id),
       stripe_subscription_id = coalesce(nullif(p_subscription_id, ''), stripe_subscription_id),
       stripe_subscription_status = 'active',
@@ -474,8 +477,8 @@ begin
       update public.profiles
       set
         plan_tier = p_plan,
-        credits = case when already then credits else p_credits end,
-        credits_balance = case when already then credits_balance else p_credits end,
+        credits = case when already then credits else credits + p_credits end,
+        credits_balance = case when already then credits_balance else credits_balance + p_credits end,
         updated_at = now()
       where id = uid
       returning credits_balance into new_balance;
@@ -493,6 +496,61 @@ $$;
 
 revoke all on function public.confirm_own_paid_plan(text, integer, text, text, text) from public, anon;
 grant execute on function public.confirm_own_paid_plan(text, integer, text, text, text) to authenticated;
+
+create or replace function public.add_own_credits(
+  p_credits integer,
+  p_ledger_id text
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_balance integer;
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'NOT_AUTHENTICATED';
+  end if;
+  if p_credits <= 0 then
+    raise exception 'credits must be positive';
+  end if;
+  if p_ledger_id is null or length(p_ledger_id) < 8 then
+    raise exception 'INVALID_LEDGER';
+  end if;
+
+  begin
+    insert into public.credit_purchases (user_id, stripe_session_id, credits)
+    values (uid, p_ledger_id, p_credits);
+  exception
+    when unique_violation then
+      select coalesce(credits_balance, credits) into new_balance
+      from public.profiles
+      where id = uid;
+      return coalesce(new_balance, 0);
+  end;
+
+  update public.profiles
+  set
+    credits_balance = credits_balance + p_credits,
+    credits = credits + p_credits,
+    updated_at = now()
+  where id = uid
+  returning credits_balance into new_balance;
+
+  if new_balance is null then
+    insert into public.profiles (id, credits, credits_balance)
+    values (uid, p_credits, p_credits)
+    returning credits_balance into new_balance;
+  end if;
+
+  return coalesce(new_balance, 0);
+end;
+$$;
+
+revoke all on function public.add_own_credits(integer, text) from public, anon;
+grant execute on function public.add_own_credits(integer, text) to authenticated;
 
 -- Connected social accounts for auto-publishing.
 -- Строка существует только у подключённого аккаунта: отключение — это delete.

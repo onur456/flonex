@@ -152,14 +152,19 @@ async function upsertProfilePlan(options: {
   credits: number;
   customerId: string | null;
   subscriptionId: string | null;
+  alreadyApplied?: boolean;
 }) {
-  const { userId, planTier, credits, customerId, subscriptionId } = options;
+  const { userId, planTier, credits, customerId, subscriptionId, alreadyApplied } = options;
+  const current = await readProfileBilling(userId);
+  const nextCredits = alreadyApplied
+    ? (current?.creditsBalance ?? credits)
+    : (current?.creditsBalance ?? 0) + credits;
   const now = new Date().toISOString();
   const fullPatch: Record<string, unknown> = {
     id: userId,
     plan_tier: planTier,
-    credits,
-    credits_balance: credits,
+    credits: nextCredits,
+    credits_balance: nextCredits,
     updated_at: now,
   };
   if (customerId) fullPatch.stripe_customer_id = customerId;
@@ -178,8 +183,8 @@ async function upsertProfilePlan(options: {
   await restUpsertProfile({
     id: userId,
     plan_tier: planTier,
-    credits,
-    credits_balance: credits,
+    credits: nextCredits,
+    credits_balance: nextCredits,
     updated_at: now,
   });
 }
@@ -237,6 +242,7 @@ export async function applyPaidPlan(options: {
     credits,
     customerId,
     subscriptionId,
+    alreadyApplied: ledgerError?.code === "23505",
   });
 
   console.log("[stripe-billing] Plan applied via fallback", {
@@ -267,39 +273,9 @@ export async function applyPaidPlanAsUser(
   });
   if (!rpcError) return;
 
-  console.warn("[stripe-billing] confirm_own_paid_plan unavailable:", rpcError.message);
-  const now = new Date().toISOString();
-  const corePatch = {
-    plan_tier: options.planTier,
-    credits,
-    credits_balance: credits,
-    updated_at: now,
-  };
-  const fullPatch: Record<string, unknown> = { ...corePatch };
-  if (options.customerId) fullPatch.stripe_customer_id = options.customerId;
-  if (options.subscriptionId) {
-    fullPatch.stripe_subscription_id = options.subscriptionId;
-    fullPatch.stripe_subscription_status = "active";
-  }
-
-  const tryUpdate = async (patch: Record<string, unknown>) => {
-    const { data, error } = await client
-      .from("profiles")
-      .update(patch)
-      .eq("id", options.userId)
-      .select("plan_tier, credits_balance");
-    if (error) return { error, updated: false };
-    return { error: null, updated: Boolean(data?.length) };
-  };
-
-  let result = await tryUpdate(fullPatch);
-  if (result.updated) return;
-  result = await tryUpdate(corePatch);
-  if (result.updated) return;
-
   throw new Error(
-    (result.error ? adminWriteError(result.error) + " " : "") +
-      "Выполните supabase/plan_checkout.sql в Supabase → SQL Editor, затем повторите оплату."
+    adminWriteError(rpcError) +
+      " Выполните supabase/plan_checkout.sql в Supabase → SQL Editor, затем повторите оплату."
   );
 }
 
@@ -472,18 +448,21 @@ export async function fulfillCheckoutAsUser(
     throw new Error("Missing creditsToAdd in session metadata");
   }
 
-  const { error } = await client.rpc("add_profile_credits", {
-    p_user_id: userId,
+  const { data: added, error } = await client.rpc("add_own_credits", {
     p_credits: creditsToAdd,
-    p_stripe_session_id: session.id,
+    p_ledger_id: session.id,
   });
-  if (error) {
-    throw new Error(adminWriteError(error));
+  if (!error) {
+    const billing = await readProfileBilling(userId, client);
+    return {
+      userId,
+      planTier: billing?.planTier ?? "free",
+      creditsBalance: typeof added === "number" ? added : billing?.creditsBalance ?? creditsToAdd,
+    };
   }
 
-  const billing = await readProfileBilling(userId, client);
-  if (!billing) {
-    throw new Error("Profile was not updated after checkout");
-  }
-  return { userId, ...billing };
+  throw new Error(
+    adminWriteError(error) +
+      " Выполните supabase/plan_checkout.sql в Supabase → SQL Editor, затем повторите оплату."
+  );
 }
