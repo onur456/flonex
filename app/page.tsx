@@ -135,7 +135,7 @@ export default function FlonexDashboard() {
   const [style, setStyle] = useState("commercial");
   
   // Кредиты
-  const [credits, setCredits] = useState(DEFAULT_CREDIT_BALANCE);
+  const [credits, setCredits] = useState<number>(DEFAULT_CREDIT_BALANCE);
   const [planTier, setPlanTier] = useState<PlanTier>("free");
   const [isBuyingCredits, setIsBuyingCredits] = useState(false);
   const creditsRequestUserId = useRef<string | null>(null);
