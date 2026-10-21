@@ -33,7 +33,12 @@ function readNumber(body: Record<string, unknown>, key: string): number | undefi
   return undefined;
 }
 
-async function createPlanCheckout(request: Request, userId: string, planTierRaw: string) {
+async function createPlanCheckout(
+  request: Request,
+  userId: string,
+  planTierRaw: string,
+  email?: string
+) {
   if (!isPaidPlan(planTierRaw)) {
     return NextResponse.json({ error: "Тариф должен быть pro или scale" }, { status: 400 });
   }
@@ -90,11 +95,12 @@ async function createPlanCheckout(request: Request, userId: string, planTierRaw:
       },
     },
     client_reference_id: userId,
-    success_url: `${origin}/?checkout=success`,
+    success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?checkout=canceled`,
   };
 
   if (customer) sessionParams.customer = customer;
+  else if (email) sessionParams.customer_email = email;
 
   let session;
   try {
@@ -126,6 +132,7 @@ export async function POST(request: Request) {
     const body = asRecord(await request.json().catch(() => ({})));
     const userId = readString(body, "userId");
     const planTier = readString(body, "planTier");
+    const email = readString(body, "email");
     const credits = readNumber(body, "credits");
     const priceAmount = readNumber(body, "priceAmount");
 
@@ -137,7 +144,7 @@ export async function POST(request: Request) {
     }
 
     if (planTier) {
-      return createPlanCheckout(request, userId, planTier);
+      return createPlanCheckout(request, userId, planTier, email);
     }
 
     if (!credits || !Number.isInteger(credits) || credits < 1 || credits > 1000) {
@@ -194,7 +201,8 @@ export async function POST(request: Request) {
         creditsToAdd: String(credits),
       },
       client_reference_id: userId,
-      success_url: `${origin}/?checkout=success`,
+      ...(email ? { customer_email: email } : {}),
+      success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?checkout=canceled`,
     });
 

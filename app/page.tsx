@@ -62,6 +62,19 @@ import {
 } from "@/lib/credits";
 import { sessionFetch } from "@/lib/sessionFetch";
 
+const CHECKOUT_SESSION_KEY = "flonex_checkout_session";
+
+function pendingCheckoutSessionId(): string | null {
+  if (typeof window === "undefined") return null;
+  const fromUrl = new URLSearchParams(window.location.search).get("session_id");
+  if (fromUrl?.trim()) return fromUrl.trim();
+  try {
+    return sessionStorage.getItem(CHECKOUT_SESSION_KEY);
+  } catch {
+    return null;
+  }
+}
+
 interface GenerationItem {
   id: string;
   original_image_url: string;
@@ -138,10 +151,10 @@ export default function FlonexDashboard() {
   const [style, setStyle] = useState("commercial");
   
   // Кредиты
-  const [credits, setCredits] = useState<number>(DEFAULT_CREDIT_BALANCE);
+  const [credits, setCredits] = useState<number | null>(null);
   const [planTier, setPlanTier] = useState<PlanTier>("free");
   const [isBuyingCredits, setIsBuyingCredits] = useState(false);
-  const creditsRequestUserId = useRef<string | null>(null);
+  const creditsFetchGen = useRef(0);
 
   // Данные товара
   const [productName, setProductName] = useState("");
@@ -331,9 +344,11 @@ const [isUploading, setIsUploading] = useState(false);
         setUser(nextUser);
         setAuthReady(true);
         if (nextUser) {
-          void fetchCredits(nextUser.id);
+          if (!pendingCheckoutSessionId()) {
+            void fetchCredits(nextUser.id);
+          }
         } else {
-          setCredits(DEFAULT_CREDIT_BALANCE);
+          setCredits(null);
           setPlanTier("free");
         }
       }
@@ -358,16 +373,70 @@ const [isUploading, setIsUploading] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const checkout = params.get("checkout");
-    if (!checkout) return;
-
-    if (checkout === "success") {
-      if (user?.id) {
-        void fetchCredits(user.id);
+    const sessionId = params.get("session_id")?.trim();
+    if (checkout === "success" && sessionId) {
+      try {
+        sessionStorage.setItem(CHECKOUT_SESSION_KEY, sessionId);
+      } catch {
+        /* ignore quota */
       }
+      return;
     }
+    if (checkout === "canceled") {
+      try {
+        sessionStorage.removeItem(CHECKOUT_SESSION_KEY);
+      } catch {
+        /* ignore */
+      }
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
 
-    window.history.replaceState({}, "", "/");
-  }, [user]);
+  useEffect(() => {
+    if (!user?.id) return;
+    const sessionId = pendingCheckoutSessionId();
+    if (!sessionId) return;
+
+    let cancelled = false;
+
+    const confirmCheckout = async () => {
+      for (let attempt = 0; attempt < 6 && !cancelled; attempt += 1) {
+        try {
+          const res = await sessionFetch("/api/checkout/confirm", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId }),
+          });
+          const data = (await res.json()) as {
+            planTier?: string;
+            creditsBalance?: number;
+            error?: string;
+          };
+          if (res.ok && typeof data.creditsBalance === "number") {
+            if (isPlanTier(data.planTier)) setPlanTier(data.planTier);
+            setCredits(data.creditsBalance);
+            try {
+              sessionStorage.removeItem(CHECKOUT_SESSION_KEY);
+            } catch {
+              /* ignore */
+            }
+            window.history.replaceState({}, "", window.location.pathname);
+            return;
+          }
+          console.warn("[checkout] confirm retry", data.error || res.status);
+        } catch (error) {
+          console.warn("[checkout] confirm failed", error);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      if (!cancelled) void fetchCredits(user.id);
+    };
+
+    void confirmCheckout();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -410,8 +479,19 @@ const [isUploading, setIsUploading] = useState(false);
 
   const fetchCredits = async (userId: string) => {
     if (!isSupabaseConfigured) return;
-    if (creditsRequestUserId.current === userId) return;
-    creditsRequestUserId.current = userId;
+    const gen = ++creditsFetchGen.current;
+
+    const applyRow = (row: { credits_balance?: unknown; credits?: unknown; plan_tier?: unknown } | null) => {
+      if (gen !== creditsFetchGen.current) return;
+      if (isPlanTier(row?.plan_tier)) setPlanTier(row.plan_tier);
+      const balance =
+        typeof row?.credits_balance === "number"
+          ? row.credits_balance
+          : typeof row?.credits === "number"
+            ? row.credits
+            : null;
+      if (typeof balance === "number") setCredits(balance);
+    };
 
     try {
       const { data, error } = await supabase
@@ -426,13 +506,8 @@ const [isUploading, setIsUploading] = useState(false);
       }
 
       if (data) {
-        if (isPlanTier(data.plan_tier)) setPlanTier(data.plan_tier);
-        const balance =
-          typeof data.credits_balance === "number" ? data.credits_balance : data.credits;
-        if (typeof balance === "number") {
-          setCredits(balance);
-          return;
-        }
+        applyRow(data);
+        return;
       }
 
       const { error: upsertError } = await supabase.from("profiles").upsert(
@@ -456,16 +531,12 @@ const [isUploading, setIsUploading] = useState(false);
         .eq("id", userId)
         .maybeSingle();
 
-      if (isPlanTier(existing?.plan_tier)) setPlanTier(existing.plan_tier);
-      const balance =
-        typeof existing?.credits_balance === "number"
-          ? existing.credits_balance
-          : existing?.credits;
-      setCredits(typeof balance === "number" ? balance : DEFAULT_CREDIT_BALANCE);
-    } finally {
-      if (creditsRequestUserId.current === userId) {
-        creditsRequestUserId.current = null;
+      applyRow(existing);
+      if (gen === creditsFetchGen.current && existing == null) {
+        setCredits(DEFAULT_CREDIT_BALANCE);
       }
+    } catch (error) {
+      console.error("Credits fetch error:", error);
     }
   };
 
@@ -490,6 +561,7 @@ const [isUploading, setIsUploading] = useState(false);
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: user.id,
+          email: user.email,
           credits: pack.credits,
           priceAmount: pack.priceAmount,
         }),
@@ -535,6 +607,7 @@ const [isUploading, setIsUploading] = useState(false);
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: user.id,
+          email: user.email,
           planTier: tier,
         }),
       });
@@ -661,8 +734,8 @@ const [isUploading, setIsUploading] = useState(false);
       return;
     }
 
-    if (credits < generationCost) {
-      alert(`Недостаточно кредитов: нужно ${generationCost}, на балансе ${credits}.`);
+    if ((credits ?? 0) < generationCost) {
+      alert(`Недостаточно кредитов: нужно ${generationCost}, на балансе ${credits ?? 0}.`);
       return;
     }
 
@@ -815,13 +888,13 @@ const [isUploading, setIsUploading] = useState(false);
               Credits · {planTier === "free" ? "Free" : planTier === "pro" ? "Pro" : "Scale"}
             </span>
             <span className="text-xs font-bold text-amber-400 flex items-center gap-1">
-              <Zap className="w-3 h-3 fill-amber-400" /> {credits}
+              <Zap className="w-3 h-3 fill-amber-400" /> {credits ?? "—"}
             </span>
           </div>
           <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-3">
             <div 
               className="bg-gradient-to-r from-amber-500 to-indigo-500 h-full transition-all duration-300"
-              style={{ width: `${Math.min(100, (credits / creditCap(planTier)) * 100)}%` }}
+              style={{ width: `${Math.min(100, ((credits ?? 0) / creditCap(planTier)) * 100)}%` }}
             />
           </div>
           <div className="grid grid-cols-3 gap-1.5">
@@ -1025,7 +1098,7 @@ const [isUploading, setIsUploading] = useState(false);
                 generatedImage && !generatedIsVideo ? generatedImage : null
               }
               productName={productName}
-              credits={credits}
+              credits={credits ?? 0}
               planAllows3D={plan.allow3D}
               creditCost={CREDIT_COSTS.GENERATION_3D}
               onCreditsChange={setCredits}
