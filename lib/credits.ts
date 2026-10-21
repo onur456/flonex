@@ -3,10 +3,14 @@ import { PLAN_LIMITS } from "./constants/credits";
 export {
   CREDIT_COSTS,
   PLAN_LIMITS,
+  PLAN_PRICES,
+  PLAN_RANK,
   creditCap,
+  isPaidPlan,
   isPlanTier,
   planLimits,
   type CreditAction,
+  type PaidPlanTier,
   type PlanTier,
 } from "./constants/credits";
 

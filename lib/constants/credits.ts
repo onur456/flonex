@@ -36,9 +36,37 @@ export const PLAN_LIMITS = {
 
 export type CreditAction = keyof typeof CREDIT_COSTS;
 export type PlanTier = keyof typeof PLAN_LIMITS;
+export type PaidPlanTier = Exclude<PlanTier, "free">;
+
+export const PLAN_PRICES = {
+  pro: {
+    id: "pro",
+    name: "Pro",
+    priceAmount: 4900,
+    priceLabel: "$49/mo",
+    monthlyCredits: PLAN_LIMITS.pro.monthlyCredits,
+  },
+  scale: {
+    id: "scale",
+    name: "Scale",
+    priceAmount: 14900,
+    priceLabel: "$149/mo",
+    monthlyCredits: PLAN_LIMITS.scale.monthlyCredits,
+  },
+} as const;
+
+export const PLAN_RANK: Record<PlanTier, number> = {
+  free: 0,
+  pro: 1,
+  scale: 2,
+};
 
 export function isPlanTier(value: unknown): value is PlanTier {
   return value === "free" || value === "pro" || value === "scale";
+}
+
+export function isPaidPlan(value: unknown): value is PaidPlanTier {
+  return value === "pro" || value === "scale";
 }
 
 export function planLimits(tier: PlanTier) {

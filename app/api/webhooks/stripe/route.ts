@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
+import { PLAN_PRICES, isPaidPlan, type PaidPlanTier } from "@/lib/credits";
 import { getStripe } from "@/lib/stripe";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -110,6 +111,147 @@ async function addCreditsToProfile(
   });
 }
 
+function asCustomerId(value: unknown): string | null {
+  if (typeof value === "string" && value) return value;
+  if (value && typeof value === "object" && "id" in value) {
+    const id = (value as { id: unknown }).id;
+    return typeof id === "string" ? id : null;
+  }
+  return null;
+}
+
+function asSubscriptionId(value: unknown): string | null {
+  if (!value) return null;
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && "id" in value) {
+    const id = (value as { id: unknown }).id;
+    return typeof id === "string" ? id : null;
+  }
+  return null;
+}
+
+function invoiceSubscriptionId(invoice: Stripe.Invoice): string | null {
+  const raw = invoice as Stripe.Invoice & {
+    subscription?: unknown;
+    parent?: { subscription_details?: { subscription?: unknown } };
+  };
+  return asSubscriptionId(raw.subscription) ?? asSubscriptionId(raw.parent?.subscription_details?.subscription);
+}
+
+async function applyPaidPlan(options: {
+  userId: string;
+  planTier: PaidPlanTier;
+  ledgerId: string;
+  customerId: string | null;
+  subscriptionId: string | null;
+}) {
+  const { userId, planTier, ledgerId, customerId, subscriptionId } = options;
+  const credits = PLAN_PRICES[planTier].monthlyCredits;
+  const supabase = getSupabaseAdmin();
+
+  if (!supabase) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
+  }
+
+  const { data, error } = await supabase.rpc("apply_paid_plan", {
+    p_user_id: userId,
+    p_plan: planTier,
+    p_credits: credits,
+    p_ledger_id: ledgerId,
+    p_customer_id: customerId,
+    p_subscription_id: subscriptionId,
+  });
+
+  if (!error) {
+    console.log("[stripe-webhook] Plan applied via RPC", {
+      userId,
+      planTier,
+      credits,
+      ledgerId,
+      nextCredits: data,
+    });
+    return;
+  }
+
+  console.warn("[stripe-webhook] apply_paid_plan RPC unavailable, using fallback:", error.message);
+
+  const { error: ledgerError } = await supabase.from("credit_purchases").insert({
+    user_id: userId,
+    stripe_session_id: ledgerId,
+    credits,
+  });
+
+  if (ledgerError && ledgerError.code !== "23505") {
+    throw new Error(ledgerError.message);
+  }
+
+  const patch: Record<string, unknown> = {
+    id: userId,
+    plan_tier: planTier,
+    updated_at: new Date().toISOString(),
+  };
+  if (customerId) patch.stripe_customer_id = customerId;
+  if (subscriptionId) {
+    patch.stripe_subscription_id = subscriptionId;
+    patch.stripe_subscription_status = "active";
+  }
+  if (!ledgerError || ledgerError.code !== "23505") {
+    patch.credits = credits;
+    patch.credits_balance = credits;
+  }
+
+  const { error: upsertError } = await supabase.from("profiles").upsert(patch, { onConflict: "id" });
+  if (upsertError) throw new Error(upsertError.message);
+}
+
+async function cancelPreviousSubscription(currentId: string | null, userId: string) {
+  if (!currentId) return;
+  const supabase = getSupabaseAdmin();
+  if (!supabase) return;
+
+  const { data } = await supabase
+    .from("profiles")
+    .select("stripe_subscription_id")
+    .eq("id", userId)
+    .maybeSingle();
+
+  const previous = typeof data?.stripe_subscription_id === "string" ? data.stripe_subscription_id : null;
+  if (!previous || previous === currentId) return;
+
+  try {
+    await getStripe().subscriptions.cancel(previous);
+  } catch (error) {
+    console.warn("[stripe-webhook] could not cancel previous subscription", previous, error);
+  }
+}
+
+async function downgradePlan(userId: string, subscriptionId: string | null) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
+
+  const { data } = await supabase
+    .from("profiles")
+    .select("stripe_subscription_id")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (subscriptionId && data?.stripe_subscription_id && data.stripe_subscription_id !== subscriptionId) {
+    return;
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      plan_tier: "free",
+      stripe_subscription_id: null,
+      stripe_subscription_status: "canceled",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", userId);
+
+  if (error) throw new Error(error.message);
+}
+
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
 
@@ -163,7 +305,27 @@ export async function POST(request: Request) {
         return NextResponse.json({ received: true });
       }
 
-      const userId = session.metadata?.userId;
+      const userId = session.metadata?.userId || session.client_reference_id;
+      const planTier = session.metadata?.planTier;
+
+      if (session.metadata?.kind === "plan" || session.mode === "subscription") {
+        if (!userId || !isPaidPlan(planTier)) {
+          console.error("[stripe-webhook] Plan checkout missing userId or planTier", session.metadata);
+          return NextResponse.json({ error: "Missing plan metadata" }, { status: 400 });
+        }
+
+        const subscriptionId = asSubscriptionId(session.subscription);
+        await cancelPreviousSubscription(subscriptionId, userId);
+        await applyPaidPlan({
+          userId,
+          planTier,
+          ledgerId: session.id,
+          customerId: asCustomerId(session.customer),
+          subscriptionId,
+        });
+        return NextResponse.json({ received: true });
+      }
+
       const creditsToAdd = parseCredits(
         session.metadata?.creditsToAdd || session.metadata?.credits
       );
@@ -180,6 +342,38 @@ export async function POST(request: Request) {
       }
 
       await addCreditsToProfile(userId, creditsToAdd, session.id);
+    }
+
+    if (event.type === "invoice.paid") {
+      const invoice = event.data.object as Stripe.Invoice;
+      if (invoice.billing_reason !== "subscription_cycle") {
+        return NextResponse.json({ received: true });
+      }
+
+      const subscriptionId = invoiceSubscriptionId(invoice);
+      if (!subscriptionId) return NextResponse.json({ received: true });
+
+      const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
+      const userId = subscription.metadata?.userId;
+      const planTier = subscription.metadata?.planTier;
+      if (!userId || !isPaidPlan(planTier)) {
+        console.warn("[stripe-webhook] Renewal invoice without plan metadata", subscriptionId);
+        return NextResponse.json({ received: true });
+      }
+
+      await applyPaidPlan({
+        userId,
+        planTier,
+        ledgerId: invoice.id,
+        customerId: asCustomerId(invoice.customer),
+        subscriptionId,
+      });
+    }
+
+    if (event.type === "customer.subscription.deleted") {
+      const subscription = event.data.object as Stripe.Subscription;
+      const userId = subscription.metadata?.userId;
+      if (userId) await downgradePlan(userId, subscription.id);
     }
 
     return NextResponse.json({ received: true });

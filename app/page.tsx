@@ -52,9 +52,12 @@ import {
   DEFAULT_CREDIT_BALANCE,
   DEFAULT_CREDIT_PACK,
   PLAN_LIMITS,
+  PLAN_PRICES,
+  PLAN_RANK,
   creditCap,
   isPlanTier,
   stripePublishableKey,
+  type PaidPlanTier,
   type PlanTier,
 } from "@/lib/credits";
 import { sessionFetch } from "@/lib/sessionFetch";
@@ -509,6 +512,50 @@ const [isUploading, setIsUploading] = useState(false);
     }
   };
 
+  const handleBuyPlan = async (tier: PaidPlanTier) => {
+    if (!user) {
+      alert("Sign in to subscribe.");
+      return;
+    }
+
+    if (!stripePublishableKey) {
+      alert("Stripe не настроен: добавьте NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.");
+      return;
+    }
+
+    if (PLAN_RANK[planTier] >= PLAN_RANK[tier]) {
+      return;
+    }
+
+    setIsBuyingCredits(true);
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user.id,
+          planTier: tier,
+        }),
+      });
+
+      const data = (await res.json()) as { url?: string; error?: string };
+
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || `Checkout status ${res.status}`);
+      }
+
+      window.location.href = data.url;
+    } catch (err) {
+      console.error("Plan checkout error:", err);
+      alert(
+        "Не удалось открыть оплату тарифа: " +
+          (err instanceof Error ? err.message : "unknown error")
+      );
+      setIsBuyingCredits(false);
+    }
+  };
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -789,6 +836,24 @@ const [isUploading, setIsUploading] = useState(false);
                 {isBuyingCredits ? "..." : `${pack.credits} · ${pack.priceLabel}`}
               </button>
             ))}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 mt-1.5">
+            {(Object.keys(PLAN_PRICES) as PaidPlanTier[]).map((tier) => {
+              const plan = PLAN_PRICES[tier];
+              const current = planTier === tier;
+              const locked = PLAN_RANK[planTier] >= PLAN_RANK[tier];
+              return (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => handleBuyPlan(tier)}
+                  disabled={isBuyingCredits || locked}
+                  className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-violet-600/30 border border-slate-700 hover:border-violet-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
+                >
+                  {isBuyingCredits ? "..." : current ? `${plan.name} · current` : `${plan.name} · ${plan.priceLabel}`}
+                </button>
+              );
+            })}
           </div>
         </div>
       </aside>
