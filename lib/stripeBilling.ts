@@ -1,7 +1,8 @@
 import type Stripe from "stripe";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { PLAN_PRICES, isPaidPlan, isPlanTier, type PaidPlanTier, type PlanTier } from "@/lib/credits";
 import { getStripe } from "@/lib/stripe";
-import { adminWriteError, getSupabaseAdmin, supabaseAdminIssue } from "@/lib/supabaseAdmin";
+import { adminRest, adminWriteError, getSupabaseAdmin, supabaseAdminIssue } from "@/lib/supabaseAdmin";
 
 export function parseCredits(value: string | undefined): number | null {
   if (!value) return null;
@@ -101,11 +102,14 @@ export async function resolveUserId(options: {
   return directId;
 }
 
-export async function readProfileBilling(userId: string): Promise<{
+export async function readProfileBilling(
+  userId: string,
+  client?: SupabaseClient | null
+): Promise<{
   planTier: PlanTier;
   creditsBalance: number;
 } | null> {
-  const supabase = getSupabaseAdmin();
+  const supabase = client ?? getSupabaseAdmin();
   if (!supabase) return null;
 
   const { data, error } = await supabase
@@ -132,6 +136,16 @@ export async function readProfileBilling(userId: string): Promise<{
   };
 }
 
+async function restUpsertProfile(patch: Record<string, unknown>) {
+  const result = await adminRest("/rest/v1/profiles?on_conflict=id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify(patch),
+  });
+  if (result.ok) return;
+  throw new Error(adminWriteError(result.data ?? result.text));
+}
+
 async function upsertProfilePlan(options: {
   userId: string;
   planTier: PaidPlanTier;
@@ -139,9 +153,6 @@ async function upsertProfilePlan(options: {
   customerId: string | null;
   subscriptionId: string | null;
 }) {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) throw new Error(supabaseAdminIssue() || "SUPABASE_SERVICE_ROLE_KEY is missing");
-
   const { userId, planTier, credits, customerId, subscriptionId } = options;
   const now = new Date().toISOString();
   const fullPatch: Record<string, unknown> = {
@@ -157,21 +168,20 @@ async function upsertProfilePlan(options: {
     fullPatch.stripe_subscription_status = "active";
   }
 
-  const { error } = await supabase.from("profiles").upsert(fullPatch, { onConflict: "id" });
-  if (!error) return;
+  try {
+    await restUpsertProfile(fullPatch);
+    return;
+  } catch (error) {
+    console.warn("[stripe-billing] full profile REST upsert failed:", adminWriteError(error));
+  }
 
-  console.warn("[stripe-billing] full profile upsert failed, retrying core columns:", error.message);
-  const { error: retryError } = await supabase.from("profiles").upsert(
-    {
-      id: userId,
-      plan_tier: planTier,
-      credits,
-      credits_balance: credits,
-      updated_at: now,
-    },
-    { onConflict: "id" }
-  );
-  if (retryError) throw new Error(adminWriteError(retryError));
+  await restUpsertProfile({
+    id: userId,
+    plan_tier: planTier,
+    credits,
+    credits_balance: credits,
+    updated_at: now,
+  });
 }
 
 export async function applyPaidPlan(options: {
@@ -235,6 +245,62 @@ export async function applyPaidPlan(options: {
     credits,
     ledgerId,
   });
+}
+
+export async function applyPaidPlanAsUser(
+  client: SupabaseClient,
+  options: {
+    userId: string;
+    planTier: PaidPlanTier;
+    ledgerId: string;
+    customerId: string | null;
+    subscriptionId: string | null;
+  }
+) {
+  const credits = PLAN_PRICES[options.planTier].monthlyCredits;
+  const { error: rpcError } = await client.rpc("confirm_own_paid_plan", {
+    p_plan: options.planTier,
+    p_credits: credits,
+    p_ledger_id: options.ledgerId,
+    p_customer_id: options.customerId ?? "",
+    p_subscription_id: options.subscriptionId ?? "",
+  });
+  if (!rpcError) return;
+
+  console.warn("[stripe-billing] confirm_own_paid_plan unavailable:", rpcError.message);
+  const now = new Date().toISOString();
+  const corePatch = {
+    plan_tier: options.planTier,
+    credits,
+    credits_balance: credits,
+    updated_at: now,
+  };
+  const fullPatch: Record<string, unknown> = { ...corePatch };
+  if (options.customerId) fullPatch.stripe_customer_id = options.customerId;
+  if (options.subscriptionId) {
+    fullPatch.stripe_subscription_id = options.subscriptionId;
+    fullPatch.stripe_subscription_status = "active";
+  }
+
+  const tryUpdate = async (patch: Record<string, unknown>) => {
+    const { data, error } = await client
+      .from("profiles")
+      .update(patch)
+      .eq("id", options.userId)
+      .select("plan_tier, credits_balance");
+    if (error) return { error, updated: false };
+    return { error: null, updated: Boolean(data?.length) };
+  };
+
+  let result = await tryUpdate(fullPatch);
+  if (result.updated) return;
+  result = await tryUpdate(corePatch);
+  if (result.updated) return;
+
+  throw new Error(
+    (result.error ? adminWriteError(result.error) + " " : "") +
+      "Выполните supabase/plan_checkout.sql в Supabase → SQL Editor, затем повторите оплату."
+  );
 }
 
 export async function addCreditsToProfile(
@@ -373,6 +439,49 @@ export async function fulfillCheckoutSession(
   }
 
   const billing = await readProfileBilling(userId);
+  if (!billing) {
+    throw new Error("Profile was not updated after checkout");
+  }
+  return { userId, ...billing };
+}
+
+export async function fulfillCheckoutAsUser(
+  client: SupabaseClient,
+  session: Stripe.Checkout.Session,
+  userId: string
+): Promise<{ userId: string; planTier: PlanTier; creditsBalance: number }> {
+  if (isPlanCheckoutSession(session)) {
+    const planTier = planTierFromMetadata(session.metadata);
+    await applyPaidPlanAsUser(client, {
+      userId,
+      planTier,
+      ledgerId: session.id,
+      customerId: asCustomerId(session.customer),
+      subscriptionId: asSubscriptionId(session.subscription),
+    });
+    const billing = await readProfileBilling(userId, client);
+    return {
+      userId,
+      planTier: billing?.planTier ?? planTier,
+      creditsBalance: billing?.creditsBalance ?? PLAN_PRICES[planTier].monthlyCredits,
+    };
+  }
+
+  const creditsToAdd = parseCredits(session.metadata?.creditsToAdd || session.metadata?.credits);
+  if (!creditsToAdd) {
+    throw new Error("Missing creditsToAdd in session metadata");
+  }
+
+  const { error } = await client.rpc("add_profile_credits", {
+    p_user_id: userId,
+    p_credits: creditsToAdd,
+    p_stripe_session_id: session.id,
+  });
+  if (error) {
+    throw new Error(adminWriteError(error));
+  }
+
+  const billing = await readProfileBilling(userId, client);
   if (!billing) {
     throw new Error("Profile was not updated after checkout");
   }

@@ -92,12 +92,76 @@ export function getSupabaseAdmin(): SupabaseClient | null {
   });
 }
 
+function flattenUnknown(error: unknown): string {
+  if (!error) return "";
+  if (typeof error === "string") return error.trim();
+  if (error instanceof Error) {
+    const cause = flattenUnknown((error as Error & { cause?: unknown }).cause);
+    const message = error.message && error.message !== "[object Object]" ? error.message : "";
+    return [message, cause].filter(Boolean).join(" | ");
+  }
+  if (typeof error === "object") {
+    const row = error as Record<string, unknown>;
+    const parts = [row.message, row.error, row.details, row.hint, row.code, row.error_description]
+      .map((value) => (typeof value === "string" ? value.trim() : ""))
+      .filter(Boolean);
+    if (parts.length) return parts.join(" | ");
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return "";
+    }
+  }
+  return String(error);
+}
+
 export function adminWriteError(error: unknown): string {
   const issue = supabaseAdminIssue();
   if (issue) return issue;
-  const message = error instanceof Error ? error.message : String(error ?? "");
-  if (/invalid api key/i.test(message)) {
+  const message = flattenUnknown(error);
+  if (/invalid api key/i.test(message) || message === "[object Object]") {
     return "Supabase отклонил SUPABASE_SERVICE_ROLE_KEY. В Vercel → Environment Variables вставьте service_role (или sb_secret_) из того же проекта, что NEXT_PUBLIC_SUPABASE_URL, затем Redeploy.";
   }
   return message || "Не удалось записать профиль в Supabase";
+}
+
+export async function adminRest<T = unknown>(
+  path: string,
+  init: RequestInit = {}
+): Promise<{ ok: boolean; status: number; data: T | null; text: string }> {
+  const url = adminUrl();
+  const key = adminKey();
+  if (!url || !key) {
+    throw new Error(supabaseAdminIssue() || "SUPABASE_SERVICE_ROLE_KEY is missing");
+  }
+
+  const headers = new Headers();
+  headers.set("apikey", key);
+  headers.set("Authorization", `Bearer ${key}`);
+  headers.set("Content-Type", "application/json");
+  headers.set("Prefer", "return=representation");
+  if (init.headers) {
+    new Headers(init.headers).forEach((value, name) => {
+      if (name.toLowerCase() !== "authorization" && name.toLowerCase() !== "apikey") {
+        headers.set(name, value);
+      }
+    });
+  }
+
+  const response = await fetch(`${url}${path}`, {
+    method: init.method || "GET",
+    headers,
+    body: init.body,
+    cache: "no-store",
+  });
+  const text = await response.text();
+  let data: T | null = null;
+  if (text) {
+    try {
+      data = JSON.parse(text) as T;
+    } catch {
+      data = null;
+    }
+  }
+  return { ok: response.ok, status: response.status, data, text };
 }

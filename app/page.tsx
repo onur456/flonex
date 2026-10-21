@@ -410,7 +410,7 @@ const [isUploading, setIsUploading] = useState(false);
           const data = (await res.json()) as {
             planTier?: string;
             creditsBalance?: number;
-            error?: string;
+            error?: string | Record<string, unknown>;
           };
           if (res.ok && typeof data.creditsBalance === "number") {
             if (isPlanTier(data.planTier)) setPlanTier(data.planTier);
@@ -423,7 +423,13 @@ const [isUploading, setIsUploading] = useState(false);
             window.history.replaceState({}, "", window.location.pathname);
             return;
           }
-          console.warn("[checkout] confirm retry", data.error || res.status);
+          const errorText =
+            typeof data.error === "string"
+              ? data.error
+              : data.error
+                ? JSON.stringify(data.error)
+                : `HTTP ${res.status}`;
+          console.warn("[checkout] confirm retry", errorText);
         } catch (error) {
           console.warn("[checkout] confirm failed", error);
         }

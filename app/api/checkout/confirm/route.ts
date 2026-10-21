@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
-import { adminWriteError, supabaseAdminIssue } from "@/lib/supabaseAdmin";
+import { adminWriteError } from "@/lib/supabaseAdmin";
 import { getRequestAuth } from "@/lib/supabaseRequest";
-import { fulfillCheckoutSession, readProfileBilling } from "@/lib/stripeBilling";
+import {
+  fulfillCheckoutAsUser,
+  fulfillCheckoutSession,
+  readProfileBilling,
+} from "@/lib/stripeBilling";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,11 +32,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "sessionId обязателен" }, { status: 400 });
     }
 
-    const adminIssue = supabaseAdminIssue();
-    if (adminIssue) {
-      return NextResponse.json({ error: adminIssue }, { status: 500 });
-    }
-
     let session;
     try {
       session = await getStripe().checkout.sessions.retrieve(sessionId);
@@ -56,7 +55,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await fulfillCheckoutSession(session, auth.userId);
+    let result;
+    try {
+      result = await fulfillCheckoutSession(session, auth.userId);
+    } catch (adminError) {
+      console.warn(
+        "[checkout-confirm] admin apply failed, trying user session:",
+        adminWriteError(adminError)
+      );
+      result = await fulfillCheckoutAsUser(auth.client, session, auth.userId);
+    }
+
     return NextResponse.json({
       ok: true,
       planTier: result.planTier,
@@ -76,7 +85,7 @@ export async function GET(request: Request) {
   if (!auth) {
     return NextResponse.json({ error: "Войдите в аккаунт" }, { status: 401 });
   }
-  const billing = await readProfileBilling(auth.userId);
+  const billing = await readProfileBilling(auth.userId, auth.client);
   return NextResponse.json({
     planTier: billing?.planTier ?? "free",
     creditsBalance: billing?.creditsBalance ?? 0,
