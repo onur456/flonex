@@ -1,4 +1,16 @@
-export const DEFAULT_CREDIT_BALANCE = 20;
+import { PLAN_LIMITS } from "./constants/credits";
+
+export {
+  CREDIT_COSTS,
+  PLAN_LIMITS,
+  creditCap,
+  isPlanTier,
+  planLimits,
+  type CreditAction,
+  type PlanTier,
+} from "./constants/credits";
+
+export const DEFAULT_CREDIT_BALANCE = PLAN_LIMITS.free.initialCredits;
 
 export const CREDIT_PACKS = [
   { credits: 20, priceAmount: 499, label: "20 credits", priceLabel: "$4.99" },

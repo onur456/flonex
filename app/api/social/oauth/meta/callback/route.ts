@@ -7,6 +7,7 @@ import {
   listManagedPages,
   metaRedirectUri,
 } from "@/lib/meta";
+import { assertSocialSlot, syncProfileConnections } from "@/lib/billing";
 import { verifyOAuthState } from "@/lib/oauthState";
 import { saveMetaConnection } from "@/lib/socialStore";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -86,7 +87,10 @@ export async function GET(request: NextRequest) {
 
     // Схема хранит одно подключение на платформу, поэтому берём первую страницу.
     const page = pages[0];
-    const platforms = await saveMetaConnection(admin, userId, page);
+    const wanted = page.instagram ? ["facebook", "instagram"] : ["facebook"];
+    const allowed = await assertSocialSlot(admin, userId, wanted);
+    const platforms = await saveMetaConnection(admin, userId, page, allowed);
+    await syncProfileConnections(admin, userId);
 
     return backToApp(request, {
       social: "connected",

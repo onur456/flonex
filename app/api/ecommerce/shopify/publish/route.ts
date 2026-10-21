@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { toBillingResponse, withUpfrontCharge } from "@/lib/billing";
 import {
   getShopifyCredentials,
   isShopifyConfigured,
@@ -66,30 +67,30 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const credentials = await getShopifyCredentials(admin, auth.userId, shopDomain);
-    if (!credentials) {
-      return NextResponse.json(
-        { error: "Этот магазин не подключён. Нажмите Connect Shopify." },
-        { status: 404 }
-      );
-    }
+    const { result, creditsBalance } = await withUpfrontCharge(auth, "SHOPIFY_SYNC", async () => {
+      const credentials = await getShopifyCredentials(admin, auth.userId, shopDomain);
+      if (!credentials) {
+        throw new Error("Этот магазин не подключён. Нажмите Connect Shopify.");
+      }
 
-    const product = await publishToShopify({
-      shopDomain: credentials.shopDomain,
-      accessToken: credentials.accessToken,
-      title,
-      description,
-      price,
-      imageUrls,
-      model3dUrl,
+      return publishToShopify({
+        shopDomain: credentials.shopDomain,
+        accessToken: credentials.accessToken,
+        title,
+        description,
+        price,
+        imageUrls,
+        model3dUrl,
+      });
     });
 
-    return NextResponse.json({ success: true, product });
+    return NextResponse.json({ success: true, product: result, creditsBalance });
   } catch (error) {
     console.error("[ecommerce/shopify/publish]", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Не удалось создать товар в Shopify" },
-      { status: 500 }
-    );
+    if (error instanceof Error && error.message.includes("не подключён")) {
+      return NextResponse.json({ error: error.message }, { status: 404 });
+    }
+    return toBillingResponse(error);
   }
+}
 }

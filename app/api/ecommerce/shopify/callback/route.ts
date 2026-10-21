@@ -7,6 +7,7 @@ import {
   verifyShopifyHmac,
 } from "@/lib/ecommerce/shopify";
 import { appOrigin } from "@/lib/meta";
+import { assertStoreSlot, syncProfileConnections } from "@/lib/billing";
 import { verifyOAuthState } from "@/lib/oauthState";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -68,7 +69,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const accessToken = await exchangeShopifyCode(shop, code);
+    await assertStoreSlot(admin, userId, shop);
     await saveShopifyStore(admin, userId, shop, accessToken);
+    await syncProfileConnections(admin, userId);
 
     return backToApp(request, {
       shopify: "connected",

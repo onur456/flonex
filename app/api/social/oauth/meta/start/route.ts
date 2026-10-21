@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { assertSocialSlot, toBillingResponse } from "@/lib/billing";
 import { buildMetaAuthorizeUrl, isMetaConfigured, metaRedirectUri } from "@/lib/meta";
 import { createOAuthState } from "@/lib/oauthState";
 import { getRequestAuth } from "@/lib/supabaseRequest";
@@ -28,6 +29,12 @@ export async function POST(request: NextRequest) {
       { error: "Meta не настроена: нужны META_CLIENT_ID и META_CLIENT_SECRET" },
       { status: 500 }
     );
+  }
+
+  try {
+    await assertSocialSlot(auth.client, auth.userId, ["facebook", "instagram"]);
+  } catch (error) {
+    return toBillingResponse(error);
   }
 
   const redirectUri = metaRedirectUri(request.url);

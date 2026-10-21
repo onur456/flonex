@@ -118,7 +118,8 @@ interface MetaAccountRow {
 export async function saveMetaConnection(
   admin: SupabaseClient,
   userId: string,
-  page: MetaPage
+  page: MetaPage,
+  allowPlatforms?: string[]
 ): Promise<SocialPlatform[]> {
   const connectedAt = new Date().toISOString();
 
@@ -146,11 +147,19 @@ export async function saveMetaConnection(
     });
   }
 
+  const limited = allowPlatforms
+    ? rows.filter((row) => allowPlatforms.includes(row.platform))
+    : rows;
+  if (limited.length === 0) {
+    throw new Error("Лимит соцсетей тарифа не позволяет подключить эти аккаунты");
+  }
+  const rowsToSave = limited;
+
   // auto_publish намеренно не передаём: при переподключении выбор пользователя
   // должен сохраниться, а у новой строки сработает default false.
   const { error } = await admin
     .from(TABLE)
-    .upsert(rows, { onConflict: "user_id,platform" });
+    .upsert(rowsToSave, { onConflict: "user_id,platform" });
 
   if (error) {
     throw new Error(formatSupabaseError(error));
@@ -158,7 +167,7 @@ export async function saveMetaConnection(
 
   // Токеном страницы публикуются и посты страницы, и Instagram.
   const { error: secretsError } = await admin.from(SECRETS_TABLE).upsert(
-    rows.map((row) => ({
+    rowsToSave.map((row) => ({
       user_id: userId,
       platform: row.platform,
       access_token: page.accessToken,
@@ -171,7 +180,7 @@ export async function saveMetaConnection(
     throw new Error(formatSupabaseError(secretsError));
   }
 
-  return rows.map((row) => row.platform);
+  return rowsToSave.map((row) => row.platform);
 }
 
 export interface TikTokConnection {

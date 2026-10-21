@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withSettledCharge } from "@/lib/billing";
 import { asJsonRecord, pickString } from "@/lib/fal";
 import {
   generateImageResponse,
@@ -14,10 +15,10 @@ export async function POST(request: Request) {
       pickString(body, "contentType", "content_type") || "photo";
 
     if (contentType === "video") {
-      return generateVideoResponse(body);
+      return withSettledCharge(request, "GENERATION_VIDEO", () => generateVideoResponse(body));
     }
 
-    return generateImageResponse(body);
+    return withSettledCharge(request, "GENERATION_PHOTO", () => generateImageResponse(body));
   } catch (error) {
     console.error("[generate] Unexpected error:", error);
     return NextResponse.json(

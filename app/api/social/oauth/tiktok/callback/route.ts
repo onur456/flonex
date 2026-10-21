@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appOrigin } from "@/lib/meta";
+import { assertSocialSlot, syncProfileConnections } from "@/lib/billing";
 import { verifyOAuthState } from "@/lib/oauthState";
 import { saveTikTokConnection } from "@/lib/socialStore";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -71,6 +72,7 @@ export async function GET(request: NextRequest) {
   try {
     const tokens = await exchangeTikTokCode(code, tiktokRedirectUri(request.url));
     const profile = await fetchTikTokProfile(tokens.accessToken);
+    await assertSocialSlot(admin, userId, ["tiktok"]);
 
     await saveTikTokConnection(admin, userId, {
       openId: tokens.openId || profile.openId,
@@ -79,6 +81,7 @@ export async function GET(request: NextRequest) {
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
     });
+    await syncProfileConnections(admin, userId);
 
     return backToApp(request, {
       social: "connected",

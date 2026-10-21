@@ -7,6 +7,7 @@ import {
   toABTest,
   type ProductABTestRow,
 } from "@/lib/abTests";
+import { toBillingResponse, withUpfrontCharge } from "@/lib/billing";
 import {
   getShopifyCredentials,
   getShopifyProductImage,
@@ -106,37 +107,40 @@ export async function POST(request: NextRequest) {
     }
 
     const startedAt = new Date();
-    const { data, error } = await admin
-      .from("product_ab_tests")
-      .insert({
-        user_id: auth.userId,
-        shop_domain: credentials.shopDomain,
-        product_id: product.productId,
-        product_title: product.title,
-        variant_a_image_url: variantA.url,
-        variant_a_media_id: variantA.mediaId,
-        variant_b_image_url: variantBImageUrl,
-        duration_days: durationDays,
-        started_at: startedAt.toISOString(),
-        ends_at: testEndsAt(startedAt, durationDays).toISOString(),
-      })
-      .select(PRODUCT_AB_TEST_SELECT)
-      .single()
-      .overrideTypes<ProductABTestRow, { merge: false }>();
+    const { result, creditsBalance } = await withUpfrontCharge(auth, "AB_TEST_START", async () => {
+      const { data, error } = await admin
+        .from("product_ab_tests")
+        .insert({
+          user_id: auth.userId,
+          shop_domain: credentials.shopDomain,
+          product_id: product.productId,
+          product_title: product.title,
+          variant_a_image_url: variantA.url,
+          variant_a_media_id: variantA.mediaId,
+          variant_b_image_url: variantBImageUrl,
+          duration_days: durationDays,
+          started_at: startedAt.toISOString(),
+          ends_at: testEndsAt(startedAt, durationDays).toISOString(),
+        })
+        .select(PRODUCT_AB_TEST_SELECT)
+        .single()
+        .overrideTypes<ProductABTestRow, { merge: false }>();
 
-    if (error?.code === "23505") {
-      return NextResponse.json({ error: "По этому товару уже идёт тест" }, { status: 409 });
-    }
-    if (error || !data) {
-      throw new Error(error?.message || "Не удалось сохранить тест");
-    }
+      if (error?.code === "23505") {
+        throw new Error("AB_TEST_EXISTS");
+      }
+      if (error || !data) {
+        throw new Error(error?.message || "Не удалось сохранить тест");
+      }
+      return data;
+    });
 
-    return NextResponse.json({ test: toABTest(data) }, { status: 201 });
+    return NextResponse.json({ test: toABTest(result), creditsBalance }, { status: 201 });
   } catch (error) {
     console.error("[ab-tests] create", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Не удалось запустить A/B тест" },
-      { status: 500 }
-    );
+    if (error instanceof Error && error.message === "AB_TEST_EXISTS") {
+      return NextResponse.json({ error: "По этому товару уже идёт тест" }, { status: 409 });
+    }
+    return toBillingResponse(error);
   }
 }

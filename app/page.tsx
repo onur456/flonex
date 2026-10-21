@@ -47,11 +47,17 @@ import {
   type Category,
 } from "@/lib/categories";
 import {
+  CREDIT_COSTS,
   CREDIT_PACKS,
   DEFAULT_CREDIT_BALANCE,
   DEFAULT_CREDIT_PACK,
+  PLAN_LIMITS,
+  creditCap,
+  isPlanTier,
   stripePublishableKey,
+  type PlanTier,
 } from "@/lib/credits";
+import { sessionFetch } from "@/lib/sessionFetch";
 
 interface GenerationItem {
   id: string;
@@ -130,6 +136,7 @@ export default function FlonexDashboard() {
   
   // Кредиты
   const [credits, setCredits] = useState(DEFAULT_CREDIT_BALANCE);
+  const [planTier, setPlanTier] = useState<PlanTier>("free");
   const [isBuyingCredits, setIsBuyingCredits] = useState(false);
   const creditsRequestUserId = useRef<string | null>(null);
 
@@ -324,6 +331,7 @@ const [isUploading, setIsUploading] = useState(false);
           void fetchCredits(nextUser.id);
         } else {
           setCredits(DEFAULT_CREDIT_BALANCE);
+          setPlanTier("free");
         }
       }
     };
@@ -405,7 +413,7 @@ const [isUploading, setIsUploading] = useState(false);
     try {
       const { data, error } = await supabase
         .from("profiles")
-        .select("credits")
+        .select("credits_balance, credits, plan_tier")
         .eq("id", userId)
         .maybeSingle();
 
@@ -414,15 +422,22 @@ const [isUploading, setIsUploading] = useState(false);
         return;
       }
 
-      if (typeof data?.credits === "number") {
-        setCredits(data.credits);
-        return;
+      if (data) {
+        if (isPlanTier(data.plan_tier)) setPlanTier(data.plan_tier);
+        const balance =
+          typeof data.credits_balance === "number" ? data.credits_balance : data.credits;
+        if (typeof balance === "number") {
+          setCredits(balance);
+          return;
+        }
       }
 
       const { error: upsertError } = await supabase.from("profiles").upsert(
         {
           id: userId,
+          plan_tier: "free",
           credits: DEFAULT_CREDIT_BALANCE,
+          credits_balance: DEFAULT_CREDIT_BALANCE,
         },
         { onConflict: "id", ignoreDuplicates: true }
       );
@@ -434,15 +449,16 @@ const [isUploading, setIsUploading] = useState(false);
 
       const { data: existing } = await supabase
         .from("profiles")
-        .select("credits")
+        .select("credits_balance, credits, plan_tier")
         .eq("id", userId)
         .maybeSingle();
 
-      setCredits(
-        typeof existing?.credits === "number"
-          ? existing.credits
-          : DEFAULT_CREDIT_BALANCE
-      );
+      if (isPlanTier(existing?.plan_tier)) setPlanTier(existing.plan_tier);
+      const balance =
+        typeof existing?.credits_balance === "number"
+          ? existing.credits_balance
+          : existing?.credits;
+      setCredits(typeof balance === "number" ? balance : DEFAULT_CREDIT_BALANCE);
     } finally {
       if (creditsRequestUserId.current === userId) {
         creditsRequestUserId.current = null;
@@ -578,25 +594,9 @@ const [isUploading, setIsUploading] = useState(false);
     }
   };
 
-  const spendOneCredit = async () => {
-    if (user) {
-      const { data: newBalance, error: spendError } = await supabase.rpc(
-        "spend_credits",
-        { p_amount: 1 }
-      );
-
-      if (!spendError && typeof newBalance === "number") {
-        setCredits(newBalance);
-      } else {
-        if (spendError) {
-          console.error("spend_credits error:", formatSupabaseError(spendError));
-        }
-        setCredits((prev) => Math.max(0, prev - 1));
-      }
-    } else {
-      setCredits((prev) => Math.max(0, prev - 1));
-    }
-  };
+  const generationCost =
+    contentType === "video" ? CREDIT_COSTS.GENERATION_VIDEO : CREDIT_COSTS.GENERATION_PHOTO;
+  const plan = PLAN_LIMITS[planTier];
 
   const handleGenerate = async () => {
     if (!uploadedPublicUrl) {
@@ -604,8 +604,18 @@ const [isUploading, setIsUploading] = useState(false);
       return;
     }
 
-    if (credits <= 0) {
-      alert("У вас закончились кредиты! Пополните баланс.");
+    if (!user) {
+      alert("Войдите в аккаунт, чтобы генерировать контент.");
+      return;
+    }
+
+    if (contentType === "video" && !plan.allowVideo) {
+      alert("Motion Video доступно на тарифах Pro и Scale.");
+      return;
+    }
+
+    if (credits < generationCost) {
+      alert(`Недостаточно кредитов: нужно ${generationCost}, на балансе ${credits}.`);
       return;
     }
 
@@ -617,7 +627,7 @@ const [isUploading, setIsUploading] = useState(false);
         ? "/api/generate-video"
         : "/api/generate-image";
 
-      const res = await fetch(endpoint, {
+      const res = await sessionFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -637,6 +647,7 @@ const [isUploading, setIsUploading] = useState(false);
         image?: { url?: string };
         video?: { url?: string };
         generation?: GenerationItem;
+        creditsBalance?: number;
       };
       const resultUrl =
         data.resultUrl || data.image?.url || data.video?.url;
@@ -644,7 +655,7 @@ const [isUploading, setIsUploading] = useState(false);
       if (data.success && resultUrl) {
         setGeneratedImage(resultUrl);
         setGeneratedIsVideo(isVideoMode || isVideoMediaUrl(resultUrl));
-        await spendOneCredit();
+        if (typeof data.creditsBalance === "number") setCredits(data.creditsBalance);
 
         const savedGeneration = data.generation;
         if (savedGeneration) {
@@ -753,7 +764,9 @@ const [isUploading, setIsUploading] = useState(false);
         {/* CREDITS WIDGET */}
         <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-slate-400 font-medium">Credits Balance</span>
+            <span className="text-xs text-slate-400 font-medium">
+              Credits · {planTier === "free" ? "Free" : planTier === "pro" ? "Pro" : "Scale"}
+            </span>
             <span className="text-xs font-bold text-amber-400 flex items-center gap-1">
               <Zap className="w-3 h-3 fill-amber-400" /> {credits}
             </span>
@@ -761,7 +774,7 @@ const [isUploading, setIsUploading] = useState(false);
           <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-3">
             <div 
               className="bg-gradient-to-r from-amber-500 to-indigo-500 h-full transition-all duration-300"
-              style={{ width: `${Math.min(100, (credits / 120) * 100)}%` }}
+              style={{ width: `${Math.min(100, (credits / creditCap(planTier)) * 100)}%` }}
             />
           </div>
           <div className="grid grid-cols-3 gap-1.5">
@@ -914,14 +927,26 @@ const [isUploading, setIsUploading] = useState(false);
               <GlassTabButton
                 active={contentType === "video"}
                 layoutId="topTabActive"
-                onClick={() => setContentType("video")}
+                onClick={() => {
+                  if (!plan.allowVideo) {
+                    alert("Motion Video доступно на тарифах Pro и Scale.");
+                    return;
+                  }
+                  setContentType("video");
+                }}
               >
                 <Video className="w-4 h-4" /> Motion Video
               </GlassTabButton>
               <GlassTabButton
                 active={contentType === "3d"}
                 layoutId="topTabActive"
-                onClick={() => setContentType("3d")}
+                onClick={() => {
+                  if (!plan.allow3D) {
+                    alert("3D-модели доступны на тарифах Pro и Scale.");
+                    return;
+                  }
+                  setContentType("3d");
+                }}
               >
                 <Box className="w-4 h-4" /> Image to 3D
               </GlassTabButton>
@@ -936,7 +961,9 @@ const [isUploading, setIsUploading] = useState(false);
               }
               productName={productName}
               credits={credits}
-              onCreditSpent={spendOneCredit}
+              planAllows3D={plan.allow3D}
+              creditCost={CREDIT_COSTS.GENERATION_3D}
+              onCreditsChange={setCredits}
               onPublish={(media) => {
                 setGeneratedImage(media.url);
                 setGeneratedIsVideo(media.type === "video");
@@ -1229,7 +1256,7 @@ const [isUploading, setIsUploading] = useState(false);
                 ) : (
                   <>
                     <Sparkles className="w-5 h-5 fill-white" />
-                    Generate {contentType.toUpperCase()} Magic
+                    Generate {contentType.toUpperCase()} · {generationCost} cr
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
                   </>
                 )}

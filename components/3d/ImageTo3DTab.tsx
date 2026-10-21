@@ -12,6 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import { saveGeneratedModelRecord } from "@/lib/save3dModel";
+import { sessionFetch } from "@/lib/sessionFetch";
 import { formatSupabaseError } from "@/lib/supabase";
 import { uploadProductImage } from "@/lib/uploadImage";
 import type { PublishMedia } from "@/components/social/PublishModal";
@@ -33,7 +34,9 @@ interface ImageTo3DTabProps {
   latestImageUrl?: string | null;
   productName?: string;
   credits: number;
-  onCreditSpent: () => Promise<void>;
+  planAllows3D: boolean;
+  creditCost: number;
+  onCreditsChange: (balance: number) => void;
   onPublish: (media: PublishMedia) => void;
 }
 
@@ -41,7 +44,9 @@ export function ImageTo3DTab({
   latestImageUrl = null,
   productName,
   credits,
-  onCreditSpent,
+  planAllows3D,
+  creditCost,
+  onCreditsChange,
   onPublish,
 }: ImageTo3DTabProps) {
   const [userSelection, setUserSelection] = useState<string | null>(null);
@@ -98,8 +103,13 @@ export function ImageTo3DTab({
       return;
     }
 
-    if (credits <= 0) {
-      setError("У вас закончились кредиты");
+    if (!planAllows3D) {
+      setError("3D-модели доступны на тарифах Pro и Scale.");
+      return;
+    }
+
+    if (credits < creditCost) {
+      setError(`Недостаточно кредитов: нужно ${creditCost}, на балансе ${credits}`);
       return;
     }
 
@@ -108,7 +118,7 @@ export function ImageTo3DTab({
     setSaved(false);
 
     try {
-      const res = await fetch("/api/generate-3d", {
+      const res = await sessionFetch("/api/generate-3d", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageUrl: selectedUrl }),
@@ -118,6 +128,7 @@ export function ImageTo3DTab({
         success?: boolean;
         modelUrl?: string;
         error?: string;
+        creditsBalance?: number;
       };
 
       if (!res.ok || !data.success || !data.modelUrl) {
@@ -125,7 +136,7 @@ export function ImageTo3DTab({
       }
 
       setModelUrl(data.modelUrl);
-      await onCreditSpent();
+      if (typeof data.creditsBalance === "number") onCreditsChange(data.creditsBalance);
     } catch (err) {
       console.error("generate-3d error:", err);
       setError(err instanceof Error ? err.message : "Не удалось сгенерировать 3D");
@@ -187,7 +198,8 @@ export function ImageTo3DTab({
     Boolean(selectedUrl?.startsWith("http")) &&
     !isGenerating &&
     !isUploading &&
-    credits > 0;
+    planAllows3D &&
+    credits >= creditCost;
 
   const fileInput = (
     <input
@@ -264,7 +276,7 @@ export function ImageTo3DTab({
             ) : (
               <>
                 <Box className="w-4 h-4" />
-                Generate 3D
+                Generate 3D · {creditCost} cr
               </>
             )}
           </button>

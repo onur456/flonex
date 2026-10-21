@@ -1,10 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { syncProfileConnections } from "@/lib/billing";
 import { isSocialPlatform } from "@/lib/social";
 import {
   disconnectSocialAccount,
   listSocialAccounts,
   setAutoPublish,
 } from "@/lib/socialStore";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { getRequestAuth } from "@/lib/supabaseRequest";
 
 export const runtime = "nodejs";
@@ -114,6 +116,8 @@ export async function DELETE(request: NextRequest) {
 
   try {
     await disconnectSocialAccount(auth.client, auth.userId, platform);
+    const admin = getSupabaseAdmin();
+    if (admin) await syncProfileConnections(admin, auth.userId);
     return NextResponse.json({ platform });
   } catch (error) {
     return failed(error);

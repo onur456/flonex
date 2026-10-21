@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { syncProfileConnections } from "@/lib/billing";
 import {
   deleteShopifyStore,
   listShopifyStores,
@@ -58,6 +59,7 @@ export async function DELETE(request: NextRequest) {
 
   try {
     await deleteShopifyStore(admin, auth.userId, shop);
+    await syncProfileConnections(admin, auth.userId);
     return NextResponse.json({ success: true, shop });
   } catch (error) {
     console.error("[ecommerce/shopify/stores]", error);

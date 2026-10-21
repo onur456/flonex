@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { assertStoreSlot, toBillingResponse } from "@/lib/billing";
 import { createOAuthState } from "@/lib/oauthState";
 import {
   buildShopifyAuthorizeUrl,
@@ -34,6 +35,12 @@ async function startConnect(request: NextRequest, shopRaw: string | null) {
       { error: "Укажите домен вида your-store.myshopify.com" },
       { status: 400 }
     );
+  }
+
+  try {
+    await assertStoreSlot(auth.client, auth.userId, shop);
+  } catch (error) {
+    return toBillingResponse(error);
   }
 
   const redirectUri = shopifyRedirectUri(request.url);

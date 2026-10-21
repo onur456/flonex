@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { assertSocialSlot, toBillingResponse } from "@/lib/billing";
 import { createOAuthState } from "@/lib/oauthState";
 import { getRequestAuth } from "@/lib/supabaseRequest";
 import {
@@ -28,6 +29,12 @@ export async function POST(request: NextRequest) {
       { error: "TikTok не настроен: нужны TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET" },
       { status: 500 }
     );
+  }
+
+  try {
+    await assertSocialSlot(auth.client, auth.userId, ["tiktok"]);
+  } catch (error) {
+    return toBillingResponse(error);
   }
 
   const redirectUri = tiktokRedirectUri(request.url);

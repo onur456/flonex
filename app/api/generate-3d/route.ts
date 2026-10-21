@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withSettledCharge } from "@/lib/billing";
 import {
   FAL_3D_MODEL,
   FalRequestError,
@@ -45,36 +46,46 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log("[generate-3d] Calling Fal.ai", { model: FAL_3D_MODEL });
+    return withSettledCharge(request, "GENERATION_3D", async () => {
+      try {
+      console.log("[generate-3d] Calling Fal.ai", { model: FAL_3D_MODEL });
 
-    const result = await runFalModel(
-      FAL_3D_MODEL,
-      {
-        image_url: imageUrl,
-        output_format: "glb",
-        do_remove_background: true,
-        foreground_ratio: 0.9,
-        mc_resolution: 256,
-      },
-      { timeoutMs: 90_000, pollMs: 1_500 }
-    );
-
-    const falModelUrl = extractModelUrl(result);
-
-    if (!falModelUrl) {
-      console.error("[generate-3d] Fal.ai did not return model_mesh.url:", result);
-      return NextResponse.json(
-        { error: "Fal.ai не вернул 3D-модель (model_mesh.url)" },
-        { status: 500 }
+      const result = await runFalModel(
+        FAL_3D_MODEL,
+        {
+          image_url: imageUrl,
+          output_format: "glb",
+          do_remove_background: true,
+          foreground_ratio: 0.9,
+          mc_resolution: 256,
+        },
+        { timeoutMs: 90_000, pollMs: 1_500 }
       );
-    }
 
-    const storedUrl = (await saveGlbToStorage(falModelUrl)) || falModelUrl;
+      const falModelUrl = extractModelUrl(result);
 
-    return NextResponse.json({
-      success: true,
-      modelUrl: storedUrl,
-      sourceImageUrl: imageUrl,
+      if (!falModelUrl) {
+        console.error("[generate-3d] Fal.ai did not return model_mesh.url:", result);
+        return NextResponse.json(
+          { error: "Fal.ai не вернул 3D-модель (model_mesh.url)" },
+          { status: 500 }
+        );
+      }
+
+      const storedUrl = (await saveGlbToStorage(falModelUrl)) || falModelUrl;
+
+      return NextResponse.json({
+        success: true,
+        modelUrl: storedUrl,
+        sourceImageUrl: imageUrl,
+      });
+      } catch (error) {
+        if (error instanceof FalRequestError) {
+          console.error("[generate-3d] Fal.ai error:", error.message, error.payload);
+          return NextResponse.json({ error: error.message }, { status: error.status || 500 });
+        }
+        throw error;
+      }
     });
   } catch (error) {
     if (error instanceof FalRequestError) {

@@ -61,7 +61,7 @@ async function addCreditsToProfile(
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("credits")
+    .select("credits_balance, credits")
     .eq("id", userId)
     .maybeSingle();
 
@@ -71,7 +71,11 @@ async function addCreditsToProfile(
   }
 
   const currentCredits =
-    typeof profile?.credits === "number" ? profile.credits : 0;
+    typeof profile?.credits_balance === "number"
+      ? profile.credits_balance
+      : typeof profile?.credits === "number"
+        ? profile.credits
+        : 0;
 
   const nextCredits =
     ledgerError?.code === "23505"
@@ -82,6 +86,7 @@ async function addCreditsToProfile(
     {
       id: userId,
       credits: nextCredits,
+      credits_balance: nextCredits,
     },
     { onConflict: "id" }
   );

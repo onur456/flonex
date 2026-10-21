@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { toBillingResponse, withUpfrontCharge } from "@/lib/billing";
 import {
   FACEBOOK_SCHEDULE_MAX_MS,
   FACEBOOK_SCHEDULE_MIN_MS,
@@ -262,26 +263,38 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Платформы независимы, поэтому ошибка одной не должна отменять остальные.
-  const results = await Promise.all(
-    platforms.map((platform) =>
-      publishToPlatform(
-        platform,
-        targets.get(platform),
-        {
-          mediaUrl,
-          mediaType,
-          caption,
-          scheduledAt,
-        },
-        auth.userId,
-        admin
-      )
-    )
-  );
+  try {
+    const { result, creditsBalance } = await withUpfrontCharge(auth, "SOCIAL_PUBLISH", async () => {
+      const results = await Promise.all(
+        platforms.map((platform) =>
+          publishToPlatform(
+            platform,
+            targets.get(platform),
+            {
+              mediaUrl,
+              mediaType,
+              caption,
+              scheduledAt,
+            },
+            auth.userId,
+            admin
+          )
+        )
+      );
 
-  return NextResponse.json({
-    success: results.some((result) => result.status !== "failed"),
-    results,
-  });
+      if (results.every((item) => item.status === "failed")) {
+        throw new Error(results[0]?.error || "Не удалось опубликовать ни в одну сеть");
+      }
+
+      return results;
+    });
+
+    return NextResponse.json({
+      success: true,
+      results: result,
+      creditsBalance,
+    });
+  } catch (error) {
+    return toBillingResponse(error);
+  }
 }
