@@ -1,7 +1,7 @@
 import type Stripe from "stripe";
 import { PLAN_PRICES, isPaidPlan, isPlanTier, type PaidPlanTier, type PlanTier } from "@/lib/credits";
 import { getStripe } from "@/lib/stripe";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { adminWriteError, getSupabaseAdmin, supabaseAdminIssue } from "@/lib/supabaseAdmin";
 
 export function parseCredits(value: string | undefined): number | null {
   if (!value) return null;
@@ -140,7 +140,7 @@ async function upsertProfilePlan(options: {
   subscriptionId: string | null;
 }) {
   const supabase = getSupabaseAdmin();
-  if (!supabase) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
+  if (!supabase) throw new Error(supabaseAdminIssue() || "SUPABASE_SERVICE_ROLE_KEY is missing");
 
   const { userId, planTier, credits, customerId, subscriptionId } = options;
   const now = new Date().toISOString();
@@ -171,7 +171,7 @@ async function upsertProfilePlan(options: {
     },
     { onConflict: "id" }
   );
-  if (retryError) throw new Error(retryError.message);
+  if (retryError) throw new Error(adminWriteError(retryError));
 }
 
 export async function applyPaidPlan(options: {
@@ -186,7 +186,7 @@ export async function applyPaidPlan(options: {
   const supabase = getSupabaseAdmin();
 
   if (!supabase) {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
+    throw new Error(supabaseAdminIssue() || "SUPABASE_SERVICE_ROLE_KEY is missing");
   }
 
   const { data, error } = await supabase.rpc("apply_paid_plan", {
@@ -245,7 +245,7 @@ export async function addCreditsToProfile(
   const supabase = getSupabaseAdmin();
 
   if (!supabase) {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
+    throw new Error(supabaseAdminIssue() || "SUPABASE_SERVICE_ROLE_KEY is missing");
   }
 
   const { data, error } = await supabase.rpc("add_profile_credits", {
@@ -284,7 +284,7 @@ export async function addCreditsToProfile(
     .maybeSingle();
 
   if (profileError) {
-    throw new Error(profileError.message);
+    throw new Error(adminWriteError(profileError));
   }
 
   const currentCredits =
@@ -305,7 +305,7 @@ export async function addCreditsToProfile(
     { onConflict: "id" }
   );
 
-  if (upsertError) throw new Error(upsertError.message);
+  if (upsertError) throw new Error(adminWriteError(upsertError));
 }
 
 async function cancelPreviousSubscription(currentId: string | null, userId: string) {

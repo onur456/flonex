@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
+import { adminWriteError, supabaseAdminIssue } from "@/lib/supabaseAdmin";
 import { getRequestAuth } from "@/lib/supabaseRequest";
 import { fulfillCheckoutSession, readProfileBilling } from "@/lib/stripeBilling";
 
@@ -27,7 +28,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "sessionId обязателен" }, { status: 400 });
     }
 
-    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    const adminIssue = supabaseAdminIssue();
+    if (adminIssue) {
+      return NextResponse.json({ error: adminIssue }, { status: 500 });
+    }
+
+    let session;
+    try {
+      session = await getStripe().checkout.sessions.retrieve(sessionId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      console.error("[checkout-confirm] Stripe retrieve failed:", error);
+      return NextResponse.json(
+        {
+          error: /invalid api key/i.test(message)
+            ? "Stripe отклонил STRIPE_SECRET_KEY. Проверьте ключ в Vercel и сделайте Redeploy."
+            : "Не удалось прочитать сессию Stripe: " + message,
+        },
+        { status: 500 }
+      );
+    }
 
     if (session.status && session.status !== "complete") {
       return NextResponse.json(
@@ -45,11 +65,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[checkout-confirm] Failed:", error);
     return NextResponse.json(
-      {
-        error:
-          "Не удалось подтвердить оплату: " +
-          (error instanceof Error ? error.message : ""),
-      },
+      { error: "Не удалось подтвердить оплату: " + adminWriteError(error) },
       { status: 500 }
     );
   }
