@@ -36,8 +36,7 @@ function readNumber(body: Record<string, unknown>, key: string): number | undefi
 async function createPlanCheckout(
   request: Request,
   userId: string,
-  planTierRaw: string,
-  email?: string
+  planTierRaw: string
 ) {
   if (!isPaidPlan(planTierRaw)) {
     return NextResponse.json({ error: "Тариф должен быть pro или scale" }, { status: 400 });
@@ -49,22 +48,18 @@ async function createPlanCheckout(
   const stripe = getStripe();
   const admin = getSupabaseAdmin();
 
-  let customer: string | undefined;
   if (admin) {
     const { data } = await admin
       .from("profiles")
-      .select("stripe_customer_id, plan_tier")
+      .select("plan_tier")
       .eq("id", userId)
       .maybeSingle();
-    if (typeof data?.stripe_customer_id === "string" && data.stripe_customer_id) {
-      customer = data.stripe_customer_id;
-    }
     if (data?.plan_tier === planTier) {
       return NextResponse.json({ error: `Тариф ${plan.name} уже активен` }, { status: 409 });
     }
   }
 
-  const sessionParams: Parameters<typeof stripe.checkout.sessions.create>[0] = {
+  const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [
       {
@@ -97,20 +92,7 @@ async function createPlanCheckout(
     client_reference_id: userId,
     success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?checkout=canceled`,
-  };
-
-  if (customer) sessionParams.customer = customer;
-  else if (email) sessionParams.customer_email = email;
-
-  let session;
-  try {
-    session = await stripe.checkout.sessions.create(sessionParams);
-  } catch (error) {
-    if (!customer) throw error;
-    console.warn("[checkout] retrying plan session without saved customer", error);
-    delete sessionParams.customer;
-    session = await stripe.checkout.sessions.create(sessionParams);
-  }
+  });
 
   if (!session.url) {
     return NextResponse.json({ error: "Stripe не вернул URL оплаты" }, { status: 500 });
@@ -132,7 +114,6 @@ export async function POST(request: Request) {
     const body = asRecord(await request.json().catch(() => ({})));
     const userId = readString(body, "userId");
     const planTier = readString(body, "planTier");
-    const email = readString(body, "email");
     const credits = readNumber(body, "credits");
     const priceAmount = readNumber(body, "priceAmount");
 
@@ -144,7 +125,7 @@ export async function POST(request: Request) {
     }
 
     if (planTier) {
-      return createPlanCheckout(request, userId, planTier, email);
+      return createPlanCheckout(request, userId, planTier);
     }
 
     if (!credits || !Number.isInteger(credits) || credits < 1 || credits > 1000) {
@@ -201,7 +182,6 @@ export async function POST(request: Request) {
         creditsToAdd: String(credits),
       },
       client_reference_id: userId,
-      ...(email ? { customer_email: email } : {}),
       success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?checkout=canceled`,
     });

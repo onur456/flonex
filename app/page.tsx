@@ -580,7 +580,6 @@ const [isUploading, setIsUploading] = useState(false);
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: user.id,
-          email: user.email,
           credits: pack.credits,
           priceAmount: pack.priceAmount,
         }),
@@ -626,7 +625,6 @@ const [isUploading, setIsUploading] = useState(false);
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: user.id,
-          email: user.email,
           planTier: tier,
         }),
       });
