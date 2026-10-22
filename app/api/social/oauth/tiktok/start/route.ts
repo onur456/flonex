@@ -37,7 +37,8 @@ export async function POST(request: NextRequest) {
     return toBillingResponse(error);
   }
 
-  const redirectUri = tiktokRedirectUri(request.url);
+  const redirectUri = tiktokRedirectUri(request.url, request.headers);
+  console.info("[tiktok] authorize redirect_uri", redirectUri);
 
   return NextResponse.json({
     url: buildTikTokAuthorizeUrl(redirectUri, createOAuthState(auth.userId)),

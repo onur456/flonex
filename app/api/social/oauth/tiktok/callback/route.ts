@@ -18,7 +18,7 @@ function backToApp(
   request: NextRequest,
   params: Record<string, string>
 ): NextResponse {
-  const target = new URL("/", appOrigin(request.url));
+  const target = new URL("/", appOrigin(request.url, request.headers));
   target.searchParams.set("view", "social");
 
   for (const [key, value] of Object.entries(params)) {
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const tokens = await exchangeTikTokCode(code, tiktokRedirectUri(request.url));
+    const tokens = await exchangeTikTokCode(code, tiktokRedirectUri(request.url, request.headers));
     const profile = await fetchTikTokProfile(tokens.accessToken);
     await assertSocialSlot(admin, userId, ["tiktok"]);
 

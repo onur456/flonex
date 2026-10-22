@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     return toBillingResponse(error);
   }
 
-  const redirectUri = metaRedirectUri(request.url);
+  const redirectUri = metaRedirectUri(request.url, request.headers);
 
   return NextResponse.json({
     url: buildMetaAuthorizeUrl(redirectUri, createOAuthState(auth.userId)),

@@ -23,7 +23,7 @@ function backToApp(
   request: NextRequest,
   params: Record<string, string>
 ): NextResponse {
-  const target = new URL("/", appOrigin(request.url));
+  const target = new URL("/", appOrigin(request.url, request.headers));
   target.searchParams.set("view", "social");
 
   for (const [key, value] of Object.entries(params)) {
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const shortLived = await exchangeCodeForToken(code, metaRedirectUri(request.url));
+    const shortLived = await exchangeCodeForToken(code, metaRedirectUri(request.url, request.headers));
     const userToken = await exchangeForLongLivedToken(shortLived);
     const pages = await listManagedPages(userToken);
 

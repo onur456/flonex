@@ -33,22 +33,62 @@ export const META_SCOPES = [
 /** Путь callback-а. Ровно этот адрес должен быть в Valid OAuth Redirect URIs. */
 export const META_CALLBACK_PATH = "/api/social/oauth/meta/callback";
 
-/**
- * `NEXT_PUBLIC_APP_URL` важнее origin запроса: за прокси Vercel origin может
- * оказаться внутренним и не совпасть с белым списком Meta.
- */
-export function appOrigin(requestUrl: string): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+function isLocalOrigin(origin: string): boolean {
+  try {
+    const { hostname } = new URL(origin);
+    return (
+      hostname === "localhost" ||
+      hostname === "127.0.0.1" ||
+      hostname === "::1" ||
+      hostname.endsWith(".local")
+    );
+  } catch {
+    return true;
+  }
+}
 
-  return configured || new URL(requestUrl).origin;
+function originFromHeaders(headers?: Headers): string {
+  if (!headers) return "";
+  const host = (headers.get("x-forwarded-host") || headers.get("host") || "")
+    .split(",")[0]
+    .trim();
+  if (!host) return "";
+  const proto = (
+    headers.get("x-forwarded-proto") || (isLocalOrigin(`http://${host}`) ? "http" : "https")
+  )
+    .split(",")[0]
+    .trim();
+  return `${proto}://${host}`;
+}
+
+/**
+ * Для OAuth нельзя отдавать localhost, если запрос уже с публичного HTTPS:
+ * иначе TikTok/Meta показывают `client_key` / mismatch, хотя сломан redirect_uri.
+ * Публичный `NEXT_PUBLIC_APP_URL` важнее preview-хоста Vercel.
+ */
+export function appOrigin(requestUrl: string, headers?: Headers): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "") || "";
+  const forwarded = originFromHeaders(headers);
+  let fromRequest = "";
+  try {
+    fromRequest = new URL(requestUrl).origin;
+  } catch {
+    fromRequest = "";
+  }
+
+  const ranked = [configured, forwarded, fromRequest].filter(Boolean);
+  const publicHttps = ranked.find((origin) => origin.startsWith("https://") && !isLocalOrigin(origin));
+  if (publicHttps) return publicHttps.replace(/\/+$/, "");
+
+  return (ranked[0] || "http://localhost:3000").replace(/\/+$/, "");
 }
 
 /**
  * Meta сверяет `redirect_uri` посимвольно и на диалоге входа, и при обмене
  * `code` на токен, поэтому адрес всегда считается этой функцией.
  */
-export function metaRedirectUri(requestUrl: string): string {
-  return `${appOrigin(requestUrl)}${META_CALLBACK_PATH}`;
+export function metaRedirectUri(requestUrl: string, headers?: Headers): string {
+  return `${appOrigin(requestUrl, headers)}${META_CALLBACK_PATH}`;
 }
 
 interface GraphErrorBody {

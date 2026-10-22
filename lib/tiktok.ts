@@ -12,20 +12,20 @@ import type { SocialMediaType } from "./social";
  */
 const OPEN_API = "https://open.tiktokapis.com";
 
-export const tiktokClientKey = process.env.TIKTOK_CLIENT_KEY?.trim() || "";
-export const tiktokClientSecret = process.env.TIKTOK_CLIENT_SECRET?.trim() || "";
+function readCredential(name: "TIKTOK_CLIENT_KEY" | "TIKTOK_CLIENT_SECRET"): string {
+  return (process.env[name] ?? "").trim().replace(/^['"]+|['"]+$/g, "");
+}
+
+export const tiktokClientKey = readCredential("TIKTOK_CLIENT_KEY");
+export const tiktokClientSecret = readCredential("TIKTOK_CLIENT_SECRET");
 export const isTikTokConfigured = Boolean(tiktokClientKey && tiktokClientSecret);
 
 export const TIKTOK_CALLBACK_PATH = "/api/social/oauth/tiktok/callback";
 
-export const TIKTOK_SCOPES = [
-  "user.info.basic",
-  "user.info.profile",
-  "video.publish",
-];
+export const TIKTOK_SCOPES = ["user.info.basic", "video.publish"];
 
-export function tiktokRedirectUri(requestUrl: string): string {
-  return `${appOrigin(requestUrl)}${TIKTOK_CALLBACK_PATH}`;
+export function tiktokRedirectUri(requestUrl: string, headers?: Headers): string {
+  return `${appOrigin(requestUrl, headers)}${TIKTOK_CALLBACK_PATH}`;
 }
 
 export function buildTikTokAuthorizeUrl(redirectUri: string, state: string): string {
@@ -35,6 +35,7 @@ export function buildTikTokAuthorizeUrl(redirectUri: string, state: string): str
     scope: TIKTOK_SCOPES.join(","),
     redirect_uri: redirectUri,
     state,
+    disable_auto_auth: "1",
   });
 
   return `https://www.tiktok.com/v2/auth/authorize/?${params.toString()}`;
