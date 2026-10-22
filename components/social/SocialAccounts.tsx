@@ -122,11 +122,24 @@ export function SocialAccounts({
   };
 
   const handleTikTokConnect = () => {
+    const clientKey = process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY?.trim();
+    if (!clientKey) {
+      console.error(
+        "TikTok client_key is missing: set NEXT_PUBLIC_TIKTOK_CLIENT_KEY (the Client Key from developers.tiktok.com, not the Secret)."
+      );
+      setError("TikTok client_key отсутствует. Добавь NEXT_PUBLIC_TIKTOK_CLIENT_KEY и сделай Redeploy.");
+      return;
+    }
+
     setPendingPlatform("tiktok");
 
     startTransition(async () => {
       try {
         const { url } = await startTikTokOAuth();
+        if (!url) {
+          console.error("TikTok OAuth URL is empty; client_key was present but start route returned no url");
+          throw new Error("TikTok не вернул ссылку входа");
+        }
         window.location.assign(url);
       } catch (err) {
         console.error("TikTok OAuth start error:", err);

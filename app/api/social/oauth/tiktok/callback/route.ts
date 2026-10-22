@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
   if (!isTikTokConfigured) {
     return failure(
       request,
-      "TikTok не настроен: нужны TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET"
+      "TikTok не настроен: нужны NEXT_PUBLIC_TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET"
     );
   }
 

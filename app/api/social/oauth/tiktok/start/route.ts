@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
 
   if (!isTikTokConfigured) {
     return NextResponse.json(
-      { error: "TikTok не настроен: нужны TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET" },
+      { error: "TikTok не настроен: нужны NEXT_PUBLIC_TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET" },
       { status: 500 }
     );
   }

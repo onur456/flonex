@@ -13,12 +13,14 @@ import type { SocialMediaType } from "./social";
  */
 const OPEN_API = "https://open.tiktokapis.com";
 
-function readCredential(name: "TIKTOK_CLIENT_KEY" | "TIKTOK_CLIENT_SECRET"): string {
-  return (process.env[name] ?? "").trim().replace(/^['"]+|['"]+$/g, "");
+function readCredential(value: string | undefined): string {
+  return (value ?? "").trim().replace(/^['"]+|['"]+$/g, "");
 }
 
-export const tiktokClientKey = readCredential("TIKTOK_CLIENT_KEY");
-export const tiktokClientSecret = readCredential("TIKTOK_CLIENT_SECRET");
+export const tiktokClientKey = readCredential(
+  process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY || process.env.TIKTOK_CLIENT_KEY
+);
+export const tiktokClientSecret = readCredential(process.env.TIKTOK_CLIENT_SECRET);
 export const isTikTokConfigured = Boolean(tiktokClientKey && tiktokClientSecret);
 
 export const TIKTOK_CALLBACK_PATH = "/api/social/oauth/tiktok/callback";
