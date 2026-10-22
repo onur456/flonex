@@ -166,7 +166,7 @@ export function SocialAccounts({
         client_key: clientKey,
         scope: "user.info.basic,video.upload,video.publish",
         response_type: "code",
-        redirect_uri: "https://flonex.vercel.app/api/social/oauth/tiktok/callback",
+        redirect_uri: "https://flonex.vercel.app/api/auth/tiktok/callback",
         state: `flonex_${userId}_${Date.now()}`,
       });
 

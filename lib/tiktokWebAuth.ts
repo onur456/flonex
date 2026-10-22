@@ -1,7 +1,7 @@
 /** Client-safe TikTok Web OAuth v2 helpers. No Node APIs, no TikTok JS SDK. */
 
 export const TIKTOK_WEB_AUTHORIZE_URL = "https://www.tiktok.com/v2/auth/authorize/";
-export const TIKTOK_WEB_REDIRECT_URI = "https://flonex.vercel.app/api/social/oauth/tiktok/callback";
+export const TIKTOK_WEB_REDIRECT_URI = "https://flonex.vercel.app/api/auth/tiktok/callback";
 export const TIKTOK_WEB_SCOPES = "user.info.basic,video.upload,video.publish";
 
 export function publicTikTokClientKey(): string {
@@ -12,7 +12,7 @@ export function tiktokWebRedirectUri(): string {
   if (typeof window === "undefined") return TIKTOK_WEB_REDIRECT_URI;
   const { hostname, origin } = window.location;
   if (hostname === "localhost" || hostname === "127.0.0.1") {
-    return `${origin}/api/social/oauth/tiktok/callback`;
+    return `${origin}/api/auth/tiktok/callback`;
   }
   return TIKTOK_WEB_REDIRECT_URI;
 }
