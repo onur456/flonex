@@ -2,7 +2,7 @@
 
 export const TIKTOK_WEB_AUTHORIZE_URL = "https://www.tiktok.com/v2/auth/authorize/";
 export const TIKTOK_WEB_REDIRECT_URI = "https://flonex.vercel.app/api/auth/tiktok/callback";
-export const TIKTOK_WEB_SCOPES = "user.info.basic,video.upload,video.publish";
+export const TIKTOK_WEB_SCOPES = "user.info.basic";
 
 export function publicTikTokClientKey(): string {
   return (process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY ?? "").trim();
@@ -24,7 +24,6 @@ export function buildTikTokWebAuthorizeUrl(clientKey: string, state: string, red
     response_type: "code",
     redirect_uri: redirectUri,
     state,
-    prompt: "consent",
   });
   return `${TIKTOK_WEB_AUTHORIZE_URL}?${params.toString()}`;
 }

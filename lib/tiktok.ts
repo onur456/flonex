@@ -26,7 +26,8 @@ export const isTikTokConfigured = Boolean(tiktokClientKey && tiktokClientSecret)
 export const TIKTOK_CALLBACK_PATH = "/api/auth/tiktok/callback";
 export const TIKTOK_PRODUCTION_REDIRECT_URI = `https://flonex.vercel.app${TIKTOK_CALLBACK_PATH}`;
 
-export const TIKTOK_SCOPES = ["user.info.basic", "video.upload", "video.publish"];
+/** Login Kit Web. video.upload/video.publish требуют Content Posting API в портале — без него TikTok показывает client_key. */
+export const TIKTOK_SCOPES = ["user.info.basic"];
 
 export function tiktokRedirectUri(requestUrl: string, headers?: Headers): string {
   const local = `${appOrigin(requestUrl, headers)}${TIKTOK_CALLBACK_PATH}`;
@@ -61,7 +62,6 @@ export function buildTikTokAuthorizeUrl(
     scope: TIKTOK_SCOPES.join(","),
     redirect_uri: redirectUri,
     state,
-    prompt: "consent",
   });
 
   if (codeChallenge) {

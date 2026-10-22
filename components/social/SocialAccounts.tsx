@@ -21,8 +21,8 @@ import {
   disconnectAccount,
   fetchAccounts,
   startMetaOAuth,
+  startTikTokOAuth,
 } from "@/lib/socialClient";
-import { supabase } from "@/lib/supabase";
 import { SocialAccountCard } from "./SocialAccountCard";
 
 export interface SocialNotice {
@@ -140,38 +140,18 @@ export function SocialAccounts({
   };
 
   const handleTikTokConnect = () => {
-    const clientKey = (process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY ?? "").trim();
-    console.log("Current TikTok Client Key:", clientKey);
-
-    if (!clientKey || clientKey === "undefined" || clientKey === "null") {
-      console.error("Error: NEXT_PUBLIC_TIKTOK_CLIENT_KEY is undefined in build!");
-      alert("Error: NEXT_PUBLIC_TIKTOK_CLIENT_KEY is undefined in build!");
-      return;
-    }
-
     setPendingPlatform("tiktok");
 
-    void (async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const userId = session?.user.id;
-      if (!userId) {
-        alert("Sign in to connect TikTok.");
+    startTransition(async () => {
+      try {
+        const { url } = await startTikTokOAuth();
+        window.location.assign(url);
+      } catch (err) {
+        console.error("TikTok OAuth start error:", err);
+        setError(err instanceof Error ? err.message : "Не удалось открыть вход в TikTok");
         setPendingPlatform(null);
-        return;
       }
-
-      const params = new URLSearchParams({
-        client_key: clientKey,
-        scope: "user.info.basic,video.upload,video.publish",
-        response_type: "code",
-        redirect_uri: "https://flonex.vercel.app/api/auth/tiktok/callback",
-        state: `flonex_${userId}_${Date.now()}`,
-      });
-
-      window.location.href = `https://www.tiktok.com/v2/auth/authorize/?${params.toString()}`;
-    })();
+    });
   };
 
   const handleConnect = (platform: SocialPlatform) => {
