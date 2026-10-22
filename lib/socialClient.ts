@@ -63,7 +63,7 @@ export function startMetaOAuth(): Promise<{ url: string; redirectUri: string }> 
   return request("/api/social/oauth/meta/start", { method: "POST" });
 }
 
-export function startTikTokOAuth(): Promise<{ url: string; redirectUri: string }> {
+export function startTikTokOAuth(): Promise<{ url: string; redirectUri: string; state: string }> {
   return request("/api/social/oauth/tiktok/start", { method: "POST" });
 }
 

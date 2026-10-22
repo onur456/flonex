@@ -23,6 +23,7 @@ import {
   startMetaOAuth,
   startTikTokOAuth,
 } from "@/lib/socialClient";
+import { buildTikTokWebAuthorizeUrl, TIKTOK_WEB_REDIRECT_URI } from "@/lib/tiktokWebAuth";
 import { SocialAccountCard } from "./SocialAccountCard";
 
 export interface SocialNotice {
@@ -143,8 +144,9 @@ export function SocialAccounts({
     const clientKey = process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY?.trim();
     if (!clientKey) {
       console.error(
-        "TikTok client_key is missing: set NEXT_PUBLIC_TIKTOK_CLIENT_KEY (the Client Key from developers.tiktok.com, not the Secret)."
+        "TikTok Client Key is missing! Ensure NEXT_PUBLIC_TIKTOK_CLIENT_KEY is set in Vercel."
       );
+      alert("TikTok integration is not configured properly. Missing Client Key.");
       setError("TikTok client_key отсутствует. Добавь NEXT_PUBLIC_TIKTOK_CLIENT_KEY и сделай Redeploy.");
       return;
     }
@@ -153,12 +155,19 @@ export function SocialAccounts({
 
     startTransition(async () => {
       try {
-        const { url } = await startTikTokOAuth();
-        if (!url) {
+        const { state, url, redirectUri } = await startTikTokOAuth();
+        if (!state && !url) {
           console.error("TikTok OAuth URL is empty; client_key was present but start route returned no url");
           throw new Error("TikTok не вернул ссылку входа");
         }
-        window.location.assign(url);
+
+        const host = window.location.hostname;
+        const isLocal = host === "localhost" || host === "127.0.0.1";
+        const tiktokAuthUrl = isLocal
+          ? url
+          : buildTikTokWebAuthorizeUrl(clientKey, state, redirectUri || TIKTOK_WEB_REDIRECT_URI);
+
+        window.location.replace(tiktokAuthUrl);
       } catch (err) {
         console.error("TikTok OAuth start error:", err);
         setError(err instanceof Error ? err.message : "Не удалось открыть вход в TikTok");

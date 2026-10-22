@@ -41,14 +41,12 @@ export async function POST(request: NextRequest) {
 
   const redirectUri = tiktokRedirectUri(request.url, request.headers);
   const pkce = isTikTokDesktopRedirect(redirectUri) ? createTikTokPkce() : null;
+  const state = createOAuthState(auth.userId, pkce ? { pkceVerifier: pkce.verifier } : undefined);
   console.info("[tiktok] authorize redirect_uri", redirectUri, pkce ? "pkce" : "web");
 
   return NextResponse.json({
-    url: buildTikTokAuthorizeUrl(
-      redirectUri,
-      createOAuthState(auth.userId, pkce ? { pkceVerifier: pkce.verifier } : undefined),
-      pkce?.challenge
-    ),
+    url: buildTikTokAuthorizeUrl(redirectUri, state, pkce?.challenge),
     redirectUri,
+    state,
   });
 }
