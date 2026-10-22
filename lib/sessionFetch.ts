@@ -1,6 +1,8 @@
 import { supabase } from "./supabase";
 
-export async function sessionFetch(path: string, init?: RequestInit): Promise<Response> {
+type SessionFetchInit = RequestInit & { timeoutMs?: number };
+
+export async function sessionFetch(path: string, init?: SessionFetchInit): Promise<Response> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -9,10 +11,16 @@ export async function sessionFetch(path: string, init?: RequestInit): Promise<Re
     throw new Error("Войдите в аккаунт, чтобы продолжить");
   }
 
+  const { timeoutMs, headers, signal, ...rest } = init ?? {};
+  const timeout = timeoutMs && timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : null;
+  const combined =
+    timeout && signal ? AbortSignal.any([signal, timeout]) : timeout ?? signal;
+
   return fetch(path, {
-    ...init,
+    ...rest,
+    signal: combined,
     headers: {
-      ...init?.headers,
+      ...headers,
       Authorization: `Bearer ${session.access_token}`,
     },
   });

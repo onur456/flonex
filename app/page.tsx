@@ -357,9 +357,7 @@ const [isUploading, setIsUploading] = useState(false);
         setUser(nextUser);
         setAuthReady(true);
         if (nextUser) {
-          if (!pendingCheckoutSessionId()) {
-            void fetchCredits(nextUser.id);
-          }
+          void fetchCredits(nextUser.id);
         } else {
           setCredits(null);
           setPlanTier("free");
@@ -412,13 +410,23 @@ const [isUploading, setIsUploading] = useState(false);
 
     let cancelled = false;
 
+    const clearPending = () => {
+      try {
+        sessionStorage.removeItem(CHECKOUT_SESSION_KEY);
+      } catch {
+        /* ignore quota */
+      }
+      window.history.replaceState({}, "", keepWorkspacePath());
+    };
+
     const confirmCheckout = async () => {
-      for (let attempt = 0; attempt < 6 && !cancelled; attempt += 1) {
+      for (let attempt = 0; attempt < 3 && !cancelled; attempt += 1) {
         try {
           const res = await sessionFetch("/api/checkout/confirm", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ sessionId }),
+            timeoutMs: 12_000,
           });
           const data = (await res.json()) as {
             planTier?: string;
@@ -426,35 +434,41 @@ const [isUploading, setIsUploading] = useState(false);
             error?: string | Record<string, unknown>;
           };
           if (res.ok && typeof data.creditsBalance === "number") {
+            creditsFetchGen.current += 1;
             if (isPlanTier(data.planTier)) setPlanTier(data.planTier);
             setCredits(data.creditsBalance);
-            try {
-              sessionStorage.removeItem(CHECKOUT_SESSION_KEY);
-            } catch {
-              /* ignore */
-            }
-            window.history.replaceState({}, "", keepWorkspacePath());
+            clearPending();
             return;
           }
-          const errorText =
-            typeof data.error === "string"
-              ? data.error
-              : data.error
-                ? JSON.stringify(data.error)
-                : `HTTP ${res.status}`;
-          console.warn("[checkout] confirm retry", errorText);
+          if (res.status !== 409 && attempt === 2) {
+            console.warn("[checkout] confirm gave up", data.error);
+            break;
+          }
         } catch (error) {
           console.warn("[checkout] confirm failed", error);
         }
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise((resolve) => setTimeout(resolve, 800));
       }
-      if (!cancelled) void fetchCredits(user.id);
+      if (!cancelled) {
+        clearPending();
+        void fetchCredits(user.id);
+      }
     };
 
     void confirmCheckout();
     return () => {
       cancelled = true;
     };
+  }, [user?.id]);
+
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setIsBuyingCredits(false);
+      if (user?.id) void fetchCredits(user.id);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
   }, [user?.id]);
 
   const handleSignOut = async () => {
@@ -583,6 +597,7 @@ const [isUploading, setIsUploading] = useState(false);
           credits: pack.credits,
           priceAmount: pack.priceAmount,
         }),
+        signal: AbortSignal.timeout(20_000),
       });
 
       const data = (await res.json()) as { url?: string; error?: string };
@@ -591,13 +606,14 @@ const [isUploading, setIsUploading] = useState(false);
         throw new Error(data.error || `Checkout status ${res.status}`);
       }
 
-      window.location.href = data.url;
+      window.location.assign(data.url);
     } catch (err) {
       console.error("Checkout error:", err);
       alert(
         "Не удалось открыть оплату: " +
           (err instanceof Error ? err.message : "unknown error")
       );
+    } finally {
       setIsBuyingCredits(false);
     }
   };
@@ -627,6 +643,7 @@ const [isUploading, setIsUploading] = useState(false);
           userId: user.id,
           planTier: tier,
         }),
+        signal: AbortSignal.timeout(20_000),
       });
 
       const data = (await res.json()) as { url?: string; error?: string };
@@ -635,13 +652,14 @@ const [isUploading, setIsUploading] = useState(false);
         throw new Error(data.error || `Checkout status ${res.status}`);
       }
 
-      window.location.href = data.url;
+      window.location.assign(data.url);
     } catch (err) {
       console.error("Plan checkout error:", err);
       alert(
         "Не удалось открыть оплату тарифа: " +
           (err instanceof Error ? err.message : "unknown error")
       );
+    } finally {
       setIsBuyingCredits(false);
     }
   };
@@ -914,7 +932,12 @@ const [isUploading, setIsUploading] = useState(false);
               Credits · {planTier === "free" ? "Free" : planTier === "pro" ? "Pro" : "Scale"}
             </span>
             <span className="text-xs font-bold text-amber-400 flex items-center gap-1">
-              <Zap className="w-3 h-3 fill-amber-400" /> {credits ?? "—"}
+              {isBuyingCredits ? (
+                <Loader2 className="w-3 h-3 animate-spin text-amber-400" />
+              ) : (
+                <Zap className="w-3 h-3 fill-amber-400" />
+              )}
+              {credits ?? "—"}
             </span>
           </div>
           <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-3">
@@ -932,7 +955,7 @@ const [isUploading, setIsUploading] = useState(false);
                 disabled={isBuyingCredits}
                 className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
               >
-                {isBuyingCredits ? "..." : `${pack.credits} · ${pack.priceLabel}`}
+                {`${pack.credits} · ${pack.priceLabel}`}
               </button>
             ))}
           </div>
@@ -949,7 +972,7 @@ const [isUploading, setIsUploading] = useState(false);
                   disabled={isBuyingCredits || locked}
                   className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-violet-600/30 border border-slate-700 hover:border-violet-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
                 >
-                  {isBuyingCredits ? "..." : current ? `${plan.name} · current` : `${plan.name} · ${plan.priceLabel}`}
+                  {current ? `${plan.name} · current` : `${plan.name} · ${plan.priceLabel}`}
                 </button>
               );
             })}
