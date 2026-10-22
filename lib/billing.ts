@@ -8,7 +8,7 @@ import {
   type PlanTier,
 } from "./constants/credits";
 import { getRequestAuth, type RequestAuth } from "./supabaseRequest";
-import { getSupabaseAdmin } from "./supabaseAdmin";
+import { adminRest, adminWriteError, getSupabaseAdmin } from "./supabaseAdmin";
 
 export interface BillingProfile {
   planTier: PlanTier;
@@ -266,17 +266,13 @@ export async function assertStoreSlot(
   }
 }
 
-export async function assertSocialSlot(
-  client: SupabaseClient,
-  userId: string,
+function decideSocialSlot(
+  profile: BillingProfile,
+  existingPlatforms: string[],
   incoming: string[]
-): Promise<string[]> {
-  const profile = await loadBillingProfile(client, userId);
+): string[] {
   const limits = PLAN_LIMITS[profile.planTier];
-  const { data, error } = await client.from("social_accounts").select("platform").eq("user_id", userId);
-  if (error) throw new Error(error.message);
-
-  const existing = new Set((data ?? []).map((row) => String(row.platform)));
+  const existing = new Set(existingPlatforms);
   const allowed: string[] = [];
 
   for (const platform of incoming) {
@@ -300,6 +296,46 @@ export async function assertSocialSlot(
   }
 
   return allowed;
+}
+
+async function assertSocialSlotRest(userId: string, incoming: string[]): Promise<string[]> {
+  const profileRes = await adminRest<Record<string, unknown>[]>(
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=${PROFILE_COLUMNS.replace(/\s+/g, "")}`
+  );
+  if (!profileRes.ok) throw new Error(adminWriteError(profileRes.data ?? profileRes.text));
+
+  const accountsRes = await adminRest<{ platform?: string }[]>(
+    `/rest/v1/social_accounts?user_id=eq.${encodeURIComponent(userId)}&select=platform`
+  );
+  if (!accountsRes.ok) throw new Error(adminWriteError(accountsRes.data ?? accountsRes.text));
+
+  return decideSocialSlot(
+    readBillingProfile(profileRes.data?.[0]),
+    (accountsRes.data ?? []).map((row) => String(row.platform ?? "")),
+    incoming
+  );
+}
+
+export async function assertSocialSlot(
+  client: SupabaseClient,
+  userId: string,
+  incoming: string[]
+): Promise<string[]> {
+  try {
+    const profile = await loadBillingProfile(client, userId);
+    const { data, error } = await client.from("social_accounts").select("platform").eq("user_id", userId);
+    if (error) throw new Error(error.message);
+    return decideSocialSlot(
+      profile,
+      (data ?? []).map((row) => String(row.platform)),
+      incoming
+    );
+  } catch (error) {
+    if (error instanceof BillingError) throw error;
+    const message = error instanceof Error ? error.message : "";
+    if (!/invalid api key/i.test(message)) throw error;
+    return assertSocialSlotRest(userId, incoming);
+  }
 }
 
 export async function syncProfileConnections(admin: SupabaseClient, userId: string): Promise<void> {

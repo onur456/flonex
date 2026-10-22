@@ -70,7 +70,9 @@ function adminFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Respo
   const headers = new Headers(init?.headers);
   headers.set("apikey", key);
   headers.set("Authorization", `Bearer ${key}`);
-  return fetch(input, { ...init, headers, cache: "no-store" });
+  headers.delete("cookie");
+  headers.delete("Cookie");
+  return fetch(input, { ...init, headers, cache: "no-store", credentials: "omit" });
 }
 
 export function getSupabaseAdmin(): SupabaseClient | null {
@@ -153,6 +155,7 @@ export async function adminRest<T = unknown>(
     headers,
     body: init.body,
     cache: "no-store",
+    credentials: "omit",
   });
   const text = await response.text();
   let data: T | null = null;
@@ -164,4 +167,22 @@ export async function adminRest<T = unknown>(
     }
   }
   return { ok: response.ok, status: response.status, data, text };
+}
+
+export async function adminUpsert(
+  table: string,
+  row: Record<string, unknown>,
+  onConflict: string
+): Promise<void> {
+  const result = await adminRest(
+    `/rest/v1/${table}?on_conflict=${encodeURIComponent(onConflict)}`,
+    {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(row),
+    }
+  );
+  if (!result.ok) {
+    throw new Error(adminWriteError(result.data ?? result.text));
+  }
 }

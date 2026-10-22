@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appOrigin } from "@/lib/meta";
-import { assertSocialSlot, syncProfileConnections } from "@/lib/billing";
+import { assertSocialSlot, BillingError, syncProfileConnections } from "@/lib/billing";
 import { verifyOAuthStatePayload } from "@/lib/oauthState";
 import { saveTikTokConnection } from "@/lib/socialStore";
-import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { adminRest, adminWriteError, getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
   exchangeTikTokCode,
   fetchTikTokProfile,
@@ -56,40 +56,36 @@ async function markProfileTikTok(
   userId: string,
   tokens: { accessToken: string; openId: string }
 ): Promise<void> {
-  const admin = getSupabaseAdmin();
-  if (!admin) return;
-
-  const { data } = await admin
-    .from("profiles")
-    .select("connected_social_accounts")
-    .eq("id", userId)
-    .maybeSingle();
-
-  const current = Array.isArray(data?.connected_social_accounts)
-    ? data.connected_social_accounts.filter((item): item is string => typeof item === "string")
+  const currentRes = await adminRest<{ connected_social_accounts?: unknown }[]>(
+    `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=connected_social_accounts`
+  );
+  const current = Array.isArray(currentRes.data?.[0]?.connected_social_accounts)
+    ? currentRes.data[0].connected_social_accounts.filter((item): item is string => typeof item === "string")
     : [];
   const social = current.includes("tiktok") ? current : [...current, "tiktok"];
+  const path = `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`;
+  const updatedAt = new Date().toISOString();
 
-  const { error } = await admin
-    .from("profiles")
-    .update({
+  const withExtras = await adminRest(path, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
       connected_social_accounts: social,
       tiktok_open_id: tokens.openId,
       tiktok_access_token: tokens.accessToken,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", userId);
+      updated_at: updatedAt,
+    }),
+  });
+  if (withExtras.ok) return;
 
-  if (error) {
-    console.warn("[tiktok] profile extra columns skipped:", error.message);
-    await admin
-      .from("profiles")
-      .update({
-        connected_social_accounts: social,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", userId);
-  }
+  await adminRest(path, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      connected_social_accounts: social,
+      updated_at: updatedAt,
+    }),
+  });
 }
 
 /**
@@ -163,9 +159,13 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
     });
   } catch (error) {
     console.error("[tiktok/callback]", error);
+    const message =
+      error instanceof BillingError
+        ? error.message
+        : adminWriteError(error) || (error instanceof Error ? error.message : "Не удалось подключить TikTok");
     return redirectHome(request, {
       social: "error",
-      message: error instanceof Error ? error.message : "Не удалось подключить TikTok",
+      message,
       connected: "",
     });
   }
