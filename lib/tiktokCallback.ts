@@ -27,6 +27,22 @@ function redirectHome(request: NextRequest, extra: Record<string, string> = {}):
   return NextResponse.redirect(dashboardUrl(request, extra), 302);
 }
 
+const CLIENT_STATE = /^flonex_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})_(\d+)$/i;
+const CLIENT_STATE_TTL_MS = 10 * 60 * 1000;
+
+function resolveTikTokOAuthUser(
+  state: string | null
+): { userId: string; pkceVerifier?: string } | null {
+  const signed = verifyOAuthStatePayload(state);
+  if (signed) return signed;
+  if (!state) return null;
+  const match = CLIENT_STATE.exec(state);
+  if (!match) return null;
+  const issued = Number(match[2]);
+  if (!Number.isFinite(issued) || Date.now() - issued > CLIENT_STATE_TTL_MS) return null;
+  return { userId: match[1] };
+}
+
 /** redirect_uri в обмене кода должен совпасть с тем, что ушло в Login Kit. */
 export function tiktokCallbackRedirectUri(request: NextRequest): string {
   const path = request.nextUrl.pathname.replace(/\/+$/, "") || TIKTOK_CALLBACK_PATH;
@@ -95,7 +111,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
     });
   }
 
-  const oauth = verifyOAuthStatePayload(params.get("state"));
+  const oauth = resolveTikTokOAuthUser(params.get("state"));
   if (!oauth) {
     return redirectHome(request, {
       social: "error",

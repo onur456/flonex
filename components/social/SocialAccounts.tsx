@@ -21,9 +21,8 @@ import {
   disconnectAccount,
   fetchAccounts,
   startMetaOAuth,
-  startTikTokOAuth,
 } from "@/lib/socialClient";
-import { buildTikTokWebAuthorizeUrl, TIKTOK_WEB_REDIRECT_URI } from "@/lib/tiktokWebAuth";
+import { supabase } from "@/lib/supabase";
 import { SocialAccountCard } from "./SocialAccountCard";
 
 export interface SocialNotice {
@@ -143,37 +142,30 @@ export function SocialAccounts({
   const handleTikTokConnect = () => {
     const clientKey = process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY?.trim();
     if (!clientKey) {
-      console.error(
-        "TikTok Client Key is missing! Ensure NEXT_PUBLIC_TIKTOK_CLIENT_KEY is set in Vercel."
-      );
-      alert("TikTok integration is not configured properly. Missing Client Key.");
-      setError("TikTok client_key отсутствует. Добавь NEXT_PUBLIC_TIKTOK_CLIENT_KEY и сделай Redeploy.");
+      console.error("Missing NEXT_PUBLIC_TIKTOK_CLIENT_KEY in environment variables");
+      alert("TikTok Client Key is missing. Check Vercel Environment Variables.");
       return;
     }
 
     setPendingPlatform("tiktok");
 
-    startTransition(async () => {
-      try {
-        const { state, url, redirectUri } = await startTikTokOAuth();
-        if (!state && !url) {
-          console.error("TikTok OAuth URL is empty; client_key was present but start route returned no url");
-          throw new Error("TikTok не вернул ссылку входа");
-        }
-
-        const host = window.location.hostname;
-        const isLocal = host === "localhost" || host === "127.0.0.1";
-        const tiktokAuthUrl = isLocal
-          ? url
-          : buildTikTokWebAuthorizeUrl(clientKey, state, redirectUri || TIKTOK_WEB_REDIRECT_URI);
-
-        window.location.replace(tiktokAuthUrl);
-      } catch (err) {
-        console.error("TikTok OAuth start error:", err);
-        setError(err instanceof Error ? err.message : "Не удалось открыть вход в TikTok");
+    void (async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const userId = session?.user.id;
+      if (!userId) {
+        alert("Sign in to connect TikTok.");
         setPendingPlatform(null);
+        return;
       }
-    });
+
+      const redirectUri = encodeURIComponent("https://flonex.vercel.app/api/auth/tiktok/callback");
+      const scope = encodeURIComponent("user.info.basic,video.upload,video.publish");
+      const state = encodeURIComponent(`flonex_${userId}_${Date.now()}`);
+
+      window.location.href = `https://www.tiktok.com/v2/auth/authorize/?client_key=${encodeURIComponent(clientKey)}&scope=${scope}&response_type=code&redirect_uri=${redirectUri}&state=${state}`;
+    })();
   };
 
   const handleConnect = (platform: SocialPlatform) => {
