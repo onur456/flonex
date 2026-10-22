@@ -18,7 +18,7 @@ function readCredential(value: string | undefined): string {
 }
 
 export const tiktokClientKey = readCredential(
-  process.env.TIKTOK_CLIENT_KEY || process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY
+  process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY || process.env.TIKTOK_CLIENT_KEY
 );
 export const tiktokClientSecret = readCredential(process.env.TIKTOK_CLIENT_SECRET);
 export const isTikTokConfigured = Boolean(tiktokClientKey && tiktokClientSecret);
