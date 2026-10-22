@@ -18,7 +18,7 @@ function readCredential(value: string | undefined): string {
 }
 
 export const tiktokClientKey = readCredential(
-  process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY || process.env.TIKTOK_CLIENT_KEY
+  process.env.TIKTOK_CLIENT_KEY || process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY
 );
 export const tiktokClientSecret = readCredential(process.env.TIKTOK_CLIENT_SECRET);
 export const isTikTokConfigured = Boolean(tiktokClientKey && tiktokClientSecret);
@@ -81,6 +81,7 @@ interface TikTokErrorBody {
 function tiktokError(status: number, body: unknown): Error {
   const record = (body ?? {}) as TikTokErrorBody;
   const nested = typeof record.error === "object" ? record.error : null;
+  const code = nested?.code || (typeof record.error === "string" ? record.error : "");
   const message =
     record.error_description ||
     nested?.message ||
@@ -88,7 +89,18 @@ function tiktokError(status: number, body: unknown): Error {
     record.message ||
     `TikTok ответил ${status}`;
 
-  return new Error(nested?.code ? `${message} (${nested.code})` : message);
+  const text = `${message} ${code}`.toLowerCase();
+  if (
+    text.includes("invalid api key") ||
+    text.includes("invalid_client") ||
+    code === "invalid_client"
+  ) {
+    return new Error(
+      "TikTok Client Key и Client Secret должны быть из одной пары Sandbox (или оба из Production)."
+    );
+  }
+
+  return new Error(code && code !== "ok" ? `${message} (${code})` : message);
 }
 
 async function tiktokFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -123,7 +135,7 @@ interface TokenResponse {
 
 async function parseTokenResponse(data: TokenResponse): Promise<TikTokTokens> {
   if (!data.access_token) {
-    throw new Error(data.error_description || data.error || "TikTok не вернула access_token");
+    throw tiktokError(400, data);
   }
 
   return {
