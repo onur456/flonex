@@ -140,10 +140,12 @@ export function SocialAccounts({
   };
 
   const handleTikTokConnect = () => {
-    const clientKey = process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY?.trim();
-    if (!clientKey) {
-      console.error("Missing NEXT_PUBLIC_TIKTOK_CLIENT_KEY in environment variables");
-      alert("TikTok Client Key is missing. Check Vercel Environment Variables.");
+    const clientKey = (process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY ?? "").trim();
+    console.log("Current TikTok Client Key:", clientKey);
+
+    if (!clientKey || clientKey === "undefined" || clientKey === "null") {
+      console.error("Error: NEXT_PUBLIC_TIKTOK_CLIENT_KEY is undefined in build!");
+      alert("Error: NEXT_PUBLIC_TIKTOK_CLIENT_KEY is undefined in build!");
       return;
     }
 
@@ -160,11 +162,15 @@ export function SocialAccounts({
         return;
       }
 
-      const redirectUri = encodeURIComponent("https://flonex.vercel.app/api/auth/tiktok/callback");
-      const scope = encodeURIComponent("user.info.basic,video.upload,video.publish");
-      const state = encodeURIComponent(`flonex_${userId}_${Date.now()}`);
+      const params = new URLSearchParams({
+        client_key: clientKey,
+        scope: "user.info.basic,video.upload,video.publish",
+        response_type: "code",
+        redirect_uri: "https://flonex.vercel.app/api/auth/tiktok/callback",
+        state: `flonex_${userId}_${Date.now()}`,
+      });
 
-      window.location.href = `https://www.tiktok.com/v2/auth/authorize/?client_key=${encodeURIComponent(clientKey)}&scope=${scope}&response_type=code&redirect_uri=${redirectUri}&state=${state}`;
+      window.location.href = `https://www.tiktok.com/v2/auth/authorize/?${params.toString()}`;
     })();
   };
 
