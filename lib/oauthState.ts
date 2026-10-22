@@ -20,6 +20,8 @@ interface StatePayload {
   u: string;
   e: number;
   n: string;
+  /** PKCE verifier for TikTok desktop/localhost. */
+  v?: string;
 }
 
 function signingSecret(): string {
@@ -43,19 +45,21 @@ function sign(payload: string): string {
     .digest("base64url");
 }
 
-export function createOAuthState(userId: string): string {
+export function createOAuthState(userId: string, options?: { pkceVerifier?: string }): string {
   const payload: StatePayload = {
     u: userId,
     e: Date.now() + STATE_TTL_MS,
     n: randomBytes(8).toString("hex"),
+    ...(options?.pkceVerifier ? { v: options.pkceVerifier } : {}),
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
 
   return `${encoded}.${sign(encoded)}`;
 }
 
-/** `null` для любого некорректного, подделанного или просроченного state. */
-export function verifyOAuthState(state: string | null): string | null {
+export function verifyOAuthStatePayload(
+  state: string | null
+): { userId: string; pkceVerifier?: string } | null {
   if (!state) return null;
 
   const [encoded, signature] = state.split(".");
@@ -81,8 +85,16 @@ export function verifyOAuthState(state: string | null): string | null {
     if (typeof payload.u !== "string" || typeof payload.e !== "number") return null;
     if (Date.now() > payload.e) return null;
 
-    return payload.u;
+    return {
+      userId: payload.u,
+      pkceVerifier: typeof payload.v === "string" && payload.v ? payload.v : undefined,
+    };
   } catch {
     return null;
   }
+}
+
+/** `null` для любого некорректного, подделанного или просроченного state. */
+export function verifyOAuthState(state: string | null): string | null {
+  return verifyOAuthStatePayload(state)?.userId ?? null;
 }

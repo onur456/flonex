@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import { appOrigin } from "./meta";
 import type { SocialMediaType } from "./social";
 
@@ -28,15 +29,39 @@ export function tiktokRedirectUri(requestUrl: string, headers?: Headers): string
   return `${appOrigin(requestUrl, headers)}${TIKTOK_CALLBACK_PATH}`;
 }
 
-export function buildTikTokAuthorizeUrl(redirectUri: string, state: string): string {
+export function isTikTokDesktopRedirect(redirectUri: string): boolean {
+  try {
+    const { hostname } = new URL(redirectUri);
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
+  } catch {
+    return false;
+  }
+}
+
+/** TikTok desktop/localhost требует PKCE: challenge = hex(SHA256(verifier)), не base64url. */
+export function createTikTokPkce(): { verifier: string; challenge: string } {
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("hex");
+  return { verifier, challenge };
+}
+
+export function buildTikTokAuthorizeUrl(
+  redirectUri: string,
+  state: string,
+  codeChallenge?: string
+): string {
   const params = new URLSearchParams({
     client_key: tiktokClientKey,
     response_type: "code",
     scope: TIKTOK_SCOPES.join(","),
     redirect_uri: redirectUri,
     state,
-    disable_auto_auth: "1",
   });
+
+  if (codeChallenge) {
+    params.set("code_challenge", codeChallenge);
+    params.set("code_challenge_method", "S256");
+  }
 
   return `https://www.tiktok.com/v2/auth/authorize/?${params.toString()}`;
 }
@@ -104,18 +129,22 @@ async function parseTokenResponse(data: TokenResponse): Promise<TikTokTokens> {
 
 export async function exchangeTikTokCode(
   code: string,
-  redirectUri: string
+  redirectUri: string,
+  codeVerifier?: string
 ): Promise<TikTokTokens> {
+  const body = new URLSearchParams({
+    client_key: tiktokClientKey,
+    client_secret: tiktokClientSecret,
+    code,
+    grant_type: "authorization_code",
+    redirect_uri: redirectUri,
+  });
+  if (codeVerifier) body.set("code_verifier", codeVerifier);
+
   const data = await tiktokFetch<TokenResponse>(`${OPEN_API}/v2/oauth/token/`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_key: tiktokClientKey,
-      client_secret: tiktokClientSecret,
-      code,
-      grant_type: "authorization_code",
-      redirect_uri: redirectUri,
-    }).toString(),
+    body: body.toString(),
   });
 
   return parseTokenResponse(data);

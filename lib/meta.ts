@@ -66,9 +66,15 @@ function originFromHeaders(headers?: Headers): string {
  * иначе TikTok/Meta показывают `client_key` / mismatch, хотя сломан redirect_uri.
  * Публичный `NEXT_PUBLIC_APP_URL` важнее preview-хоста Vercel.
  */
+function vercelProductionOrigin(): string {
+  const host = (process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  return host ? `https://${host}` : "";
+}
+
 export function appOrigin(requestUrl: string, headers?: Headers): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "") || "";
   const forwarded = originFromHeaders(headers);
+  const vercelProd = vercelProductionOrigin();
   let fromRequest = "";
   try {
     fromRequest = new URL(requestUrl).origin;
@@ -76,7 +82,7 @@ export function appOrigin(requestUrl: string, headers?: Headers): string {
     fromRequest = "";
   }
 
-  const ranked = [configured, forwarded, fromRequest].filter(Boolean);
+  const ranked = [configured, vercelProd, forwarded, fromRequest].filter(Boolean);
   const publicHttps = ranked.find((origin) => origin.startsWith("https://") && !isLocalOrigin(origin));
   if (publicHttps) return publicHttps.replace(/\/+$/, "");
 

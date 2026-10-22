@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appOrigin } from "@/lib/meta";
 import { assertSocialSlot, syncProfileConnections } from "@/lib/billing";
-import { verifyOAuthState } from "@/lib/oauthState";
+import { verifyOAuthStatePayload } from "@/lib/oauthState";
 import { saveTikTokConnection } from "@/lib/socialStore";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import {
@@ -51,13 +51,14 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const userId = verifyOAuthState(params.get("state"));
-  if (!userId) {
+  const oauth = verifyOAuthStatePayload(params.get("state"));
+  if (!oauth) {
     return failure(
       request,
       "Ссылка подключения истекла или повреждена — нажмите Connect ещё раз"
     );
   }
+  const { userId, pkceVerifier } = oauth;
 
   const code = params.get("code");
   if (!code) {
@@ -70,7 +71,11 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const tokens = await exchangeTikTokCode(code, tiktokRedirectUri(request.url, request.headers));
+    const tokens = await exchangeTikTokCode(
+      code,
+      tiktokRedirectUri(request.url, request.headers),
+      pkceVerifier
+    );
     const profile = await fetchTikTokProfile(tokens.accessToken);
     await assertSocialSlot(admin, userId, ["tiktok"]);
 

@@ -4,7 +4,9 @@ import { createOAuthState } from "@/lib/oauthState";
 import { getRequestAuth } from "@/lib/supabaseRequest";
 import {
   buildTikTokAuthorizeUrl,
+  createTikTokPkce,
   isTikTokConfigured,
+  isTikTokDesktopRedirect,
   tiktokRedirectUri,
 } from "@/lib/tiktok";
 
@@ -38,10 +40,15 @@ export async function POST(request: NextRequest) {
   }
 
   const redirectUri = tiktokRedirectUri(request.url, request.headers);
-  console.info("[tiktok] authorize redirect_uri", redirectUri);
+  const pkce = isTikTokDesktopRedirect(redirectUri) ? createTikTokPkce() : null;
+  console.info("[tiktok] authorize redirect_uri", redirectUri, pkce ? "pkce" : "web");
 
   return NextResponse.json({
-    url: buildTikTokAuthorizeUrl(redirectUri, createOAuthState(auth.userId)),
+    url: buildTikTokAuthorizeUrl(
+      redirectUri,
+      createOAuthState(auth.userId, pkce ? { pkceVerifier: pkce.verifier } : undefined),
+      pkce?.challenge
+    ),
     redirectUri,
   });
 }
