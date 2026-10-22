@@ -222,10 +222,25 @@ const [isUploading, setIsUploading] = useState(false);
     const params = new URLSearchParams(window.location.search);
     const social = params.get("social");
     const shopify = params.get("shopify");
-    const view = params.get("view");
+    const connected = params.get("connected");
+    const view = params.get("view") || params.get("tab");
 
     if (isWorkspaceView(view)) {
       setActiveView(view);
+    }
+
+    if (connected === "tiktok") {
+      setActiveView("social");
+      if (social !== "error") {
+        setSocialNotice({
+          kind: "success",
+          text: "TikTok подключён",
+        });
+      }
+      if (!social) {
+        window.history.replaceState(null, "", workspacePath("social"));
+        return;
+      }
     }
 
     if (shopify) {
@@ -257,7 +272,7 @@ const [isUploading, setIsUploading] = useState(false);
     const message = params.get("message");
 
     if (social === "connected") {
-      const connected = (params.get("accounts") ?? "")
+      const connectedTitles = (params.get("accounts") ?? "")
         .split(",")
         .filter(isSocialPlatform)
         .map((platform) => findSocialPlatform(platform).title);
@@ -266,8 +281,8 @@ const [isUploading, setIsUploading] = useState(false);
       setSocialNotice({
         kind: "success",
         text: [
-          connected.length > 0
-            ? `Подключено: ${connected.join(", ")}${page ? ` — страница «${page}»` : ""}`
+          connectedTitles.length > 0
+            ? `Подключено: ${connectedTitles.join(", ")}${page ? ` — страница «${page}»` : ""}`
             : "Подключение выполнено",
           message,
         ]
@@ -281,8 +296,7 @@ const [isUploading, setIsUploading] = useState(false);
       });
     }
 
-    // Чистим адрес, чтобы уведомление не всплывало снова при перезагрузке.
-    window.history.replaceState(null, "", window.location.pathname);
+    window.history.replaceState(null, "", workspacePath("social"));
   }, []);
 
   // История генераций

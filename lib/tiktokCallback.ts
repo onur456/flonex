@@ -1,0 +1,156 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { appOrigin } from "@/lib/meta";
+import { assertSocialSlot, syncProfileConnections } from "@/lib/billing";
+import { verifyOAuthStatePayload } from "@/lib/oauthState";
+import { saveTikTokConnection } from "@/lib/socialStore";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import {
+  exchangeTikTokCode,
+  fetchTikTokProfile,
+  isTikTokConfigured,
+  isTikTokDesktopRedirect,
+  TIKTOK_CALLBACK_PATH,
+  TIKTOK_PRODUCTION_REDIRECT_URI,
+} from "@/lib/tiktok";
+
+function dashboardUrl(request: NextRequest, extra: Record<string, string>): URL {
+  const target = new URL("/?tab=social", `${appOrigin(request.url, request.headers)}/`);
+  target.searchParams.set("view", "social");
+  for (const [key, value] of Object.entries(extra)) {
+    if (value) target.searchParams.set(key, value);
+    else target.searchParams.delete(key);
+  }
+  return target;
+}
+
+function redirectHome(request: NextRequest, extra: Record<string, string> = {}): NextResponse {
+  return NextResponse.redirect(dashboardUrl(request, extra), 302);
+}
+
+/** redirect_uri в обмене кода должен совпасть с тем, что ушло в Login Kit. */
+export function tiktokCallbackRedirectUri(request: NextRequest): string {
+  const path = request.nextUrl.pathname.replace(/\/+$/, "") || TIKTOK_CALLBACK_PATH;
+  const fromRequest = `${appOrigin(request.url, request.headers)}${path}`;
+  if (isTikTokDesktopRedirect(fromRequest)) return fromRequest;
+  if (path === TIKTOK_CALLBACK_PATH) return TIKTOK_PRODUCTION_REDIRECT_URI;
+  return `https://flonex.vercel.app${path}`;
+}
+
+async function markProfileTikTok(
+  userId: string,
+  tokens: { accessToken: string; openId: string }
+): Promise<void> {
+  const admin = getSupabaseAdmin();
+  if (!admin) return;
+
+  const { data } = await admin
+    .from("profiles")
+    .select("connected_social_accounts")
+    .eq("id", userId)
+    .maybeSingle();
+
+  const current = Array.isArray(data?.connected_social_accounts)
+    ? data.connected_social_accounts.filter((item): item is string => typeof item === "string")
+    : [];
+  const social = current.includes("tiktok") ? current : [...current, "tiktok"];
+
+  const { error } = await admin
+    .from("profiles")
+    .update({
+      connected_social_accounts: social,
+      tiktok_open_id: tokens.openId,
+      tiktok_access_token: tokens.accessToken,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", userId);
+
+  if (error) {
+    console.warn("[tiktok] profile extra columns skipped:", error.message);
+    await admin
+      .from("profiles")
+      .update({
+        connected_social_accounts: social,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", userId);
+  }
+}
+
+/**
+ * GET-обработчик Login Kit: код → токен → social_accounts + profiles → 302 в Studio.
+ */
+export async function handleTikTokOAuthCallback(request: NextRequest): Promise<NextResponse> {
+  const params = request.nextUrl.searchParams;
+
+  const oauthError = params.get("error_description") || params.get("error");
+  if (oauthError) {
+    return redirectHome(request, { social: "error", message: oauthError, connected: "" });
+  }
+
+  if (!isTikTokConfigured) {
+    return redirectHome(request, {
+      social: "error",
+      message: "TikTok не настроен: нужны NEXT_PUBLIC_TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET",
+      connected: "",
+    });
+  }
+
+  const oauth = verifyOAuthStatePayload(params.get("state"));
+  if (!oauth) {
+    return redirectHome(request, {
+      social: "error",
+      message: "Ссылка подключения истекла или повреждена — нажмите Connect ещё раз",
+      connected: "",
+    });
+  }
+
+  const code = params.get("code")?.trim();
+  if (!code) {
+    return redirectHome(request, {
+      social: "error",
+      message: "TikTok не вернула код авторизации",
+      connected: "",
+    });
+  }
+
+  const admin = getSupabaseAdmin();
+  if (!admin) {
+    return redirectHome(request, {
+      social: "error",
+      message: "На сервере нет SUPABASE_SERVICE_ROLE_KEY",
+      connected: "",
+    });
+  }
+
+  try {
+    const redirectUri = tiktokCallbackRedirectUri(request);
+    const tokens = await exchangeTikTokCode(code, redirectUri, oauth.pkceVerifier);
+    const profile = await fetchTikTokProfile(tokens.accessToken);
+    const openId = tokens.openId || profile.openId;
+    await assertSocialSlot(admin, oauth.userId, ["tiktok"]);
+
+    await saveTikTokConnection(admin, oauth.userId, {
+      openId,
+      username: profile.username,
+      avatarUrl: profile.avatarUrl,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    });
+    await syncProfileConnections(admin, oauth.userId);
+    await markProfileTikTok(oauth.userId, { accessToken: tokens.accessToken, openId });
+
+    return redirectHome(request, {
+      connected: "tiktok",
+      social: "connected",
+      accounts: "tiktok",
+      ...(profile.username ? { page: profile.username } : {}),
+    });
+  } catch (error) {
+    console.error("[tiktok/callback]", error);
+    return redirectHome(request, {
+      social: "error",
+      message: error instanceof Error ? error.message : "Не удалось подключить TikTok",
+      connected: "",
+    });
+  }
+}

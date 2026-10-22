@@ -98,6 +98,8 @@ alter table public.profiles add column if not exists plan_tier text;
 alter table public.profiles add column if not exists credits_balance integer;
 alter table public.profiles add column if not exists connected_store_id text;
 alter table public.profiles add column if not exists connected_social_accounts text[];
+alter table public.profiles add column if not exists tiktok_open_id text;
+alter table public.profiles add column if not exists tiktok_access_token text;
 alter table public.profiles add column if not exists monthly_ab_tests_count integer;
 alter table public.profiles add column if not exists monthly_ab_tests_period date;
 alter table public.profiles add column if not exists stripe_customer_id text;

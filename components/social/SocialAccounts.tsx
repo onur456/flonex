@@ -75,6 +75,24 @@ export function SocialAccounts({
     void loadAccounts();
   }, [isSignedIn, loadAccounts]);
 
+  useEffect(() => {
+    if (notice?.kind !== "success") return;
+    if (!isSignedIn) return;
+    setAccounts((current) =>
+      current.map((account) =>
+        account.platform === "tiktok" && notice.text.toLowerCase().includes("tiktok")
+          ? {
+              ...account,
+              status: "connected",
+              username: account.username || "TikTok",
+              connectedAt: account.connectedAt ?? new Date().toISOString(),
+            }
+          : account
+      )
+    );
+    void loadAccounts();
+  }, [notice, isSignedIn, loadAccounts]);
+
   const handleRefresh = () => {
     setIsLoading(true);
     void loadAccounts();
