@@ -179,17 +179,17 @@ export interface TikTokProfile {
 
 export async function fetchTikTokProfile(accessToken: string): Promise<TikTokProfile> {
   const params = new URLSearchParams({
-    fields: "open_id,display_name,avatar_url,username",
+    fields: "open_id,display_name,avatar_url",
   });
 
   const data = await tiktokFetch<{
-    data?: { user?: { open_id?: string; display_name?: string; avatar_url?: string; username?: string } };
+    data?: { user?: { open_id?: string; display_name?: string; avatar_url?: string } };
   }>(`${OPEN_API}/v2/user/info/?${params.toString()}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
 
   const user = data.data?.user;
-  const handle = user?.username || user?.display_name;
+  const handle = user?.display_name;
 
   return {
     openId: user?.open_id ?? "",
