@@ -7,7 +7,7 @@ import {
   type SocialAccount,
   type SocialPlatform,
 } from "./social";
-import { adminUpsert, adminWriteError } from "./supabaseAdmin";
+import { adminUpsert } from "./supabaseAdmin";
 import { formatSupabaseError } from "./supabaseConfig";
 
 const TABLE = "social_accounts";
@@ -193,40 +193,35 @@ export interface TikTokConnection {
 }
 
 export async function saveTikTokConnection(
-  _admin: SupabaseClient,
   userId: string,
   profile: TikTokConnection
 ): Promise<void> {
   const connectedAt = new Date().toISOString();
 
-  try {
-    await adminUpsert(
-      TABLE,
-      {
-        user_id: userId,
-        platform: "tiktok",
-        username: profile.username,
-        avatar_url: profile.avatarUrl,
-        platform_account_id: profile.openId,
-        page_id: null,
-        connected_at: connectedAt,
-      },
-      "user_id,platform"
-    );
-    await adminUpsert(
-      SECRETS_TABLE,
-      {
-        user_id: userId,
-        platform: "tiktok",
-        access_token: profile.accessToken,
-        refresh_token: profile.refreshToken,
-        updated_at: connectedAt,
-      },
-      "user_id,platform"
-    );
-  } catch (error) {
-    throw new Error(adminWriteError(error));
-  }
+  await adminUpsert(
+    TABLE,
+    {
+      user_id: userId,
+      platform: "tiktok",
+      username: profile.username,
+      avatar_url: profile.avatarUrl,
+      platform_account_id: profile.openId,
+      page_id: null,
+      connected_at: connectedAt,
+    },
+    "user_id,platform"
+  );
+  await adminUpsert(
+    SECRETS_TABLE,
+    {
+      user_id: userId,
+      platform: "tiktok",
+      access_token: profile.accessToken,
+      refresh_token: profile.refreshToken,
+      updated_at: connectedAt,
+    },
+    "user_id,platform"
+  );
 }
 
 export async function updateTikTokTokens(

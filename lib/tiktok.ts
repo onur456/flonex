@@ -182,20 +182,25 @@ export async function fetchTikTokProfile(accessToken: string): Promise<TikTokPro
     fields: "open_id,display_name,avatar_url",
   });
 
-  const data = await tiktokFetch<{
-    data?: { user?: { open_id?: string; display_name?: string; avatar_url?: string } };
-  }>(`${OPEN_API}/v2/user/info/?${params.toString()}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+  try {
+    const data = await tiktokFetch<{
+      data?: { user?: { open_id?: string; display_name?: string; avatar_url?: string } };
+    }>(`${OPEN_API}/v2/user/info/?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
 
-  const user = data.data?.user;
-  const handle = user?.display_name;
+    const user = data.data?.user;
+    const handle = user?.display_name;
 
-  return {
-    openId: user?.open_id ?? "",
-    username: handle ? (handle.startsWith("@") ? handle : `@${handle}`) : null,
-    avatarUrl: user?.avatar_url ?? null,
-  };
+    return {
+      openId: user?.open_id ?? "",
+      username: handle ? (handle.startsWith("@") ? handle : `@${handle}`) : null,
+      avatarUrl: user?.avatar_url ?? null,
+    };
+  } catch (error) {
+    console.warn("[tiktok] user.info.basic skipped", error);
+    return { openId: "", username: "TikTok", avatarUrl: null };
+  }
 }
 
 type PrivacyLevel =

@@ -1,9 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appOrigin } from "@/lib/meta";
-import { assertSocialSlot, BillingError, syncProfileConnections } from "@/lib/billing";
 import { verifyOAuthStatePayload } from "@/lib/oauthState";
 import { saveTikTokConnection } from "@/lib/socialStore";
-import { adminRest, adminWriteError, getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { adminRest } from "@/lib/supabaseAdmin";
 import {
   exchangeTikTokCode,
   fetchTikTokProfile,
@@ -11,6 +10,7 @@ import {
   isTikTokDesktopRedirect,
   TIKTOK_CALLBACK_PATH,
   TIKTOK_PRODUCTION_REDIRECT_URI,
+  type TikTokProfile,
 } from "@/lib/tiktok";
 
 function dashboardUrl(request: NextRequest, extra: Record<string, string>): URL {
@@ -52,10 +52,7 @@ export function tiktokCallbackRedirectUri(request: NextRequest): string {
   return `https://flonex.vercel.app${path}`;
 }
 
-async function markProfileTikTok(
-  userId: string,
-  tokens: { accessToken: string; openId: string }
-): Promise<void> {
+async function markProfileTikTok(userId: string): Promise<void> {
   const currentRes = await adminRest<{ connected_social_accounts?: unknown }[]>(
     `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=connected_social_accounts`
   );
@@ -63,33 +60,21 @@ async function markProfileTikTok(
     ? currentRes.data[0].connected_social_accounts.filter((item): item is string => typeof item === "string")
     : [];
   const social = current.includes("tiktok") ? current : [...current, "tiktok"];
-  const path = `/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`;
-  const updatedAt = new Date().toISOString();
 
-  const withExtras = await adminRest(path, {
+  await adminRest(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify({
       connected_social_accounts: social,
-      tiktok_open_id: tokens.openId,
-      tiktok_access_token: tokens.accessToken,
-      updated_at: updatedAt,
-    }),
-  });
-  if (withExtras.ok) return;
-
-  await adminRest(path, {
-    method: "PATCH",
-    headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({
-      connected_social_accounts: social,
-      updated_at: updatedAt,
+      updated_at: new Date().toISOString(),
     }),
   });
 }
 
 /**
- * GET-обработчик Login Kit: код → токен → social_accounts + profiles → 302 в Studio.
+ * GET-обработчик Login Kit: код → токен → social_accounts → 302 в Studio.
+ * Проверка тарифа уже сделана на /start. Здесь не трогаем supabase-js:
+ * GET с TikTok не должен тащить чужие заголовки в запись.
  */
 export async function handleTikTokOAuthCallback(request: NextRequest): Promise<NextResponse> {
   const params = request.nextUrl.searchParams;
@@ -102,7 +87,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
   if (!isTikTokConfigured) {
     return redirectHome(request, {
       social: "error",
-      message: "TikTok не настроен: нужны NEXT_PUBLIC_TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET",
+      message: "TikTok не настроен",
       connected: "",
     });
   }
@@ -111,7 +96,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
   if (!oauth) {
     return redirectHome(request, {
       social: "error",
-      message: "Ссылка подключения истекла или повреждена — нажмите Connect ещё раз",
+      message: "Ссылка подключения истекла — нажмите Connect ещё раз",
       connected: "",
     });
   }
@@ -125,31 +110,29 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
     });
   }
 
-  const admin = getSupabaseAdmin();
-  if (!admin) {
-    return redirectHome(request, {
-      social: "error",
-      message: "На сервере нет SUPABASE_SERVICE_ROLE_KEY",
-      connected: "",
-    });
-  }
-
   try {
     const redirectUri = tiktokCallbackRedirectUri(request);
     const tokens = await exchangeTikTokCode(code, redirectUri, oauth.pkceVerifier);
-    const profile = await fetchTikTokProfile(tokens.accessToken);
-    const openId = tokens.openId || profile.openId;
-    await assertSocialSlot(admin, oauth.userId, ["tiktok"]);
+    const loaded = await fetchTikTokProfile(tokens.accessToken);
+    const profile: TikTokProfile = {
+      openId: loaded.openId || tokens.openId,
+      username: loaded.username || "TikTok",
+      avatarUrl: loaded.avatarUrl,
+    };
 
-    await saveTikTokConnection(admin, oauth.userId, {
-      openId,
+    await saveTikTokConnection(oauth.userId, {
+      openId: profile.openId,
       username: profile.username,
       avatarUrl: profile.avatarUrl,
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
     });
-    await syncProfileConnections(admin, oauth.userId);
-    await markProfileTikTok(oauth.userId, { accessToken: tokens.accessToken, openId });
+
+    try {
+      await markProfileTikTok(oauth.userId);
+    } catch (profileSyncError) {
+      console.warn("[tiktok/callback] profile flag skipped", profileSyncError);
+    }
 
     return redirectHome(request, {
       connected: "tiktok",
@@ -159,13 +142,9 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
     });
   } catch (error) {
     console.error("[tiktok/callback]", error);
-    const message =
-      error instanceof BillingError
-        ? error.message
-        : adminWriteError(error) || (error instanceof Error ? error.message : "Не удалось подключить TikTok");
     return redirectHome(request, {
       social: "error",
-      message,
+      message: error instanceof Error ? error.message : "Не удалось подключить TikTok",
       connected: "",
     });
   }

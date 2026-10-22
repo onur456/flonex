@@ -183,6 +183,6 @@ export async function adminUpsert(
     }
   );
   if (!result.ok) {
-    throw new Error(adminWriteError(result.data ?? result.text));
+    throw new Error(flattenUnknown(result.data) || result.text || `Не удалось сохранить ${table}`);
   }
 }
