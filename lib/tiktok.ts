@@ -23,7 +23,7 @@ export const tiktokClientKey = readCredential(
 export const tiktokClientSecret = readCredential(process.env.TIKTOK_CLIENT_SECRET);
 export const isTikTokConfigured = Boolean(tiktokClientKey && tiktokClientSecret);
 
-export const TIKTOK_CALLBACK_PATH = "/api/auth/tiktok/callback";
+export const TIKTOK_CALLBACK_PATH = "/api/social/oauth/tiktok/callback";
 export const TIKTOK_PRODUCTION_REDIRECT_URI = `https://flonex.vercel.app${TIKTOK_CALLBACK_PATH}`;
 
 export const TIKTOK_SCOPES = ["user.info.basic", "video.upload", "video.publish"];
