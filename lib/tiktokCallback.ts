@@ -7,8 +7,6 @@ import {
   exchangeTikTokCode,
   fetchTikTokProfile,
   isTikTokConfigured,
-  isTikTokDesktopRedirect,
-  TIKTOK_CALLBACK_PATH,
   TIKTOK_PRODUCTION_REDIRECT_URI,
   type TikTokProfile,
 } from "@/lib/tiktok";
@@ -44,12 +42,8 @@ function resolveTikTokOAuthUser(
 }
 
 /** redirect_uri в обмене кода должен совпасть с тем, что ушло в Login Kit. */
-export function tiktokCallbackRedirectUri(request: NextRequest): string {
-  const path = request.nextUrl.pathname.replace(/\/+$/, "") || TIKTOK_CALLBACK_PATH;
-  const fromRequest = `${appOrigin(request.url, request.headers)}${path}`;
-  if (isTikTokDesktopRedirect(fromRequest)) return fromRequest;
-  if (path === TIKTOK_CALLBACK_PATH) return TIKTOK_PRODUCTION_REDIRECT_URI;
-  return `https://flonex.vercel.app${path}`;
+export function tiktokCallbackRedirectUri(): string {
+  return TIKTOK_PRODUCTION_REDIRECT_URI;
 }
 
 async function markProfileTikTok(userId: string): Promise<void> {
@@ -111,7 +105,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
   }
 
   try {
-    const redirectUri = tiktokCallbackRedirectUri(request);
+    const redirectUri = tiktokCallbackRedirectUri();
     const tokens = await exchangeTikTokCode(code, redirectUri, oauth.pkceVerifier);
     const loaded = await fetchTikTokProfile(tokens.accessToken);
     const profile: TikTokProfile = {

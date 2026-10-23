@@ -1,5 +1,3 @@
-import { createHash, randomBytes } from "node:crypto";
-import { appOrigin } from "./meta";
 import type { SocialMediaType } from "./social";
 
 /**
@@ -22,31 +20,15 @@ export const tiktokClientSecret = readCredential(process.env.TIKTOK_CLIENT_SECRE
 export const isTikTokConfigured = Boolean(tiktokClientKey && tiktokClientSecret);
 
 export const TIKTOK_CALLBACK_PATH = "/api/auth/tiktok/callback";
+/** Ровно тот URI, что зарегистрирован в TikTok Login Kit. */
 export const TIKTOK_PRODUCTION_REDIRECT_URI = `https://flonex.vercel.app${TIKTOK_CALLBACK_PATH}`;
 
 /** Login Kit Web. video.upload/video.publish требуют Content Posting API в портале — без него TikTok показывает client_key. */
 export const TIKTOK_SCOPES = ["user.info.basic"];
 
-export function tiktokRedirectUri(requestUrl: string, headers?: Headers): string {
-  const local = `${appOrigin(requestUrl, headers)}${TIKTOK_CALLBACK_PATH}`;
-  if (isTikTokDesktopRedirect(local)) return local;
+/** Всегда тот redirect, что в портале — иначе TikTok отклоняет client_key / redirect_uri. */
+export function tiktokRedirectUri(): string {
   return TIKTOK_PRODUCTION_REDIRECT_URI;
-}
-
-export function isTikTokDesktopRedirect(redirectUri: string): boolean {
-  try {
-    const { hostname } = new URL(redirectUri);
-    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1";
-  } catch {
-    return false;
-  }
-}
-
-/** TikTok desktop/localhost требует PKCE: challenge = hex(SHA256(verifier)), не base64url. */
-export function createTikTokPkce(): { verifier: string; challenge: string } {
-  const verifier = randomBytes(32).toString("base64url");
-  const challenge = createHash("sha256").update(verifier).digest("hex");
-  return { verifier, challenge };
 }
 
 export function buildTikTokAuthorizeUrl(

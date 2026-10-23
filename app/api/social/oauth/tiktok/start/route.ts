@@ -2,13 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { assertSocialSlot, toBillingResponse } from "@/lib/billing";
 import { createOAuthState } from "@/lib/oauthState";
 import { getRequestAuth } from "@/lib/supabaseRequest";
-import {
-  buildTikTokAuthorizeUrl,
-  createTikTokPkce,
-  isTikTokConfigured,
-  isTikTokDesktopRedirect,
-  tiktokRedirectUri,
-} from "@/lib/tiktok";
+import { buildTikTokAuthorizeUrl, isTikTokConfigured, tiktokRedirectUri } from "@/lib/tiktok";
 
 export const runtime = "nodejs";
 
@@ -39,13 +33,12 @@ export async function POST(request: NextRequest) {
     return toBillingResponse(error);
   }
 
-  const redirectUri = tiktokRedirectUri(request.url, request.headers);
-  const pkce = isTikTokDesktopRedirect(redirectUri) ? createTikTokPkce() : null;
-  const state = createOAuthState(auth.userId, pkce ? { pkceVerifier: pkce.verifier } : undefined);
-  console.info("[tiktok] authorize redirect_uri", redirectUri, pkce ? "pkce" : "web");
+  const redirectUri = tiktokRedirectUri();
+  const state = createOAuthState(auth.userId);
+  console.info("[tiktok] authorize redirect_uri", redirectUri);
 
   return NextResponse.json({
-    url: buildTikTokAuthorizeUrl(redirectUri, state, pkce?.challenge),
+    url: buildTikTokAuthorizeUrl(redirectUri, state),
     redirectUri,
     state,
   });
