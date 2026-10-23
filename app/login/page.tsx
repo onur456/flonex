@@ -134,6 +134,14 @@ export default function LoginPage() {
           <Link href="/register" className="text-indigo-400 hover:text-indigo-300 font-medium">
             Sign Up
           </Link>
+          <div className="mt-4 flex justify-center gap-4 text-xs">
+            <Link href="/privacy" className="text-slate-500 hover:text-slate-300">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="text-slate-500 hover:text-slate-300">
+              Terms of Service
+            </Link>
+          </div>
         </>
       }
     >

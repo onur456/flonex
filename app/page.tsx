@@ -63,6 +63,7 @@ import {
   type PlanTier,
 } from "@/lib/credits";
 import { sessionFetch } from "@/lib/sessionFetch";
+import { SiteFooter } from "@/components/legal/SiteFooter";
 
 const CHECKOUT_SESSION_KEY = "flonex_checkout_session";
 
@@ -939,6 +940,7 @@ const [isUploading, setIsUploading] = useState(false);
           </nav>
         </div>
 
+        <div>
         {/* CREDITS WIDGET */}
         <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
           <div className="flex items-center justify-between mb-2">
@@ -991,6 +993,8 @@ const [isUploading, setIsUploading] = useState(false);
               );
             })}
           </div>
+        </div>
+        <SiteFooter compact showHome={false} />
         </div>
       </aside>
 
