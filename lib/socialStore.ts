@@ -184,6 +184,71 @@ export async function saveMetaConnection(
   return rowsToSave.map((row) => row.platform);
 }
 
+const CONNECTIONS_TABLE = "social_connections";
+
+/**
+ * Дополнительная таблица: все выбранные Pages, не только первая.
+ * Если миграция ещё не применена — не валим callback.
+ */
+export async function saveSocialConnections(
+  admin: SupabaseClient,
+  userId: string,
+  pages: MetaPage[],
+  options?: { scopes?: string[]; expiresIn?: number | null }
+): Promise<void> {
+  const now = new Date();
+  const tokenExpiresAt =
+    options?.expiresIn && options.expiresIn > 0
+      ? new Date(now.getTime() + options.expiresIn * 1000).toISOString()
+      : null;
+  const scopes = options?.scopes?.join(",") ?? null;
+
+  const rows = pages.flatMap((page) => {
+    const facebook = {
+      user_id: userId,
+      provider: "facebook",
+      external_account_id: page.id,
+      page_id: page.id,
+      page_name: page.name,
+      access_token: page.accessToken,
+      instagram_account_id: page.instagram?.id ?? null,
+      instagram_username: page.instagram?.username ?? null,
+      instagram_avatar_url: page.instagram?.avatarUrl ?? null,
+      token_expires_at: tokenExpiresAt,
+      scopes,
+      updated_at: now.toISOString(),
+    };
+
+    if (!page.instagram) return [facebook];
+
+    return [
+      facebook,
+      {
+        user_id: userId,
+        provider: "instagram",
+        external_account_id: page.instagram.id,
+        page_id: page.id,
+        page_name: page.name,
+        access_token: page.accessToken,
+        instagram_account_id: page.instagram.id,
+        instagram_username: page.instagram.username,
+        instagram_avatar_url: page.instagram.avatarUrl,
+        token_expires_at: tokenExpiresAt,
+        scopes,
+        updated_at: now.toISOString(),
+      },
+    ];
+  });
+
+  const { error } = await admin.from(CONNECTIONS_TABLE).upsert(rows, {
+    onConflict: "user_id,provider,external_account_id",
+  });
+
+  if (error) {
+    console.warn("[social_connections] upsert skipped", formatSupabaseError(error));
+  }
+}
+
 export interface TikTokConnection {
   openId: string;
   username: string | null;

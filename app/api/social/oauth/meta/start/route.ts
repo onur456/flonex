@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { assertSocialSlot, toBillingResponse } from "@/lib/billing";
 import { buildMetaAuthorizeUrl, isMetaConfigured, metaRedirectUri } from "@/lib/meta";
-import { createOAuthState } from "@/lib/oauthState";
+import { createMetaOAuthSession, META_OAUTH_COOKIE } from "@/lib/oauthState";
 import { getRequestAuth } from "@/lib/supabaseRequest";
 
 export const runtime = "nodejs";
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 /**
  * Выдаёт ссылку на диалог Meta. Отдельный шаг нужен потому, что личность
  * пользователя известна только здесь — по токену в заголовке. Дальше её несёт
- * подписанный `state`, ведь на callback браузер придёт без заголовков.
+ * httpOnly cookie, а в `state` едет случайный CSRF nonce.
  *
  * `redirectUri` возвращаем вместе со ссылкой: если адрес не добавлен в Valid
  * OAuth Redirect URIs, Meta покажет ошибку, и знать точное значение полезно.
@@ -38,9 +38,19 @@ export async function POST(request: NextRequest) {
   }
 
   const redirectUri = metaRedirectUri(request.url, request.headers);
-
-  return NextResponse.json({
-    url: buildMetaAuthorizeUrl(redirectUri, createOAuthState(auth.userId)),
+  const { state, cookie } = createMetaOAuthSession(auth.userId);
+  const response = NextResponse.json({
+    url: buildMetaAuthorizeUrl(redirectUri, state),
     redirectUri,
   });
+
+  response.cookies.set(META_OAUTH_COOKIE, cookie, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: redirectUri.startsWith("https://"),
+    path: "/",
+    maxAge: 10 * 60,
+  });
+
+  return response;
 }

@@ -98,3 +98,61 @@ export function verifyOAuthStatePayload(
 export function verifyOAuthState(state: string | null): string | null {
   return verifyOAuthStatePayload(state)?.userId ?? null;
 }
+
+export const META_OAUTH_COOKIE = "flonex_meta_oauth";
+const META_COOKIE_LABEL = "flonex:meta-oauth-cookie:v1";
+
+interface MetaOAuthCookiePayload {
+  s: string;
+  u: string;
+  e: number;
+}
+
+function signLabeled(label: string, payload: string): string {
+  return createHmac("sha256", `${label}:${signingSecret()}`)
+    .update(payload)
+    .digest("base64url");
+}
+
+/** CSRF nonce в query `state` + user id в httpOnly cookie. */
+export function createMetaOAuthSession(userId: string): { state: string; cookie: string } {
+  const state = randomBytes(24).toString("hex");
+  const encoded = Buffer.from(
+    JSON.stringify({ s: state, u: userId, e: Date.now() + STATE_TTL_MS } satisfies MetaOAuthCookiePayload)
+  ).toString("base64url");
+
+  return { state, cookie: `${encoded}.${signLabeled(META_COOKIE_LABEL, encoded)}` };
+}
+
+export function verifyMetaOAuthSession(
+  cookie: string | undefined,
+  state: string | null
+): string | null {
+  if (!cookie || !state) return null;
+
+  const [encoded, signature] = cookie.split(".");
+  if (!encoded || !signature) return null;
+
+  let expected: Buffer;
+  try {
+    expected = Buffer.from(signLabeled(META_COOKIE_LABEL, encoded));
+  } catch {
+    return null;
+  }
+
+  const received = Buffer.from(signature);
+  if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
+    return null;
+  }
+
+  try {
+    const payload = JSON.parse(
+      Buffer.from(encoded, "base64url").toString()
+    ) as MetaOAuthCookiePayload;
+    if (payload.s !== state || typeof payload.u !== "string") return null;
+    if (typeof payload.e !== "number" || Date.now() > payload.e) return null;
+    return payload.u;
+  } catch {
+    return null;
+  }
+}
