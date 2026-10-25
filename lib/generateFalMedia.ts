@@ -19,7 +19,7 @@ import {
 function missingFalKeyResponse() {
   console.error("[Fal.ai] FAL_KEY is missing from environment variables");
   return NextResponse.json(
-    { error: "API ключ FAL_KEY не найден в .env.local" },
+    { error: "FAL_KEY API key is missing from .env.local" },
     { status: 500 }
   );
 }
@@ -29,7 +29,7 @@ function unexpectedErrorResponse(scope: string, error: unknown) {
   return NextResponse.json(
     {
       error:
-        "Внутренняя ошибка сервера: " +
+        "Internal server error: " +
         (error instanceof Error ? error.message : ""),
     },
     { status: 500 }
@@ -62,7 +62,7 @@ export async function generateImageResponse(
 
     if (!prompt && !imageUrl) {
       return NextResponse.json(
-        { error: "prompt или image_url обязателен" },
+        { error: "prompt or image_url is required" },
         { status: 400 }
       );
     }
@@ -106,7 +106,7 @@ export async function generateImageResponse(
     if (!falImageUrl) {
       console.error("[generate-image] Fal.ai did not return image.url:", result);
       return NextResponse.json(
-        { error: "Fal.ai не вернул изображение (image.url)" },
+        { error: "Fal.ai did not return an image (image.url)" },
         { status: 500 }
       );
     }
@@ -156,7 +156,7 @@ export async function generateVideoResponse(
 
     if (!imageUrl) {
       return NextResponse.json(
-        { error: "image_url обязателен для Motion Video Mode" },
+        { error: "image_url is required for Motion Video Mode" },
         { status: 400 }
       );
     }
@@ -188,7 +188,7 @@ export async function generateVideoResponse(
     if (!falVideoUrl) {
       console.error("[generate-video] Fal.ai did not return video.url:", result);
       return NextResponse.json(
-        { error: "Fal.ai не вернул видео (video.url)" },
+        { error: "Fal.ai did not return a video (video.url)" },
         { status: 500 }
       );
     }

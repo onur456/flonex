@@ -94,7 +94,7 @@ export async function connectSocialAccount(
     .single();
 
   if (error || !data) {
-    throw new Error(formatSupabaseError(error ?? "Не удалось подключить аккаунт"));
+    throw new Error(formatSupabaseError(error ?? "Could not connect the account"));
   }
 
   return toAccount(data as SocialAccountRow);
@@ -154,7 +154,7 @@ export async function saveMetaConnection(
     ? rows.filter((row) => allowPlatforms.includes(row.platform))
     : rows;
   if (limited.length === 0) {
-    throw new Error("Лимит соцсетей тарифа не позволяет подключить эти аккаунты");
+    throw new Error("Your plan’s social-account limit does not allow connecting these accounts");
   }
   const rowsToSave = limited;
 

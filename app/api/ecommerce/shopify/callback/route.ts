@@ -40,31 +40,31 @@ export async function GET(request: NextRequest) {
   if (!isShopifyConfigured) {
     return failure(
       request,
-      "Shopify не настроен: нужны SHOPIFY_CLIENT_ID и SHOPIFY_CLIENT_SECRET"
+      "Shopify is not configured: SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET are required"
     );
   }
 
   if (!verifyShopifyHmac(params)) {
-    return failure(request, "Shopify HMAC не совпал — запрос отклонён");
+    return failure(request, "Shopify HMAC did not match — request rejected");
   }
 
   const userId = verifyOAuthState(params.get("state"));
   if (!userId) {
     return failure(
       request,
-      "Ссылка подключения истекла или повреждена — нажмите Connect ещё раз"
+      "The connect link expired or is invalid — click Connect again"
     );
   }
 
   const shop = normalizeShopDomain(params.get("shop") || "");
   const code = params.get("code");
   if (!shop || !code) {
-    return failure(request, "Shopify не вернул shop или code");
+    return failure(request, "Shopify did not return a shop or code");
   }
 
   const admin = getSupabaseAdmin();
   if (!admin) {
-    return failure(request, "На сервере нет SUPABASE_SERVICE_ROLE_KEY");
+    return failure(request, "SUPABASE_SERVICE_ROLE_KEY is missing on the server");
   }
 
   try {
@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
     console.error("[ecommerce/shopify/callback]", error);
     return failure(
       request,
-      error instanceof Error ? error.message : "Не удалось подключить Shopify"
+      error instanceof Error ? error.message : "Could not connect Shopify"
     );
   }
 }

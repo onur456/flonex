@@ -13,12 +13,12 @@ export async function POST(
 ) {
   const auth = await getRequestAuth(request);
   if (!auth) {
-    return NextResponse.json({ error: "Войдите в аккаунт, чтобы применить победителя" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in to apply the winner" }, { status: 401 });
   }
 
   const admin = getSupabaseAdmin();
   if (!admin) {
-    return NextResponse.json({ error: "На сервере нет SUPABASE_SERVICE_ROLE_KEY" }, { status: 500 });
+    return NextResponse.json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing on the server" }, { status: 500 });
   }
 
   const { id } = await params;
@@ -34,21 +34,21 @@ export async function POST(
 
     if (error) throw new Error(error.message);
     if (!row) {
-      return NextResponse.json({ error: "Тест не найден" }, { status: 404 });
+      return NextResponse.json({ error: "Test not found" }, { status: 404 });
     }
 
     const test = toABTest(row);
     const winner = test.winner ?? test.leader;
     if (!winner) {
       return NextResponse.json(
-        { error: "Пока недостаточно данных, чтобы выбрать победителя" },
+        { error: "Not enough data yet to pick a winner" },
         { status: 409 }
       );
     }
 
     const credentials = await getShopifyCredentials(admin, auth.userId, row.shop_domain);
     if (!credentials) {
-      return NextResponse.json({ error: "Магазин этого теста больше не подключён" }, { status: 404 });
+      return NextResponse.json({ error: "The store for this test is no longer connected" }, { status: 404 });
     }
 
     const { mediaId } = await setShopifyFeaturedImage({
@@ -74,14 +74,14 @@ export async function POST(
       .overrideTypes<ProductABTestRow, { merge: false }>();
 
     if (updateError || !updated) {
-      throw new Error(updateError?.message || "Картинка обновлена, но тест не сохранился");
+      throw new Error(updateError?.message || "The image was updated, but the test was not saved");
     }
 
     return NextResponse.json({ test: toABTest(updated) });
   } catch (error) {
     console.error("[ab-tests] apply", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Не удалось применить победителя" },
+      { error: error instanceof Error ? error.message : "Could not apply the winner" },
       { status: 500 }
     );
   }

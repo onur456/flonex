@@ -19,14 +19,14 @@ export async function POST(request: NextRequest) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы подключить соцсети" },
+      { error: "Sign in to connect social accounts" },
       { status: 401 }
     );
   }
 
   if (!isMetaConfigured) {
     return NextResponse.json(
-      { error: "Meta не настроена: нужны META_CLIENT_ID и META_CLIENT_SECRET" },
+      { error: "Meta is not configured: META_CLIENT_ID and META_CLIENT_SECRET are required" },
       { status: 500 }
     );
   }

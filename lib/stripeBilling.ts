@@ -275,7 +275,7 @@ export async function applyPaidPlanAsUser(
 
   throw new Error(
     adminWriteError(rpcError) +
-      " Выполните supabase/plan_checkout.sql в Supabase → SQL Editor, затем повторите оплату."
+      " Run supabase/plan_checkout.sql in Supabase → SQL Editor, then try the payment again."
   );
 }
 
@@ -463,6 +463,6 @@ export async function fulfillCheckoutAsUser(
 
   throw new Error(
     adminWriteError(error) +
-      " Выполните supabase/plan_checkout.sql в Supabase → SQL Editor, затем повторите оплату."
+      " Run supabase/plan_checkout.sql in Supabase → SQL Editor, then try the payment again."
   );
 }

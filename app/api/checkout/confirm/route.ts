@@ -24,12 +24,12 @@ export async function POST(request: Request) {
   try {
     const auth = await getRequestAuth(request);
     if (!auth) {
-      return NextResponse.json({ error: "Войдите в аккаунт" }, { status: 401 });
+      return NextResponse.json({ error: "Sign in" }, { status: 401 });
     }
 
     const sessionId = readSessionId(await request.json().catch(() => ({})), request.url);
     if (!sessionId) {
-      return NextResponse.json({ error: "sessionId обязателен" }, { status: 400 });
+      return NextResponse.json({ error: "sessionId is required" }, { status: 400 });
     }
 
     let session;
@@ -41,8 +41,8 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: /invalid api key/i.test(message)
-            ? "Stripe отклонил STRIPE_SECRET_KEY. Проверьте ключ в Vercel и сделайте Redeploy."
-            : "Не удалось прочитать сессию Stripe: " + message,
+            ? "Stripe rejected STRIPE_SECRET_KEY. Check the key in Vercel and Redeploy."
+            : "Could not read the Stripe session: " + message,
         },
         { status: 500 }
       );
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
     if (session.status && session.status !== "complete") {
       return NextResponse.json(
-        { error: "Оплата ещё не завершена", status: session.status },
+        { error: "Payment is not complete yet", status: session.status },
         { status: 409 }
       );
     }
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[checkout-confirm] Failed:", error);
     return NextResponse.json(
-      { error: "Не удалось подтвердить оплату: " + adminWriteError(error) },
+      { error: "Could not confirm payment: " + adminWriteError(error) },
       { status: 500 }
     );
   }
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   const auth = await getRequestAuth(request);
   if (!auth) {
-    return NextResponse.json({ error: "Войдите в аккаунт" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in" }, { status: 401 });
   }
   const billing = await readProfileBilling(auth.userId, auth.client);
   return NextResponse.json({

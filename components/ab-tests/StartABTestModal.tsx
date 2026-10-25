@@ -130,7 +130,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
         setIsLoadingProducts(Boolean(firstShop));
         setGenerations(assets.filter((asset) => asset.assetType === "photo" || asset.assetType === "banner"));
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Не удалось загрузить данные");
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not load planner data");
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -148,7 +148,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
         if (!cancelled) setProducts(payload.products);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Не удалось загрузить товары");
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not load products");
       })
       .finally(() => {
         if (!cancelled) setIsLoadingProducts(false);
@@ -197,7 +197,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
       });
       onStarted(test);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось запустить тест");
+      setError(err instanceof Error ? err.message : "Could not start the test");
       setIsSubmitting(false);
     }
   };

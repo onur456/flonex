@@ -384,7 +384,7 @@ async function attachModel3d(
 ): Promise<void> {
   const fileResponse = await fetch(model3dUrl);
   if (!fileResponse.ok) {
-    throw new Error(`Не удалось скачать GLB (${fileResponse.status})`);
+    throw new Error(`Could not download the GLB (${fileResponse.status})`);
   }
 
   const buffer = Buffer.from(await fileResponse.arrayBuffer());
@@ -416,7 +416,7 @@ async function attachModel3d(
 
   const target = staged.stagedUploadsCreate.stagedTargets[0];
   if (!target?.url || !target.resourceUrl) {
-    throw new Error("Shopify не вернул staged upload для GLB");
+    throw new Error("Shopify did not return a staged upload for the GLB");
   }
 
   const form = new FormData();
@@ -480,7 +480,7 @@ export async function publishToShopify(
 
   const product = created.productCreate.product;
   if (!product?.id) {
-    throw new Error("Shopify не вернул id товара");
+    throw new Error("Shopify did not return a product id");
   }
 
   if (input.model3dUrl) {
@@ -591,7 +591,7 @@ export async function setShopifyFeaturedImage(input: {
     if (createError) throw new Error(createError);
 
     mediaId = created.productCreateMedia.media?.[0]?.id ?? null;
-    if (!mediaId) throw new Error("Shopify не вернул id загруженной картинки");
+    if (!mediaId) throw new Error("Shopify did not return an uploaded image id");
   }
 
   const reordered = await shopifyGraphql<{

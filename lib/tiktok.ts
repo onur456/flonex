@@ -67,7 +67,7 @@ function tiktokError(status: number, body: unknown): Error {
     nested?.message ||
     (typeof record.error === "string" ? record.error : null) ||
     record.message ||
-    `TikTok ответил ${status}`;
+    `TikTok responded with ${status}`;
 
   const text = `${message} ${code}`.toLowerCase();
   if (
@@ -76,7 +76,7 @@ function tiktokError(status: number, body: unknown): Error {
     code === "invalid_client"
   ) {
     return new Error(
-      "TikTok Client Key и Client Secret должны быть из одной пары Sandbox (или оба из Production)."
+      "TikTok Client Key and Client Secret must be from the same Sandbox pair (or both from Production)."
     );
   }
 
@@ -270,7 +270,7 @@ async function initPublish(
 
   const publishId = data.data?.publish_id;
   if (!publishId) {
-    throw new Error("TikTok не вернула publish_id");
+    throw new Error("TikTok did not return a publish_id");
   }
 
   return publishId;

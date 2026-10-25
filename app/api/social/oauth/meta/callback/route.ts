@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
     if (!isMetaConfigured) {
       return failure(
         request,
-        "Meta не настроена: нужны META_CLIENT_ID и META_CLIENT_SECRET"
+        "Meta is not configured: META_CLIENT_ID and META_CLIENT_SECRET are required"
       );
     }
 
@@ -77,19 +77,19 @@ export async function GET(request: NextRequest) {
     if (!userId) {
       return failure(
         request,
-        "Ссылка подключения истекла или повреждена — нажмите Connect ещё раз",
+        "The connect link expired or is invalid — click Connect again",
         { error: "invalid_state" }
       );
     }
 
     const code = params.get("code");
     if (!code) {
-      return failure(request, "Meta не вернула код авторизации", { error: "missing_code" });
+      return failure(request, "Meta did not return an authorization code", { error: "missing_code" });
     }
 
     const admin = getSupabaseAdmin();
     if (!admin) {
-      return failure(request, "На сервере нет SUPABASE_SERVICE_ROLE_KEY");
+      return failure(request, "SUPABASE_SERVICE_ROLE_KEY is missing on the server");
     }
 
     const shortLived = await exchangeCodeForToken(
@@ -107,7 +107,7 @@ export async function GET(request: NextRequest) {
       });
       return failure(
         request,
-        `Нет права ${discovery.missingRequired.join(", ")}. Нажмите Connect ещё раз и разрешите доступ к Pages.`,
+        `Missing permission ${discovery.missingRequired.join(", ")}. Click Connect again and allow access to Pages.`,
         { error: "missing_permissions" }
       );
     }
@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
       });
       return failure(
         request,
-        "Facebook не отдал страницы. В диалоге выберите Pages, проверьте что вы админ страницы, а приложение в Live mode или вы добавлены как tester.",
+        "This account has no Facebook Pages. Create a Page and try connecting again.",
         { error: "no_pages" }
       );
     }
@@ -145,14 +145,14 @@ export async function GET(request: NextRequest) {
         ? {}
         : {
             message:
-              "Instagram не подключён: к странице не привязан профессиональный аккаунт Instagram",
+              "Instagram is not connected: this Page has no professional Instagram account",
           }),
     });
   } catch (error) {
     console.error("[social/oauth/meta/callback]", redactSecrets(String(error)));
     return failure(
       request,
-      error instanceof Error ? error.message : "Не удалось подключить Meta"
+      error instanceof Error ? error.message : "Could not connect Meta"
     );
   }
 }

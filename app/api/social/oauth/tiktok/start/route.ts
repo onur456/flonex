@@ -15,14 +15,14 @@ export async function POST(request: NextRequest) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы подключить соцсети" },
+      { error: "Sign in to connect social accounts" },
       { status: 401 }
     );
   }
 
   if (!isTikTokConfigured) {
     return NextResponse.json(
-      { error: "TikTok не настроен: нужны NEXT_PUBLIC_TIKTOK_CLIENT_KEY и TIKTOK_CLIENT_SECRET" },
+      { error: "TikTok is not configured: NEXT_PUBLIC_TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET are required" },
       { status: 500 }
     );
   }

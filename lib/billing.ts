@@ -46,13 +46,13 @@ export function toBillingResponse(error: unknown): NextResponse {
   if (error instanceof BillingError) return billingResponse(error);
   const message = error instanceof Error ? error.message : "Billing error";
   if (message.includes("INSUFFICIENT_CREDITS")) {
-    return billingResponse(new BillingError("Недостаточно кредитов для этого действия", "INSUFFICIENT_CREDITS"));
+    return billingResponse(new BillingError("Not enough credits for this action", "INSUFFICIENT_CREDITS"));
   }
   if (message.includes("PLAN_FEATURE")) {
-    return billingResponse(new BillingError("Это действие недоступно на текущем тарифе", "PLAN_FEATURE"));
+    return billingResponse(new BillingError("This action is not available on your current plan", "PLAN_FEATURE"));
   }
   if (message.includes("PLAN_LIMIT")) {
-    return billingResponse(new BillingError("Лимит тарифа на это действие исчерпан", "PLAN_LIMIT"));
+    return billingResponse(new BillingError("Your plan limit for this action is used up", "PLAN_LIMIT"));
   }
   return NextResponse.json({ error: message }, { status: 500 });
 }
@@ -113,21 +113,21 @@ export async function loadBillingProfile(
 
 function featureBlockedMessage(action: CreditAction, tier: PlanTier): string {
   if (action === "GENERATION_VIDEO") {
-    return `Motion Video недоступно на тарифе ${tier}. Перейдите на Pro или Scale.`;
+    return `Motion Video is not available on the ${tier} plan. Upgrade to Pro or Scale.`;
   }
   if (action === "GENERATION_3D") {
-    return `3D-модели недоступны на тарифе ${tier}. Перейдите на Pro или Scale.`;
+    return `3D models are not available on the ${tier} plan. Upgrade to Pro or Scale.`;
   }
   if (action === "AB_TEST_START") {
-    return `A/B тесты недоступны на тарифе ${tier}.`;
+    return `A/B tests are not available on the ${tier} plan.`;
   }
   if (action === "SHOPIFY_SYNC") {
-    return `Публикация в Shopify недоступна на тарифе ${tier}.`;
+    return `Shopify publishing is not available on the ${tier} plan.`;
   }
   if (action === "SOCIAL_PUBLISH") {
-    return `Авто-постинг недоступен на тарифе ${tier}.`;
+    return `Social publishing is not available on the ${tier} plan.`;
   }
-  return `Действие недоступно на тарифе ${tier}.`;
+  return `This action is not available on the ${tier} plan.`;
 }
 
 export async function assertActionAllowed(
@@ -153,7 +153,7 @@ export async function assertActionAllowed(
   }
   if (profile.creditsBalance < cost) {
     throw new BillingError(
-      `Недостаточно кредитов: нужно ${cost}, на балансе ${profile.creditsBalance}`,
+      `Not enough credits: this needs ${cost}, you have ${profile.creditsBalance}`,
       "INSUFFICIENT_CREDITS"
     );
   }
@@ -165,13 +165,13 @@ export async function consumeAction(client: SupabaseClient, action: CreditAction
   if (error) {
     const message = error.message;
     if (message.includes("INSUFFICIENT_CREDITS")) {
-      throw new BillingError(`Недостаточно кредитов: нужно ${CREDIT_COSTS[action]}`, "INSUFFICIENT_CREDITS");
+      throw new BillingError(`Not enough credits: this needs ${CREDIT_COSTS[action]}`, "INSUFFICIENT_CREDITS");
     }
     if (message.includes("PLAN_FEATURE")) {
-      throw new BillingError("Это действие недоступно на текущем тарифе", "PLAN_FEATURE");
+      throw new BillingError("This action is not available on your current plan", "PLAN_FEATURE");
     }
     if (message.includes("PLAN_LIMIT")) {
-      throw new BillingError("Лимит тарифа на это действие исчерпан", "PLAN_LIMIT");
+      throw new BillingError("Your plan limit for this action is used up", "PLAN_LIMIT");
     }
     throw new Error(message);
   }
@@ -191,7 +191,7 @@ export async function refundAction(userId: string, action: CreditAction): Promis
 export async function requireBillingAuth(request: Request): Promise<RequestAuth> {
   const auth = await getRequestAuth(request);
   if (!auth) {
-    throw new BillingError("Войдите в аккаунт, чтобы тратить кредиты", "UNAUTHENTICATED");
+    throw new BillingError("Sign in to spend credits", "UNAUTHENTICATED");
   }
   return auth;
 }
@@ -259,8 +259,8 @@ export async function assertStoreSlot(
   if (domains.length >= limits.maxStores) {
     throw new BillingError(
       limits.maxStores === 0
-        ? "На тарифе Free нельзя подключить магазин. Перейдите на Pro."
-        : `Можно подключить не больше ${limits.maxStores} магазина на тарифе ${profile.planTier}.`,
+        ? "The Free plan cannot connect a store. Upgrade to Pro."
+        : `You can connect up to ${limits.maxStores} store(s) on the ${profile.planTier} plan.`,
       "PLAN_LIMIT"
     );
   }
@@ -289,8 +289,8 @@ function decideSocialSlot(
   if (allowed.length === 0) {
     throw new BillingError(
       limits.maxSocialAccounts === 0
-        ? "На тарифе Free нельзя подключить соцсети. Перейдите на Pro."
-        : `Лимит соцсетей на тарифе ${profile.planTier}: ${limits.maxSocialAccounts}.`,
+        ? "The Free plan cannot connect social accounts. Upgrade to Pro."
+        : `Social-account limit on the ${profile.planTier} plan: ${limits.maxSocialAccounts}.`,
       "PLAN_LIMIT"
     );
   }

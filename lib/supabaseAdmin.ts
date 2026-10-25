@@ -39,9 +39,9 @@ function isSecretApiKey(key: string): boolean {
 export function supabaseAdminIssue(): string | null {
   const url = adminUrl();
   const key = adminKey();
-  if (!url) return "На сервере нет NEXT_PUBLIC_SUPABASE_URL";
+  if (!url) return "NEXT_PUBLIC_SUPABASE_URL is missing on the server";
   if (!key) {
-    return "На сервере нет SUPABASE_SERVICE_ROLE_KEY. Добавьте её в Vercel → Environment Variables и сделайте Redeploy.";
+    return "SUPABASE_SERVICE_ROLE_KEY is missing on the server. Add it in Vercel → Environment Variables and Redeploy.";
   }
 
   if (isSecretApiKey(key)) return null;
@@ -49,13 +49,13 @@ export function supabaseAdminIssue(): string | null {
   const urlRef = projectRefFromUrl(url);
   const payload = readJwtPayload(key);
   if (!payload) {
-    return "SUPABASE_SERVICE_ROLE_KEY не похож на JWT или sb_secret_. Вставьте service_role из Supabase → Settings → API, без кавычек.";
+    return "SUPABASE_SERVICE_ROLE_KEY does not look like a JWT or sb_secret_. Paste the service_role key from Supabase → Settings → API, without quotes.";
   }
   if (payload.role && payload.role !== "service_role") {
-    return `В Vercel вставлен ключ ${payload.role}, нужен именно service_role, не anon.`;
+    return `Vercel has a ${payload.role} key. Use the service_role key, not anon.`;
   }
   if (urlRef && payload.ref && urlRef !== payload.ref) {
-    return `Ключ service_role от другого проекта Supabase (${payload.ref}), чем NEXT_PUBLIC_SUPABASE_URL (${urlRef}). Вставьте пару URL+ключ из одного проекта.`;
+    return `The service_role key is from a different Supabase project (${payload.ref}) than NEXT_PUBLIC_SUPABASE_URL (${urlRef}). Use a URL and key from the same project.`;
   }
   return null;
 }
@@ -122,9 +122,9 @@ export function adminWriteError(error: unknown): string {
   if (issue) return issue;
   const message = flattenUnknown(error);
   if (/invalid api key/i.test(message) || message === "[object Object]") {
-    return "Supabase отклонил SUPABASE_SERVICE_ROLE_KEY. В Vercel → Environment Variables вставьте service_role (или sb_secret_) из того же проекта, что NEXT_PUBLIC_SUPABASE_URL, затем Redeploy.";
+    return "Supabase rejected SUPABASE_SERVICE_ROLE_KEY. In Vercel → Environment Variables, paste the service_role (or sb_secret_) key from the same project as NEXT_PUBLIC_SUPABASE_URL, then Redeploy.";
   }
-  return message || "Не удалось записать профиль в Supabase";
+  return message || "Could not save the profile to Supabase";
 }
 
 export async function adminRest<T = unknown>(
@@ -183,6 +183,6 @@ export async function adminUpsert(
     }
   );
   if (!result.ok) {
-    throw new Error(flattenUnknown(result.data) || result.text || `Не удалось сохранить ${table}`);
+    throw new Error(flattenUnknown(result.data) || result.text || `Could not save ${table}`);
   }
 }

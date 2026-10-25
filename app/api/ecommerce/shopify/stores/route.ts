@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы увидеть магазины Shopify" },
+      { error: "Sign in to view Shopify stores" },
       { status: 401 }
     );
   }
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ stores });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Не удалось загрузить магазины" },
+      { error: error instanceof Error ? error.message : "Could not load stores" },
       { status: 500 }
     );
   }
@@ -36,7 +36,7 @@ export async function DELETE(request: NextRequest) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы отключить Shopify" },
+      { error: "Sign in to disconnect Shopify" },
       { status: 401 }
     );
   }
@@ -44,7 +44,7 @@ export async function DELETE(request: NextRequest) {
   const shop = normalizeShopDomain(request.nextUrl.searchParams.get("shop") || "");
   if (!shop) {
     return NextResponse.json(
-      { error: "Укажите домен вида your-store.myshopify.com" },
+      { error: "Enter a domain like your-store.myshopify.com" },
       { status: 400 }
     );
   }
@@ -52,7 +52,7 @@ export async function DELETE(request: NextRequest) {
   const admin = getSupabaseAdmin();
   if (!admin) {
     return NextResponse.json(
-      { error: "На сервере нет SUPABASE_SERVICE_ROLE_KEY" },
+      { error: "SUPABASE_SERVICE_ROLE_KEY is missing on the server" },
       { status: 500 }
     );
   }
@@ -64,7 +64,7 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     console.error("[ecommerce/shopify/stores]", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Не удалось отключить магазин" },
+      { error: error instanceof Error ? error.message : "Could not disconnect the store" },
       { status: 500 }
     );
   }

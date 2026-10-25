@@ -119,7 +119,7 @@ export function SchedulePostModal({
         setShopDomain((current) => current || storePayload.stores[0]?.shopDomain || "");
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Не удалось загрузить данные");
+          setError(err instanceof Error ? err.message : "Could not load planner data");
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -162,7 +162,7 @@ export function SchedulePostModal({
 
   const handleEnhance = async () => {
     if (!platform) {
-      setError("Сначала выберите площадку");
+      setError("Select a platform first");
       return;
     }
 
@@ -177,7 +177,7 @@ export function SchedulePostModal({
         setProductDescription(next);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось сгенерировать подпись");
+      setError(err instanceof Error ? err.message : "Could not generate a caption");
     } finally {
       setIsEnhancing(false);
     }
@@ -185,11 +185,11 @@ export function SchedulePostModal({
 
   const handleSubmit = async () => {
     if (!selectedAsset) {
-      setError("Выберите фото или видео из генераций");
+      setError("Select a photo or video from your generations");
       return;
     }
     if (!platform) {
-      setError("Выберите Facebook, Instagram, TikTok или Shopify");
+      setError("Select Facebook, Instagram, TikTok, or Shopify");
       return;
     }
 
@@ -197,7 +197,7 @@ export function SchedulePostModal({
     const when = combineLocalDateTime(new Date(year, month - 1, date), schedule.time);
 
     if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
-      setError("Дата публикации должна быть в будущем");
+      setError("The publish date must be in the future");
       return;
     }
 
@@ -207,10 +207,10 @@ export function SchedulePostModal({
     try {
       if (platform === "shopify") {
         if (!shopDomain) {
-          throw new Error("Подключите Shopify store");
+          throw new Error("Connect a Shopify store");
         }
         if (!productTitle.trim()) {
-          throw new Error("Укажите Product Title");
+          throw new Error("Enter a product title");
         }
 
         const imageUrls =
@@ -247,10 +247,10 @@ export function SchedulePostModal({
 
       const selectedTarget = socialTargets.find((item) => item.id === platform);
       if (!selectedTarget) {
-        throw new Error("Выберите Facebook Page, Instagram или TikTok");
+        throw new Error("Select a Facebook Page, Instagram, or TikTok account");
       }
       if (!selectedTarget.accepts) {
-        throw new Error(`${findSocialPlatform(platform).title} не принимает этот тип медиа`);
+        throw new Error(`${findSocialPlatform(platform).title} does not accept this media type`);
       }
 
       const nativeSchedule = platform === "facebook" && Boolean(userId);
@@ -266,7 +266,7 @@ export function SchedulePostModal({
         });
         const facebook = publish.results.find((result) => result.platform === "facebook");
         if (facebook?.status === "failed") {
-          throw new Error(facebook.error || "Facebook не принял отложенный пост");
+          throw new Error(facebook.error || "Facebook rejected the scheduled post");
         }
       }
 
@@ -284,7 +284,7 @@ export function SchedulePostModal({
       onCreated(created);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось запланировать пост");
+      setError(err instanceof Error ? err.message : "Could not schedule the post");
     } finally {
       setIsSaving(false);
     }
@@ -315,7 +315,7 @@ export function SchedulePostModal({
               Schedule Post
             </h2>
             <p className="text-xs text-slate-400">
-              Соцсети или товар в Shopify — генерация, аккаунт и время
+              Choose a generation, account, and time for social or Shopify
             </p>
           </div>
           <button
@@ -341,7 +341,7 @@ export function SchedulePostModal({
                 {assets.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-violet-900/40 bg-slate-950/40 p-8 text-center">
                     <ImageIcon className="w-7 h-7 text-slate-600 mx-auto mb-2" />
-                    <p className="text-xs text-slate-400">Нет генераций. Сначала создайте AI Photo или Video.</p>
+                    <p className="text-xs text-slate-400">No generations found. Create an AI Photo or Video first.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
@@ -440,8 +440,7 @@ export function SchedulePostModal({
                 </div>
                 {(platform === "instagram" || platform === "tiktok") && (
                   <p className="text-[11px] text-amber-300/90">
-                    {plannerPlatformLabel(platform)} API не умеет отложенную публикацию —
-                    карточка останется в календаре как queued.
+                    {plannerPlatformLabel(platform)} API does not support native scheduling — post will remain queued in the calendar.
                   </p>
                 )}
               </section>
@@ -589,7 +588,7 @@ export function SchedulePostModal({
                 </div>
                 <p className="text-[11px] text-slate-500 inline-flex items-center gap-1">
                   <CalendarClock className="w-3 h-3" />
-                  Shopify создаёт товар сразу. Facebook умеет native schedule; Instagram и TikTok — queued.
+                  Shopify creates products instantly. Facebook supports native scheduling; Instagram and TikTok are queued.
                 </p>
               </section>
             </>

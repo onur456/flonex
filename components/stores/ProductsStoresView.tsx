@@ -63,7 +63,7 @@ export function ProductsStoresView({
       setShopInput(loadedStores[0]?.shopDomain ?? "");
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось загрузить магазины");
+      setError(err instanceof Error ? err.message : "Could not load stores");
       setStores([]);
     } finally {
       setIsLoading(false);
@@ -81,7 +81,7 @@ export function ProductsStoresView({
       const started = await startShopifyOAuth(shopInput);
       window.location.assign(started.url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось начать подключение Shopify");
+      setError(err instanceof Error ? err.message : "Could not start Shopify connect");
       setIsConnecting(false);
     }
   };
@@ -95,7 +95,7 @@ export function ProductsStoresView({
       setStores([]);
       setShopInput("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось отключить магазин");
+      setError(err instanceof Error ? err.message : "Could not disconnect the store");
     } finally {
       setIsDisconnecting(false);
     }
@@ -132,8 +132,8 @@ export function ProductsStoresView({
               disabled={connectedCount === 0}
               title={
                 connectedCount === 0
-                  ? "Сначала подключите хотя бы один магазин"
-                  : "Опубликовать последнюю генерацию в Shopify"
+                  ? "Connect at least one store first"
+                  : "Publish the latest generation to Shopify"
               }
               className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -150,9 +150,9 @@ export function ProductsStoresView({
             <LogIn className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-300">Войдите, чтобы подключить магазины</p>
+            <p className="text-sm font-semibold text-slate-300">Sign in to connect stores</p>
             <p className="text-xs text-slate-500 mt-1 max-w-sm">
-              Подключения хранятся в вашем профиле, поэтому для них нужен аккаунт Flonex.
+              Connections are stored on your profile, so a Flonex account is required.
             </p>
           </div>
           <Link
@@ -191,7 +191,7 @@ export function ProductsStoresView({
             <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5">
               <AlertTriangle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-rose-300">Ошибка синхронизации магазинов</p>
+                <p className="text-xs font-semibold text-rose-300">Store sync error</p>
                 <p className="text-[11px] text-rose-200/80 mt-1 break-words">{error}</p>
               </div>
             </div>
@@ -200,7 +200,7 @@ export function ProductsStoresView({
           {isLoading && connectedCount === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 flex flex-col items-center gap-2">
               <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
-              <p className="text-xs text-slate-400">Загружаем подключённые магазины...</p>
+              <p className="text-xs text-slate-400">Loading connected stores...</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

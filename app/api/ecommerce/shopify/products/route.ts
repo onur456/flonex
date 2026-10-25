@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы увидеть товары Shopify" },
+      { error: "Sign in to view Shopify products" },
       { status: 401 }
     );
   }
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
 
   if (shopParam && !shopDomain) {
     return NextResponse.json(
-      { error: "Укажите домен вида your-store.myshopify.com" },
+      { error: "Enter a domain like your-store.myshopify.com" },
       { status: 400 }
     );
   }
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   const admin = getSupabaseAdmin();
   if (!admin) {
     return NextResponse.json(
-      { error: "На сервере нет SUPABASE_SERVICE_ROLE_KEY" },
+      { error: "SUPABASE_SERVICE_ROLE_KEY is missing on the server" },
       { status: 500 }
     );
   }
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("[ecommerce/shopify/products]", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Не удалось загрузить товары Shopify" },
+      { error: error instanceof Error ? error.message : "Could not load Shopify products" },
       { status: 500 }
     );
   }

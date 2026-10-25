@@ -30,7 +30,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } = await supabase.auth.getSession();
 
   if (!session) {
-    throw new SocialApiError("Войдите в аккаунт, чтобы управлять подключениями", 401);
+    throw new SocialApiError("Sign in to manage connections", 401);
   }
 
   const res = await fetch(path, {

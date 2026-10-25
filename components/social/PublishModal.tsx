@@ -96,7 +96,7 @@ export function PublishModal({
       .catch((err) => {
         if (cancelled) return;
         console.error("Social accounts fetch error:", err);
-        setError(err instanceof Error ? err.message : "Не удалось загрузить аккаунты");
+        setError(err instanceof Error ? err.message : "Could not load accounts");
       })
       .finally(() => {
         if (!cancelled) setIsLoadingAccounts(false);
@@ -116,7 +116,7 @@ export function PublishModal({
       .catch((err) => {
         if (cancelled) return;
         console.error("Generations fetch error:", err);
-        setError(err instanceof Error ? err.message : "Не удалось загрузить генерации");
+        setError(err instanceof Error ? err.message : "Could not load generations");
       })
       .finally(() => {
         if (!cancelled) setIsLoadingAssets(false);
@@ -207,7 +207,7 @@ export function PublishModal({
       setError(null);
     } catch (err) {
       console.error("Caption enhance error:", err);
-      setError(err instanceof Error ? err.message : "Не удалось улучшить подпись");
+      setError(err instanceof Error ? err.message : "Could not enhance the caption");
     } finally {
       setIsEnhancing(false);
     }
@@ -215,7 +215,7 @@ export function PublishModal({
 
   const handlePublish = async () => {
     if (!media?.url || !media.type) {
-      setError("Выберите фото или видео для публикации");
+      setError("Select a photo or video to publish");
       return;
     }
 
@@ -225,12 +225,12 @@ export function PublishModal({
       const parsed = new Date(`${schedule.date}T${schedule.time}`);
 
       if (Number.isNaN(parsed.getTime())) {
-        setError("Укажите корректную дату и время публикации");
+        setError("Enter a valid publish date and time");
         return;
       }
 
       if (parsed.getTime() <= Date.now()) {
-        setError("Дата публикации должна быть в будущем");
+        setError("The publish date must be in the future");
         return;
       }
 
@@ -253,7 +253,7 @@ export function PublishModal({
       setResults(data.results);
     } catch (err) {
       console.error("Publish error:", err);
-      setError(err instanceof Error ? err.message : "Не удалось опубликовать");
+      setError(err instanceof Error ? err.message : "Could not publish");
     } finally {
       setIsPublishing(false);
     }
@@ -289,8 +289,8 @@ export function PublishModal({
             </h2>
             <p className="text-xs text-slate-400">
               {lockedTitle
-                ? `${lockedTitle} · выберите генерацию и подпись`
-                : "Выберите генерацию, площадки и подпись"}
+                ? `${lockedTitle} · choose a generation and caption`
+                : "Choose a generation, platforms, and caption"}
             </p>
           </div>
           <button
@@ -317,14 +317,14 @@ export function PublishModal({
             {isLoadingAssets ? (
               <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-800 bg-slate-950/40 py-10 text-xs text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
-                Загружаем генерации...
+                Loading generations...
               </div>
             ) : pickerItems.length === 0 ? (
               <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-800 bg-slate-950/40 py-10 text-center">
                 <ImageOff className="w-6 h-6 text-slate-600" />
-                <p className="text-xs text-slate-400">Нет сохранённых генераций</p>
+                <p className="text-xs text-slate-400">No saved generations</p>
                 <p className="text-[11px] text-slate-500">
-                  Сначала создайте фото или видео в Content Studio
+                  Create a photo or video in Content Studio first
                 </p>
               </div>
             ) : (
@@ -392,7 +392,7 @@ export function PublishModal({
                 <img src={media.url} alt="Asset preview" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-[11px] text-slate-500">
-                  Выберите файл слева
+                  Select a file on the left
                 </div>
               )}
             </div>
@@ -423,7 +423,7 @@ export function PublishModal({
                 value={caption}
                 onChange={(event) => setCaption(event.target.value)}
                 disabled={isPublishing}
-                placeholder="Расскажите о товаре и добавьте хэштеги, или нажмите AI Generate Caption..."
+                placeholder="Write the post copy and hashtags, or click AI Generate Caption..."
                 className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/80 transition resize-none disabled:opacity-60"
               />
 
@@ -442,7 +442,7 @@ export function PublishModal({
 
             {isLoadingAccounts ? (
               <div className="flex items-center gap-2 text-xs text-slate-400 px-1 py-3">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Проверяем подключённые аккаунты...
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Checking connected accounts...
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -497,11 +497,11 @@ export function PublishModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(
                   [
-                    { mode: "now", title: "Publish Now", hint: "Публикуем прямо сейчас" },
+                    { mode: "now", title: "Publish Now", hint: "Post immediately" },
                     {
                       mode: "later",
                       title: "Schedule for Later",
-                      hint: "Только Facebook, от 10 минут до 30 дней",
+                      hint: "Facebook only, from 10 minutes to 30 days",
                     },
                   ] as const
                 ).map((option) => (
@@ -611,8 +611,8 @@ export function PublishModal({
                         {failed
                           ? result.error
                           : result.status === "scheduled"
-                            ? "Запланировано"
-                            : "Опубликовано"}
+                            ? "Scheduled"
+                            : "Published"}
                       </p>
                     </div>
                     {result.permalink && (
@@ -622,7 +622,7 @@ export function PublishModal({
                         rel="noreferrer"
                         className="text-[10px] text-emerald-300 hover:text-emerald-200 inline-flex items-center gap-1 shrink-0"
                       >
-                        Открыть <ExternalLink className="w-3 h-3" />
+                        Open <ExternalLink className="w-3 h-3" />
                       </a>
                     )}
                   </li>
@@ -652,7 +652,7 @@ export function PublishModal({
               {isPublishing ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Отправляем...
+                  Publishing...
                 </>
               ) : scheduleMode === "later" && selected.includes("facebook") ? (
                 <>
@@ -670,7 +670,7 @@ export function PublishModal({
 
           {results && (
             <span className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-emerald-300">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Готово
+              <CheckCircle2 className="w-3.5 h-3.5" /> Done
             </span>
           )}
         </footer>

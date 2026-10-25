@@ -61,7 +61,7 @@ export function ModelViewer({ modelUrl, className = "" }: ModelViewerProps) {
         <Box className="w-8 h-8 text-slate-600" />
         <p className="text-sm text-slate-400">3D preview</p>
         <p className="text-[11px] text-slate-500 max-w-[16rem]">
-          Выберите фото товара и нажмите Generate 3D — здесь появится интерактивная модель.
+          Choose a product photo and click Generate 3D — an interactive model will appear here.
         </p>
       </div>
     );

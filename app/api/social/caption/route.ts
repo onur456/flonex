@@ -6,9 +6,9 @@ export const runtime = "nodejs";
 const MOCK_LATENCY_MS = 600;
 
 const HOOKS = [
-  "Новая съёмка — и она говорит сама за себя.",
-  "Это тот самый кадр, который хочется сохранить.",
-  "Сделали студийный вид без студии.",
+  "A new shoot that sells itself.",
+  "This is the frame worth saving.",
+  "Studio look, no studio required.",
 ];
 
 const HASHTAGS: Record<SocialPlatform, string[]> = {
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   const productName =
     typeof body.productName === "string" && body.productName.trim()
       ? body.productName.trim()
-      : "наш продукт";
+      : "our product";
   const platforms = Array.isArray(body.platforms)
     ? body.platforms.filter(isSocialPlatform)
     : [];
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   await new Promise((resolve) => setTimeout(resolve, MOCK_LATENCY_MS));
 
   const hook = HOOKS[Math.floor(Math.random() * HOOKS.length)];
-  const lead = caption || `${productName} — в наличии и готов к заказу.`;
+  const lead = caption || `${productName} — in stock and ready to order.`;
 
   const tags = new Set<string>();
   const sources = platforms.length > 0 ? platforms : (["instagram"] as SocialPlatform[]);

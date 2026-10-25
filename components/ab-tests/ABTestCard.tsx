@@ -108,7 +108,7 @@ export function ABTestCard({ test, onApplyWinner }: ABTestCardProps) {
     try {
       await onApplyWinner(test.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось применить победителя");
+      setError(err instanceof Error ? err.message : "Could not apply the winner");
     } finally {
       setIsApplying(false);
     }

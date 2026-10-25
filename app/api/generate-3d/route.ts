@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   try {
     if (!getFalKey()) {
       return NextResponse.json(
-        { error: "API ключ FAL_KEY не найден в .env.local" },
+        { error: "FAL_KEY API key is missing from .env.local" },
         { status: 500 }
       );
     }
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
     if (!imageUrl || !isHttpUrl(imageUrl)) {
       return NextResponse.json(
-        { error: "imageUrl должен быть http(s)-ссылкой на фото товара" },
+        { error: "imageUrl must be an http(s) URL of a product photo" },
         { status: 400 }
       );
     }
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       if (!falModelUrl) {
         console.error("[generate-3d] Fal.ai did not return model_mesh.url:", result);
         return NextResponse.json(
-          { error: "Fal.ai не вернул 3D-модель (model_mesh.url)" },
+          { error: "Fal.ai did not return a 3D model (model_mesh.url)" },
           { status: 500 }
         );
       }
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Внутренняя ошибка сервера: " +
+          "Internal server error: " +
           (error instanceof Error ? error.message : ""),
       },
       { status: 500 }

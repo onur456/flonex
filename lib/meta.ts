@@ -127,7 +127,7 @@ export class MetaGraphError extends Error {
 
   constructor(status: number, body: unknown) {
     const error = (body as GraphErrorBody | null)?.error;
-    const message = error?.error_user_msg || error?.message || `Graph API ответил ${status}`;
+    const message = error?.error_user_msg || error?.message || `Graph API responded with ${status}`;
     const parts = [
       message,
       error?.code != null ? `code ${error.code}` : null,
@@ -614,7 +614,7 @@ export async function publishToFacebookPage(
   const postId = created.post_id || created.id;
 
   if (!postId) {
-    throw new Error("Facebook не вернул id поста");
+    throw new Error("Facebook did not return a post id");
   }
 
   return {
@@ -649,12 +649,12 @@ async function waitForContainer(
     if (status === "FINISHED" || status === "PUBLISHED") return;
 
     if (status === "ERROR" || status === "EXPIRED") {
-      throw new Error(`Instagram не смог обработать видео (${status})`);
+      throw new Error(`Instagram could not process the video (${status})`);
     }
 
     if (Date.now() >= deadline) {
       throw new Error(
-        "Instagram всё ещё обрабатывает видео — попробуйте опубликовать снова через минуту"
+        "Instagram is still processing the video — try publishing again in a minute"
       );
     }
 
@@ -679,7 +679,7 @@ export async function publishToInstagram(input: PublishInput): Promise<PublishRe
   });
 
   if (!container.id) {
-    throw new Error("Instagram не вернул id контейнера");
+    throw new Error("Instagram did not return a container id");
   }
 
   if (isVideo) {
@@ -692,7 +692,7 @@ export async function publishToInstagram(input: PublishInput): Promise<PublishRe
   });
 
   if (!published.id) {
-    throw new Error("Instagram не вернул id публикации");
+    throw new Error("Instagram did not return a media id");
   }
 
   return {

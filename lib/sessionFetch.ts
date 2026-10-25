@@ -8,7 +8,7 @@ export async function sessionFetch(path: string, init?: SessionFetchInit): Promi
   } = await supabase.auth.getSession();
 
   if (!session) {
-    throw new Error("Войдите в аккаунт, чтобы продолжить");
+    throw new Error("Sign in to continue");
   }
 
   const { timeoutMs, headers, signal, ...rest } = init ?? {};

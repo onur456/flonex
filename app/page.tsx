@@ -240,7 +240,7 @@ const [isUploading, setIsUploading] = useState(false);
       if (social !== "error") {
         setSocialNotice({
           kind: "success",
-          text: "TikTok подключён",
+          text: "TikTok connected",
         });
       }
       if (!social) {
@@ -257,8 +257,8 @@ const [isUploading, setIsUploading] = useState(false);
         kind: shopify === "connected" ? "success" : "error",
         text:
           shopify === "connected"
-            ? `Shopify подключён${shop ? `: ${shop}` : ""}`
-            : message || "Не удалось подключить Shopify",
+            ? `Shopify connected${shop ? `: ${shop}` : ""}`
+            : message || "Could not connect Shopify",
       });
       window.history.replaceState(null, "", workspacePath("stores"));
       return;
@@ -288,8 +288,8 @@ const [isUploading, setIsUploading] = useState(false);
         kind: "success",
         text: [
           connectedTitles.length > 0
-            ? `Подключено: ${connectedTitles.join(", ")}${page ? ` — страница «${page}»` : ""}`
-            : "Подключение выполнено",
+            ? `Connected: ${connectedTitles.join(", ")}${page ? ` — ${page}` : ""}`
+            : "Connected successfully",
           message,
         ]
           .filter(Boolean)
@@ -298,7 +298,7 @@ const [isUploading, setIsUploading] = useState(false);
     } else {
       setSocialNotice({
         kind: "error",
-        text: message || "Не удалось подключить аккаунт",
+        text: message || "Could not connect the account",
       });
     }
 
@@ -602,7 +602,7 @@ const [isUploading, setIsUploading] = useState(false);
     }
 
     if (!stripePublishableKey) {
-      alert("Stripe не настроен: добавьте NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.");
+      alert("Stripe is not configured: add NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.");
       return;
     }
 
@@ -630,7 +630,7 @@ const [isUploading, setIsUploading] = useState(false);
     } catch (err) {
       console.error("Checkout error:", err);
       alert(
-        "Не удалось открыть оплату: " +
+        "Could not open checkout: " +
           (err instanceof Error ? err.message : "unknown error")
       );
     } finally {
@@ -645,7 +645,7 @@ const [isUploading, setIsUploading] = useState(false);
     }
 
     if (!stripePublishableKey) {
-      alert("Stripe не настроен: добавьте NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.");
+      alert("Stripe is not configured: add NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.");
       return;
     }
 
@@ -676,7 +676,7 @@ const [isUploading, setIsUploading] = useState(false);
     } catch (err) {
       console.error("Plan checkout error:", err);
       alert(
-        "Не удалось открыть оплату тарифа: " +
+        "Could not open plan checkout: " +
           (err instanceof Error ? err.message : "unknown error")
       );
     } finally {
@@ -723,7 +723,7 @@ const [isUploading, setIsUploading] = useState(false);
       setIsUploading(false);
       setIsAnalyzing(false);
       e.target.value = "";
-      alert(`Ошибка загрузки: ${message}`);
+      alert(`Upload error: ${message}`);
       return;
     }
 
@@ -775,22 +775,22 @@ const [isUploading, setIsUploading] = useState(false);
 
   const handleGenerate = async () => {
     if (!uploadedPublicUrl) {
-      alert("Пожалуйста, сначала загрузите фото товара!");
+      alert("Please upload a product photo first.");
       return;
     }
 
     if (!user) {
-      alert("Войдите в аккаунт, чтобы генерировать контент.");
+      alert("Sign in to generate content.");
       return;
     }
 
     if (contentType === "video" && !plan.allowVideo) {
-      alert("Motion Video доступно на тарифах Pro и Scale.");
+      alert("Motion Video is available on Pro and Scale plans.");
       return;
     }
 
     if ((credits ?? 0) < generationCost) {
-      alert(`Недостаточно кредитов: нужно ${generationCost}, на балансе ${credits ?? 0}.`);
+      alert(`Not enough credits: this needs ${generationCost}, you have ${credits ?? 0}.`);
       return;
     }
 
@@ -843,11 +843,11 @@ const [isUploading, setIsUploading] = useState(false);
           fetchHistory();
         }
       } else {
-        alert("Ошибка генерации: " + (data.error || "Неизвестная ошибка"));
+        alert("Generation error: " + (data.error || "Unknown error"));
       }
     } catch (err) {
       console.error(err);
-      alert("Произошла ошибка при отправке запроса на сервер");
+      alert("Could not send the request to the server");
     } finally {
       setIsGenerating(false);
     }
@@ -1151,7 +1151,7 @@ const [isUploading, setIsUploading] = useState(false);
                 layoutId="topTabActive"
                 onClick={() => {
                   if (!plan.allowVideo) {
-                    alert("Motion Video доступно на тарифах Pro и Scale.");
+                    alert("Motion Video is available on Pro and Scale plans.");
                     return;
                   }
                   setContentType("video");
@@ -1164,7 +1164,7 @@ const [isUploading, setIsUploading] = useState(false);
                 layoutId="topTabActive"
                 onClick={() => {
                   if (!plan.allow3D) {
-                    alert("3D-модели доступны на тарифах Pro и Scale.");
+                    alert("3D models are available on Pro and Scale plans.");
                     return;
                   }
                   setContentType("3d");
@@ -1558,14 +1558,14 @@ const [isUploading, setIsUploading] = useState(false);
               <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5">
                 <AlertTriangle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-rose-300">Не удалось загрузить историю из Supabase</p>
+                  <p className="text-xs font-semibold text-rose-300">Could not load history from Supabase</p>
                   <p className="text-[11px] text-rose-200/80 mt-1 break-words">{historyError}</p>
                   <button
                     type="button"
                     onClick={fetchHistory}
                     className="mt-2 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-[11px] font-semibold text-rose-200 transition"
                   >
-                    Повторить
+                    Retry
                   </button>
                 </div>
               </div>

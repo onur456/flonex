@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   if (!webhookSecret) {
     console.error("[stripe-webhook] STRIPE_WEBHOOK_SECRET is missing");
     return NextResponse.json(
-      { error: "STRIPE_WEBHOOK_SECRET не найден в .env.local" },
+      { error: "STRIPE_WEBHOOK_SECRET is missing from .env.local" },
       { status: 500 }
     );
   }

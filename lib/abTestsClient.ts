@@ -17,7 +17,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } = await supabase.auth.getSession();
 
   if (!session) {
-    throw new ABTestApiError("Войдите в аккаунт, чтобы управлять A/B тестами", 401);
+    throw new ABTestApiError("Sign in to manage A/B tests", 401);
   }
 
   const res = await fetch(path, {

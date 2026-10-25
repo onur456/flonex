@@ -238,7 +238,7 @@ export async function runFalModel(
     console.error("[Fal.ai] FAL_KEY is missing from environment variables");
     throw new FalRequestError(
       500,
-      "API ключ FAL_KEY не найден в .env.local"
+      "FAL_KEY API key is missing from .env.local"
     );
   }
 

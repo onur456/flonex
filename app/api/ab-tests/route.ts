@@ -32,7 +32,7 @@ function asString(value: unknown): string {
 export async function GET(request: NextRequest) {
   const auth = await getRequestAuth(request);
   if (!auth) {
-    return NextResponse.json({ error: "Войдите в аккаунт, чтобы видеть A/B тесты" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in to view A/B tests" }, { status: 401 });
   }
 
   const { data, error } = await auth.client
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = await getRequestAuth(request);
   if (!auth) {
-    return NextResponse.json({ error: "Войдите в аккаунт, чтобы запускать A/B тесты" }, { status: 401 });
+    return NextResponse.json({ error: "Sign in to start A/B tests" }, { status: 401 });
   }
 
   const body = asRecord(await request.json().catch(() => ({})));
@@ -63,24 +63,24 @@ export async function POST(request: NextRequest) {
   const durationDays = Number(body.durationDays);
 
   if (!shopDomain || !productId.startsWith("gid://shopify/Product/")) {
-    return NextResponse.json({ error: "Выберите товар из подключённого магазина" }, { status: 400 });
+    return NextResponse.json({ error: "Select a product from a connected store" }, { status: 400 });
   }
   if (!isHttpUrl(variantBImageUrl) || (variantAImageUrl && !isHttpUrl(variantAImageUrl))) {
-    return NextResponse.json({ error: "Нужны ссылки на картинки обоих вариантов" }, { status: 400 });
+    return NextResponse.json({ error: "Both variants need image URLs" }, { status: 400 });
   }
   if (!isAllowedDuration(durationDays)) {
-    return NextResponse.json({ error: "Недопустимая длительность теста" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid test duration" }, { status: 400 });
   }
 
   const admin = getSupabaseAdmin();
   if (!admin) {
-    return NextResponse.json({ error: "На сервере нет SUPABASE_SERVICE_ROLE_KEY" }, { status: 500 });
+    return NextResponse.json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing on the server" }, { status: 500 });
   }
 
   try {
     const credentials = await getShopifyCredentials(admin, auth.userId, shopDomain);
     if (!credentials) {
-      return NextResponse.json({ error: "Этот магазин не подключён" }, { status: 404 });
+      return NextResponse.json({ error: "This store is not connected" }, { status: 404 });
     }
 
     const product = await getShopifyProductImage(
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
       productId
     );
     if (!product) {
-      return NextResponse.json({ error: "Товар не найден в Shopify" }, { status: 404 });
+      return NextResponse.json({ error: "Product not found in Shopify" }, { status: 404 });
     }
 
     const variantA = variantAImageUrl
@@ -98,12 +98,12 @@ export async function POST(request: NextRequest) {
 
     if (!variantA.url) {
       return NextResponse.json(
-        { error: "У товара нет главной картинки — выберите вариант A из генераций" },
+        { error: "This product has no main image — choose variant A from generations" },
         { status: 400 }
       );
     }
     if (variantA.url === variantBImageUrl) {
-      return NextResponse.json({ error: "Варианты A и B должны отличаться" }, { status: 400 });
+      return NextResponse.json({ error: "Variants A and B must be different" }, { status: 400 });
     }
 
     const startedAt = new Date();
@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
         throw new Error("AB_TEST_EXISTS");
       }
       if (error || !data) {
-        throw new Error(error?.message || "Не удалось сохранить тест");
+        throw new Error(error?.message || "Could not save the test");
       }
       return data;
     });
@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[ab-tests] create", error);
     if (error instanceof Error && error.message === "AB_TEST_EXISTS") {
-      return NextResponse.json({ error: "По этому товару уже идёт тест" }, { status: 409 });
+      return NextResponse.json({ error: "This product already has an active test" }, { status: 409 });
     }
     return toBillingResponse(error);
   }

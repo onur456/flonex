@@ -60,7 +60,7 @@ export function SocialAccounts({
     } catch (err) {
       console.error("Social accounts fetch error:", err);
       setAccounts(emptyAccounts());
-      setError(err instanceof Error ? err.message : "Не удалось загрузить аккаунты");
+      setError(err instanceof Error ? err.message : "Could not load accounts");
     } finally {
       setIsLoading(false);
     }
@@ -117,7 +117,7 @@ export function SocialAccounts({
       } catch (err) {
         console.error("Social account update error:", err);
         setAccounts(snapshot);
-        setError(err instanceof Error ? err.message : "Не удалось обновить аккаунт");
+        setError(err instanceof Error ? err.message : "Could not update the account");
       } finally {
         setPendingPlatform(null);
       }
@@ -133,7 +133,7 @@ export function SocialAccounts({
         window.location.assign(url);
       } catch (err) {
         console.error("Meta OAuth start error:", err);
-        setError(err instanceof Error ? err.message : "Не удалось открыть вход в Meta");
+        setError(err instanceof Error ? err.message : "Could not open Meta login");
         setPendingPlatform(null);
       }
     });
@@ -148,7 +148,7 @@ export function SocialAccounts({
         window.location.assign(url);
       } catch (err) {
         console.error("TikTok OAuth start error:", err);
-        setError(err instanceof Error ? err.message : "Не удалось открыть вход в TikTok");
+        setError(err instanceof Error ? err.message : "Could not open TikTok login");
         setPendingPlatform(null);
       }
     });
@@ -181,7 +181,7 @@ export function SocialAccounts({
             <Share2 className="w-4 h-4 text-indigo-400" /> Social Connections
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Подключите аккаунты, выберите генерацию и опубликуйте её на площадку.
+            Connect your accounts, select a generation, and publish it to the platform.
           </p>
         </div>
 
@@ -203,8 +203,8 @@ export function SocialAccounts({
               disabled={connectedCount === 0}
               title={
                 connectedCount === 0
-                  ? "Сначала подключите хотя бы один аккаунт"
-                  : "Выберите генерацию и площадки"
+                  ? "Connect at least one account first"
+                  : "Choose a generation and platforms"
               }
               className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -221,9 +221,9 @@ export function SocialAccounts({
             <LogIn className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-300">Войдите, чтобы подключить соцсети</p>
+            <p className="text-sm font-semibold text-slate-300">Sign in to connect social accounts</p>
             <p className="text-xs text-slate-500 mt-1 max-w-sm">
-              Подключения хранятся в вашем профиле, поэтому для них нужен аккаунт Flonex.
+              Connections are stored on your profile, so a Flonex account is required.
             </p>
           </div>
           <Link
@@ -263,7 +263,7 @@ export function SocialAccounts({
               <AlertTriangle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-rose-300">
-                  Ошибка синхронизации аккаунтов
+                  Account sync error
                 </p>
                 <p className="text-[11px] text-rose-200/80 mt-1 break-words">{error}</p>
               </div>
@@ -273,7 +273,7 @@ export function SocialAccounts({
           {isLoading && connectedCount === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 flex flex-col items-center gap-2">
               <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
-              <p className="text-xs text-slate-400">Загружаем подключённые аккаунты...</p>
+              <p className="text-xs text-slate-400">Loading connected accounts...</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -295,12 +295,12 @@ export function SocialAccounts({
               {connectedCount} of {SOCIAL_PLATFORMS.length} accounts connected
             </p>
             <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-              Нажмите Publish Post на карточке — откроется выбор генерации, подпись и отправка.
+              Click Publish Post on a card to choose a generation, write a caption, and send it.
             </p>
             <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
-              Instagram подключается вместе со страницей Facebook одним входом в
-              Meta. TikTok — отдельным входом через Login Kit. Пока приложение не
-              прошло App Review, посты в TikTok уходят только в приватный профиль.
+              Instagram connects with your Facebook Page in one Meta login. TikTok uses a
+              separate Login Kit sign-in. Until the app completes App Review, TikTok posts
+              go to a private profile only.
             </p>
           </div>
         </>

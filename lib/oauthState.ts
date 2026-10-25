@@ -32,7 +32,7 @@ function signingSecret(): string {
     "";
   if (!secret) {
     throw new Error(
-      "Для подписи OAuth state нужен META_CLIENT_SECRET, TIKTOK_CLIENT_SECRET или SHOPIFY_CLIENT_SECRET"
+      "META_CLIENT_SECRET, TIKTOK_CLIENT_SECRET, or SHOPIFY_CLIENT_SECRET is required to sign OAuth state"
     );
   }
 

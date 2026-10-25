@@ -20,7 +20,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 function unauthorized() {
   return NextResponse.json(
-    { error: "Войдите в аккаунт, чтобы управлять подключениями" },
+    { error: "Sign in to manage connections" },
     { status: 401 }
   );
 }
@@ -28,7 +28,7 @@ function unauthorized() {
 function failed(error: unknown) {
   console.error("[social/accounts]", error);
   return NextResponse.json(
-    { error: error instanceof Error ? error.message : "Ошибка Supabase" },
+    { error: error instanceof Error ? error.message : "Supabase error" },
     { status: 500 }
   );
 }
@@ -58,18 +58,18 @@ export async function POST(request: NextRequest) {
   const platform = body.platform;
 
   if (!isSocialPlatform(platform)) {
-    return NextResponse.json({ error: "Неизвестная платформа" }, { status: 400 });
+    return NextResponse.json({ error: "Unknown platform" }, { status: 400 });
   }
 
   if (platform === "instagram" || platform === "facebook") {
     return NextResponse.json(
-      { error: "Instagram и Facebook подключаются через вход в Meta" },
+      { error: "Instagram and Facebook connect through Meta login" },
       { status: 400 }
     );
   }
 
   return NextResponse.json(
-    { error: "TikTok подключается через вход в Login Kit" },
+    { error: "TikTok connects through Login Kit" },
     { status: 400 }
   );
 }
@@ -84,18 +84,18 @@ export async function PATCH(request: NextRequest) {
   const autoPublish = body.autoPublish;
 
   if (!isSocialPlatform(platform)) {
-    return NextResponse.json({ error: "Неизвестная платформа" }, { status: 400 });
+    return NextResponse.json({ error: "Unknown platform" }, { status: 400 });
   }
 
   if (typeof autoPublish !== "boolean") {
-    return NextResponse.json({ error: "autoPublish должен быть boolean" }, { status: 400 });
+    return NextResponse.json({ error: "autoPublish must be a boolean" }, { status: 400 });
   }
 
   try {
     const account = await setAutoPublish(auth.client, auth.userId, platform, autoPublish);
 
     if (!account) {
-      return NextResponse.json({ error: "Сначала подключите аккаунт" }, { status: 409 });
+      return NextResponse.json({ error: "Connect the account first" }, { status: 409 });
     }
 
     return NextResponse.json({ account });
@@ -111,7 +111,7 @@ export async function DELETE(request: NextRequest) {
   const platform = request.nextUrl.searchParams.get("platform");
 
   if (!isSocialPlatform(platform)) {
-    return NextResponse.json({ error: "Неизвестная платформа" }, { status: 400 });
+    return NextResponse.json({ error: "Unknown platform" }, { status: 400 });
   }
 
   try {

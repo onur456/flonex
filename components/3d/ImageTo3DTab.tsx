@@ -99,17 +99,17 @@ export function ImageTo3DTab({
 
   const handleGenerate = async () => {
     if (!selectedUrl) {
-      setError("Сначала загрузите фото товара");
+      setError("Upload a product photo first");
       return;
     }
 
     if (!planAllows3D) {
-      setError("3D-модели доступны на тарифах Pro и Scale.");
+      setError("3D models are available on Pro and Scale plans.");
       return;
     }
 
     if (credits < creditCost) {
-      setError(`Недостаточно кредитов: нужно ${creditCost}, на балансе ${credits}`);
+      setError(`Not enough credits: this needs ${creditCost}, you have ${credits}`);
       return;
     }
 
@@ -139,7 +139,7 @@ export function ImageTo3DTab({
       if (typeof data.creditsBalance === "number") onCreditsChange(data.creditsBalance);
     } catch (err) {
       console.error("generate-3d error:", err);
-      setError(err instanceof Error ? err.message : "Не удалось сгенерировать 3D");
+      setError(err instanceof Error ? err.message : "Could not generate the 3D model");
     } finally {
       setIsGenerating(false);
     }
@@ -151,7 +151,7 @@ export function ImageTo3DTab({
     setIsDownloading(true);
     try {
       const res = await fetch(modelUrl);
-      if (!res.ok) throw new Error(`Не удалось скачать GLB (${res.status})`);
+      if (!res.ok) throw new Error(`Could not download the GLB (${res.status})`);
 
       const blob = await res.blob();
       const href = URL.createObjectURL(blob);
@@ -161,7 +161,7 @@ export function ImageTo3DTab({
       link.click();
       URL.revokeObjectURL(href);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось скачать модель");
+      setError(err instanceof Error ? err.message : "Could not download the model");
     } finally {
       setIsDownloading(false);
     }
@@ -182,7 +182,7 @@ export function ImageTo3DTab({
 
       if (!record) {
         throw new Error(
-          "Не удалось сохранить запись. Выполните supabase/setup.sql — нужна таблица generated_models."
+          "Could not save the model. Run supabase/setup.sql — the generated_models table is required."
         );
       }
 
@@ -219,7 +219,7 @@ export function ImageTo3DTab({
             <Box className="w-4 h-4 text-violet-400" /> Image to 3D
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Загрузи одно фото товара — справа появится 3D-модель.
+            Upload one product photo — a 3D model will appear on the right.
           </p>
         </div>
       </div>

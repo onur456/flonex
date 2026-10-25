@@ -23,7 +23,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } = await supabase.auth.getSession();
 
   if (!session) {
-    throw new ShopifyApiError("Войдите в аккаунт, чтобы подключить Shopify", 401);
+    throw new ShopifyApiError("Sign in to connect Shopify", 401);
   }
 
   const res = await fetch(path, {

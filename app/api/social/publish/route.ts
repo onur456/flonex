@@ -69,20 +69,20 @@ async function publishToPlatform(
   const meta = findSocialPlatform(platform);
 
   if (!target) {
-    return rejected(platform, `${meta.title} не подключён`);
+    return rejected(platform, `${meta.title} is not connected`);
   }
 
   if (!acceptsMediaType(platform, input.mediaType)) {
-    const kind = input.mediaType === "video" ? "видео" : "фото";
-    return rejected(platform, `${meta.title} не принимает ${kind}`);
+    const kind = input.mediaType === "video" ? "video" : "photos";
+    return rejected(platform, `${meta.title} does not accept ${kind}`);
   }
 
   if (input.caption.length > meta.captionLimit) {
-    return rejected(platform, `Подпись длиннее ${meta.captionLimit} символов`);
+    return rejected(platform, `Caption is longer than ${meta.captionLimit} characters`);
   }
 
   if (!target.accountId || !target.accessToken) {
-    return rejected(platform, `Переподключите ${meta.title}: нет токена доступа`);
+    return rejected(platform, `Reconnect ${meta.title}: missing access token`);
   }
 
   const scheduledAt = input.scheduledAt;
@@ -90,7 +90,7 @@ async function publishToPlatform(
   if ((platform === "instagram" || platform === "tiktok") && scheduledAt) {
     return rejected(
       platform,
-      `${meta.title} API не умеет отложенную публикацию — выберите Publish Now`
+      `${meta.title} API does not support native scheduling — choose Publish Now`
     );
   }
 
@@ -98,11 +98,11 @@ async function publishToPlatform(
     const delay = scheduledAt.getTime() - Date.now();
 
     if (delay < FACEBOOK_SCHEDULE_MIN_MS) {
-      return rejected(platform, "Facebook публикует отложенно не раньше чем через 10 минут");
+      return rejected(platform, "Facebook can schedule posts no sooner than 10 minutes from now");
     }
 
     if (delay > FACEBOOK_SCHEDULE_MAX_MS) {
-      return rejected(platform, "Facebook принимает дату не дальше чем на 30 дней вперёд");
+      return rejected(platform, "Facebook accepts scheduled dates up to 30 days ahead");
     }
   }
 
@@ -142,7 +142,7 @@ async function publishToPlatform(
 
       return rejected(
         platform,
-        error instanceof Error ? error.message : "TikTok: неизвестная ошибка"
+        error instanceof Error ? error.message : "TikTok: unknown error"
       );
     }
   }
@@ -167,7 +167,7 @@ async function publishToPlatform(
 
     return rejected(
       platform,
-      error instanceof Error ? error.message : `${meta.title}: неизвестная ошибка`
+      error instanceof Error ? error.message : `${meta.title}: unknown error`
     );
   }
 }
@@ -182,7 +182,7 @@ export async function POST(request: NextRequest) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы публиковать" },
+      { error: "Sign in to publish" },
       { status: 401 }
     );
   }
@@ -197,21 +197,21 @@ export async function POST(request: NextRequest) {
 
   if (!isHttpUrl(mediaUrl)) {
     return NextResponse.json(
-      { error: "mediaUrl должен быть http(s)-ссылкой" },
+      { error: "mediaUrl must be an http(s) URL" },
       { status: 400 }
     );
   }
 
   if (!mediaType) {
     return NextResponse.json(
-      { error: "mediaType должен быть image или video" },
+      { error: "mediaType must be image or video" },
       { status: 400 }
     );
   }
 
   if (!platforms) {
     return NextResponse.json(
-      { error: "Выберите хотя бы одну платформу" },
+      { error: "Select at least one platform" },
       { status: 400 }
     );
   }
@@ -220,7 +220,7 @@ export async function POST(request: NextRequest) {
   if (scheduledAtRaw !== null && scheduledAtRaw !== undefined) {
     if (typeof scheduledAtRaw !== "string") {
       return NextResponse.json(
-        { error: "scheduledAt должен быть ISO-строкой или null" },
+        { error: "scheduledAt must be an ISO string or null" },
         { status: 400 }
       );
     }
@@ -228,14 +228,14 @@ export async function POST(request: NextRequest) {
     const parsed = new Date(scheduledAtRaw);
     if (Number.isNaN(parsed.getTime())) {
       return NextResponse.json(
-        { error: "Не удалось разобрать дату публикации" },
+        { error: "Could not parse the publish date" },
         { status: 400 }
       );
     }
 
     if (parsed.getTime() <= Date.now()) {
       return NextResponse.json(
-        { error: "Дата публикации должна быть в будущем" },
+        { error: "The publish date must be in the future" },
         { status: 400 }
       );
     }
@@ -247,7 +247,7 @@ export async function POST(request: NextRequest) {
 
   if (!admin) {
     return NextResponse.json(
-      { error: "На сервере нет SUPABASE_SERVICE_ROLE_KEY" },
+      { error: "SUPABASE_SERVICE_ROLE_KEY is missing on the server" },
       { status: 500 }
     );
   }
@@ -258,7 +258,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[social/publish]", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Ошибка Supabase" },
+      { error: error instanceof Error ? error.message : "Supabase error" },
       { status: 500 }
     );
   }
@@ -283,7 +283,7 @@ export async function POST(request: NextRequest) {
       );
 
       if (results.every((item) => item.status === "failed")) {
-        throw new Error(results[0]?.error || "Не удалось опубликовать ни в одну сеть");
+        throw new Error(results[0]?.error || "Could not publish to any network");
       }
 
       return results;

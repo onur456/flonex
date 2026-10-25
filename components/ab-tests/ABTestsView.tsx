@@ -66,7 +66,7 @@ export function ABTestsView({ authReady, isSignedIn }: ABTestsViewProps) {
         setError(null);
       })
       .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Не удалось загрузить A/B тесты");
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not load A/B tests");
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);

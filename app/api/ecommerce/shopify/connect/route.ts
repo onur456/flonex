@@ -16,14 +16,14 @@ async function startConnect(request: NextRequest, shopRaw: string | null) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы подключить Shopify" },
+      { error: "Sign in to connect Shopify" },
       { status: 401 }
     );
   }
 
   if (!isShopifyConfigured) {
     return NextResponse.json(
-      { error: "Shopify не настроен: нужны SHOPIFY_CLIENT_ID и SHOPIFY_CLIENT_SECRET" },
+      { error: "Shopify is not configured: SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET are required" },
       { status: 500 }
     );
   }
@@ -32,7 +32,7 @@ async function startConnect(request: NextRequest, shopRaw: string | null) {
 
   if (!shop) {
     return NextResponse.json(
-      { error: "Укажите домен вида your-store.myshopify.com" },
+      { error: "Enter a domain like your-store.myshopify.com" },
       { status: 400 }
     );
   }

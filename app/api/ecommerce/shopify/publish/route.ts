@@ -28,14 +28,14 @@ export async function POST(request: NextRequest) {
 
   if (!auth) {
     return NextResponse.json(
-      { error: "Войдите в аккаунт, чтобы публиковать в Shopify" },
+      { error: "Sign in to publish to Shopify" },
       { status: 401 }
     );
   }
 
   if (!isShopifyConfigured) {
     return NextResponse.json(
-      { error: "Shopify не настроен: нужны SHOPIFY_CLIENT_ID и SHOPIFY_CLIENT_SECRET" },
+      { error: "Shopify is not configured: SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET are required" },
       { status: 500 }
     );
   }
@@ -51,17 +51,17 @@ export async function POST(request: NextRequest) {
     : [];
 
   if (!shopDomain) {
-    return NextResponse.json({ error: "Укажите подключённый shop domain" }, { status: 400 });
+    return NextResponse.json({ error: "Enter a connected shop domain" }, { status: 400 });
   }
 
   if (!title) {
-    return NextResponse.json({ error: "Нужен product title" }, { status: 400 });
+    return NextResponse.json({ error: "Product title is required" }, { status: 400 });
   }
 
   const admin = getSupabaseAdmin();
   if (!admin) {
     return NextResponse.json(
-      { error: "На сервере нет SUPABASE_SERVICE_ROLE_KEY" },
+      { error: "SUPABASE_SERVICE_ROLE_KEY is missing on the server" },
       { status: 500 }
     );
   }
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     const { result, creditsBalance } = await withUpfrontCharge(auth, "SHOPIFY_SYNC", async () => {
       const credentials = await getShopifyCredentials(admin, auth.userId, shopDomain);
       if (!credentials) {
-        throw new Error("Этот магазин не подключён. Нажмите Connect Shopify.");
+        throw new Error("This store is not connected. Click Connect Shopify.");
       }
 
       return publishToShopify({
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, product: result, creditsBalance });
   } catch (error) {
     console.error("[ecommerce/shopify/publish]", error);
-    if (error instanceof Error && error.message.includes("не подключён")) {
+    if (error instanceof Error && error.message.includes("not connected")) {
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
     return toBillingResponse(error);
