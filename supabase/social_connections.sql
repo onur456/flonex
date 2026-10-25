@@ -15,7 +15,7 @@ create table if not exists public.social_connections (
   scopes text,
   updated_at timestamptz not null default now(),
   constraint social_connections_provider_check
-    check (provider in ('facebook', 'instagram')),
+    check (provider in ('facebook', 'instagram', 'tiktok')),
   constraint social_connections_unique_account
     unique (user_id, provider, external_account_id)
 );
@@ -25,3 +25,11 @@ revoke all on public.social_connections from anon, authenticated;
 
 create index if not exists social_connections_user_id_idx
   on public.social_connections (user_id);
+
+-- Existing installs created the table with facebook/instagram only.
+alter table public.social_connections
+  drop constraint if exists social_connections_provider_check;
+
+alter table public.social_connections
+  add constraint social_connections_provider_check
+  check (provider in ('facebook', 'instagram', 'tiktok'));

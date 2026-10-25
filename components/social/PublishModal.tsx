@@ -16,6 +16,8 @@ import {
   SOCIAL_PLATFORMS,
   acceptsMediaType,
   findSocialPlatform,
+  resolveSocialMediaType,
+  targetAccountBlockReason,
   type PublishPayload,
   type PublishTargetResult,
   type SocialAccount,
@@ -160,7 +162,9 @@ export function PublishModal({
     return items.filter((item) => acceptsMediaType(lockedPlatform, item.type));
   }, [assets, initialMedia, lockedPlatform, productName]);
 
-  const media = isUsableMedia(selectedMedia) ? selectedMedia : null;
+  const media = isUsableMedia(selectedMedia)
+    ? { ...selectedMedia, type: resolveSocialMediaType(selectedMedia.url, selectedMedia.type) }
+    : null;
 
   const isConnected = useCallback(
     (platform: SocialPlatform) =>
@@ -332,7 +336,12 @@ export function PublishModal({
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setSelectedMedia({ url: item.url, type: item.type })}
+                      onClick={() =>
+                        setSelectedMedia({
+                          url: item.url,
+                          type: resolveSocialMediaType(item.url, item.type),
+                        })
+                      }
                       disabled={isPublishing}
                       className={`relative aspect-square rounded-xl overflow-hidden border bg-slate-950 transition ${
                         isSelected
@@ -440,17 +449,16 @@ export function PublishModal({
                 {SOCIAL_PLATFORMS.map((platform) => {
                   const available = isAvailable(platform.id);
                   const checked = selected.includes(platform.id);
-                  const reason = !isConnected(platform.id)
-                    ? "Не подключён"
-                    : media && !acceptsMediaType(platform.id, media.type)
-                      ? media.type === "video"
-                        ? "Не принимает видео"
-                        : "Только видео"
-                      : null;
+                  const reason = targetAccountBlockReason(
+                    platform.id,
+                    isConnected(platform.id),
+                    media?.type ?? null
+                  );
 
                   return (
                     <label
                       key={platform.id}
+                      title={reason ?? platform.subtitle}
                       className={`flex items-center gap-3 p-3 rounded-xl border transition ${
                         !available
                           ? "border-slate-800 bg-slate-950/40 opacity-50 cursor-not-allowed"

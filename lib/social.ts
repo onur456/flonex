@@ -34,10 +34,10 @@ export const SOCIAL_PLATFORMS: SocialPlatformMeta[] = [
   {
     id: "tiktok",
     title: "TikTok",
-    subtitle: "Short-form video only",
+    subtitle: "Photos & short-form video",
     accent: "from-cyan-400 via-slate-200 to-rose-500",
     captionLimit: 2200,
-    accepts: ["video"],
+    accepts: ["image", "video"],
   },
 ];
 
@@ -90,6 +90,33 @@ export function acceptsMediaType(
   mediaType: SocialMediaType
 ): boolean {
   return findSocialPlatform(platform).accepts.includes(mediaType);
+}
+
+/** Disable reason for a target-account chip. `null` means the chip can be selected. */
+export function targetAccountBlockReason(
+  platform: SocialPlatform,
+  connected: boolean,
+  mediaType: SocialMediaType | null
+): string | null {
+  if (!connected) return "Not connected";
+  if (mediaType && !acceptsMediaType(platform, mediaType)) {
+    return platform === "tiktok" ? "Video required for TikTok" : "Does not accept this media type";
+  }
+  return null;
+}
+
+export function isVideoMediaUrl(url: string): boolean {
+  const clean = url.split("?")[0].toLowerCase();
+  return clean.endsWith(".mp4") || clean.endsWith(".webm") || clean.endsWith(".mov");
+}
+
+/** URL wins over a stale `generations.type` so a connected TikTok enables for real `.mp4` files. */
+export function resolveSocialMediaType(
+  url: string | null | undefined,
+  declared?: SocialMediaType | null
+): SocialMediaType {
+  if (url && isVideoMediaUrl(url)) return "video";
+  return declared === "video" ? "video" : "image";
 }
 
 export function disconnectedAccount(platform: SocialPlatform): SocialAccount {

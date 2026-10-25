@@ -302,6 +302,7 @@ export async function publishToTikTok(input: TikTokPublishInput): Promise<TikTok
             privacy_level: privacyLevel,
             brand_content_toggle: false,
             brand_organic_toggle: true,
+            is_aigc: true,
           },
           source_info: {
             source: "PULL_FROM_URL",

@@ -39,7 +39,12 @@ import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
 import { SocialAccounts, type SocialNotice } from "@/components/social/SocialAccounts";
-import { findSocialPlatform, isSocialPlatform, type SocialPlatform } from "@/lib/social";
+import {
+  findSocialPlatform,
+  isSocialPlatform,
+  resolveSocialMediaType,
+  type SocialPlatform,
+} from "@/lib/social";
 import { uploadProductImage } from "@/lib/uploadImage";
 import { formatSupabaseError, isSupabaseConfigured, supabase } from "@/lib/supabase";
 import {
@@ -851,7 +856,7 @@ const [isUploading, setIsUploading] = useState(false);
   const workspaceHeader = WORKSPACE_HEADERS[activeView];
 
   const publishMedia: PublishMedia | null = generatedImage
-    ? { url: generatedImage, type: generatedIsVideo ? "video" : "image" }
+    ? { url: generatedImage, type: resolveSocialMediaType(generatedImage, generatedIsVideo ? "video" : "image") }
     : null;
 
   return (

@@ -1,4 +1,4 @@
-import type { SocialMediaType } from "./social";
+import { isVideoMediaUrl, type SocialMediaType } from "./social";
 import { supabase } from "./supabase";
 import { formatSupabaseError, isSupabaseConfigured } from "./supabaseConfig";
 
@@ -19,10 +19,7 @@ const LIBRARY_SELECT =
   "id, url, result_image_url, original_image_url, type, title, product_name, created_at";
 const LEGACY_SELECT = "id, result_image_url, original_image_url, created_at, product_name";
 
-export function isVideoMediaUrl(url: string): boolean {
-  const clean = url.split("?")[0].toLowerCase();
-  return clean.endsWith(".mp4") || clean.endsWith(".webm") || clean.endsWith(".mov");
-}
+export { isVideoMediaUrl } from "./social";
 
 export function isModelMediaUrl(url: string): boolean {
   const clean = url.split("?")[0].toLowerCase();
@@ -30,9 +27,9 @@ export function isModelMediaUrl(url: string): boolean {
 }
 
 export function inferGenerationType(url: string, type?: string | null): GenerationType {
-  if (type === "photo" || type === "video" || type === "banner" || type === "3d") return type;
-  if (isModelMediaUrl(url)) return "3d";
-  if (isVideoMediaUrl(url)) return "video";
+  if (isModelMediaUrl(url) || type === "3d") return "3d";
+  if (isVideoMediaUrl(url) || type === "video") return "video";
+  if (type === "photo" || type === "banner") return type;
   return "photo";
 }
 

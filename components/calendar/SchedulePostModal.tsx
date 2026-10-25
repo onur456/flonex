@@ -33,6 +33,8 @@ import type { ShopifyStoreRow } from "@/lib/shopifyClient";
 import {
   acceptsMediaType,
   findSocialPlatform,
+  resolveSocialMediaType,
+  targetAccountBlockReason,
   type SocialAccount,
   type SocialMediaType,
   type SocialPlatform,
@@ -130,7 +132,9 @@ export function SchedulePostModal({
   }, [userId]);
 
   const selectedAsset = assets.find((asset) => asset.url === selectedUrl) ?? null;
-  const mediaType: SocialMediaType = selectedAsset?.type ?? "image";
+  const mediaType: SocialMediaType = selectedAsset
+    ? resolveSocialMediaType(selectedAsset.url, selectedAsset.type)
+    : "image";
   const shopifyConnected = stores.length > 0;
 
   useEffect(() => {
@@ -210,7 +214,7 @@ export function SchedulePostModal({
         }
 
         const imageUrls =
-          selectedAsset.type === "image" ? [selectedAsset.url] : [];
+          mediaType === "image" ? [selectedAsset.url] : [];
 
         await publishShopifyProduct({
           shopDomain,
@@ -224,7 +228,7 @@ export function SchedulePostModal({
         const created = await insertScheduledPost({
           userId,
           mediaUrl: selectedAsset.url,
-          mediaType: selectedAsset.type,
+          mediaType,
           platform: "shopify",
           accountLabel: shopDomain,
           caption: caption.trim() || productDescription.trim(),
@@ -255,7 +259,7 @@ export function SchedulePostModal({
       if (nativeSchedule) {
         const publish = await publishAsset({
           mediaUrl: selectedAsset.url,
-          mediaType: selectedAsset.type,
+          mediaType,
           caption: caption.trim(),
           platforms: ["facebook"],
           scheduledAt: when.toISOString(),
@@ -269,7 +273,7 @@ export function SchedulePostModal({
       const created = await insertScheduledPost({
         userId,
         mediaUrl: selectedAsset.url,
-        mediaType: selectedAsset.type,
+        mediaType,
         platform,
         accountLabel: selectedTarget.account?.username ?? findSocialPlatform(platform).title,
         caption: caption.trim(),
@@ -380,13 +384,19 @@ export function SchedulePostModal({
                   {socialTargets.map((item) => {
                     const meta = findSocialPlatform(item.id);
                     const active = platform === item.id;
-                    const disabled = !item.connected || !item.accepts;
+                    const blockReason = targetAccountBlockReason(
+                      item.id,
+                      item.connected,
+                      mediaType
+                    );
+                    const disabled = Boolean(blockReason);
 
                     return (
                       <button
                         key={item.id}
                         type="button"
                         disabled={disabled}
+                        title={blockReason ?? `${meta.title} · ${item.account?.username ?? "Business account"}`}
                         onClick={() => setPlatform(item.id)}
                         className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
                           active
@@ -398,11 +408,7 @@ export function SchedulePostModal({
                         <div className="min-w-0">
                           <p className="text-sm font-medium truncate">{meta.title}</p>
                           <p className="text-[11px] text-slate-400 truncate">
-                            {!item.connected
-                              ? "Not connected"
-                              : !item.accepts
-                                ? "Does not accept this media"
-                                : item.account?.username || "Business account"}
+                            {blockReason ?? item.account?.username ?? "Business account"}
                           </p>
                         </div>
                       </button>

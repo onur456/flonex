@@ -7,7 +7,7 @@ import {
   type SocialAccount,
   type SocialPlatform,
 } from "./social";
-import { adminUpsert } from "./supabaseAdmin";
+import { adminUpsert, getSupabaseAdmin } from "./supabaseAdmin";
 import { formatSupabaseError } from "./supabaseConfig";
 
 const TABLE = "social_accounts";
@@ -64,9 +64,11 @@ export async function listSocialAccounts(
     (data ?? []).map((row) => [row.platform, toAccount(row as SocialAccountRow)])
   );
 
-  return SOCIAL_PLATFORMS.map(
+  const accounts = SOCIAL_PLATFORMS.map(
     (platform) => connected.get(platform.id) ?? disconnectedAccount(platform.id)
   );
+
+  return mergeTikTokFromConnections(accounts, userId);
 }
 
 export async function connectSocialAccount(
@@ -186,6 +188,69 @@ export async function saveMetaConnection(
 
 const CONNECTIONS_TABLE = "social_connections";
 
+async function saveTikTokSocialConnection(
+  userId: string,
+  profile: TikTokConnection,
+  connectedAt: string
+): Promise<void> {
+  const admin = getSupabaseAdmin();
+  if (!admin) return;
+
+  const { error } = await admin.from(CONNECTIONS_TABLE).upsert(
+    {
+      user_id: userId,
+      provider: "tiktok",
+      external_account_id: profile.openId || profile.username || "tiktok",
+      page_id: null,
+      page_name: profile.username,
+      access_token: profile.accessToken,
+      instagram_account_id: null,
+      instagram_username: profile.username,
+      instagram_avatar_url: profile.avatarUrl,
+      scopes: "user.info.basic",
+      updated_at: connectedAt,
+    },
+    { onConflict: "user_id,provider,external_account_id" }
+  );
+
+  if (error) {
+    console.warn("[social_connections] tiktok upsert skipped", formatSupabaseError(error));
+  }
+}
+
+async function mergeTikTokFromConnections(
+  accounts: SocialAccount[],
+  userId: string
+): Promise<SocialAccount[]> {
+  const current = accounts.find((account) => account.platform === "tiktok");
+  if (!current || current.status === "connected") return accounts;
+
+  const admin = getSupabaseAdmin();
+  if (!admin) return accounts;
+
+  const { data, error } = await admin
+    .from(CONNECTIONS_TABLE)
+    .select("page_name, instagram_username, instagram_avatar_url, updated_at")
+    .eq("user_id", userId)
+    .eq("provider", "tiktok")
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) return accounts;
+
+  return accounts.map((account) =>
+    account.platform === "tiktok"
+      ? {
+          ...account,
+          status: "connected",
+          username: data.page_name || data.instagram_username || "TikTok",
+          avatarUrl: data.instagram_avatar_url,
+          connectedAt: data.updated_at,
+        }
+      : account
+  );
+}
+
 /**
  * Дополнительная таблица: все выбранные Pages, не только первая.
  * Если миграция ещё не применена — не валим callback.
@@ -287,6 +352,8 @@ export async function saveTikTokConnection(
     },
     "user_id,platform"
   );
+
+  await saveTikTokSocialConnection(userId, profile, connectedAt);
 }
 
 export async function updateTikTokTokens(
@@ -368,6 +435,25 @@ export async function getPublishTargets(
     });
   }
 
+  if (!targets.has("tiktok") || !targets.get("tiktok")?.accessToken) {
+    const { data } = await admin
+      .from(CONNECTIONS_TABLE)
+      .select("external_account_id, access_token")
+      .eq("user_id", userId)
+      .eq("provider", "tiktok")
+      .limit(1)
+      .maybeSingle();
+
+    if (data?.access_token) {
+      const existing = targets.get("tiktok");
+      targets.set("tiktok", {
+        accountId: existing?.accountId || (data.external_account_id as string | null) || null,
+        accessToken: existing?.accessToken || (data.access_token as string),
+        refreshToken: existing?.refreshToken ?? null,
+      });
+    }
+  }
+
   return targets;
 }
 
@@ -384,6 +470,19 @@ export async function disconnectSocialAccount(
 
   if (error) {
     throw new Error(formatSupabaseError(error));
+  }
+
+  const admin = getSupabaseAdmin();
+  if (!admin) return;
+
+  const { error: connectionsError } = await admin
+    .from(CONNECTIONS_TABLE)
+    .delete()
+    .eq("user_id", userId)
+    .eq("provider", platform);
+
+  if (connectionsError) {
+    console.warn("[social_connections] disconnect skipped", formatSupabaseError(connectionsError));
   }
 }
 
