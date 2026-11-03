@@ -21,7 +21,7 @@ export default function RegisterPage() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
-        router.replace("/");
+        router.replace("/studio");
       }
     });
   }, [router]);
@@ -58,7 +58,7 @@ export default function RegisterPage() {
       }
 
       if (data.session) {
-        router.push("/");
+        router.push("/studio");
         router.refresh();
         return;
       }

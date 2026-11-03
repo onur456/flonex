@@ -90,8 +90,8 @@ async function createPlanCheckout(
       },
     },
     client_reference_id: userId,
-    success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/?checkout=canceled`,
+    success_url: `${origin}/studio?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/studio?checkout=canceled`,
   });
 
   if (!session.url) {
@@ -182,8 +182,8 @@ export async function POST(request: Request) {
         creditsToAdd: String(credits),
       },
       client_reference_id: userId,
-      success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/?checkout=canceled`,
+      success_url: `${origin}/studio?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/studio?checkout=canceled`,
     });
 
     if (!session.url) {

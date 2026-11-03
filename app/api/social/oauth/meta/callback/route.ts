@@ -23,7 +23,7 @@ function backToApp(
   request: NextRequest,
   params: Record<string, string>
 ): NextResponse {
-  const target = new URL("/", appOrigin(request.url, request.headers));
+  const target = new URL("/studio", appOrigin(request.url, request.headers));
   target.searchParams.set("view", "social");
 
   for (const [key, value] of Object.entries(params)) {

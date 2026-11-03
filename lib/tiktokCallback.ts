@@ -12,7 +12,7 @@ import {
 } from "@/lib/tiktok";
 
 function dashboardUrl(request: NextRequest, extra: Record<string, string>): URL {
-  const target = new URL("/?tab=social", `${appOrigin(request.url, request.headers)}/`);
+  const target = new URL("/studio?tab=social", `${appOrigin(request.url, request.headers)}/`);
   target.searchParams.set("view", "social");
   for (const [key, value] of Object.entries(extra)) {
     if (value) target.searchParams.set(key, value);
