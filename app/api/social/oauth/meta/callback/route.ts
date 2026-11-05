@@ -75,8 +75,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const shortLived = await exchangeCodeForToken(code, metaRedirectUri(request.url, request.headers));
-    const userToken = await exchangeForLongLivedToken(shortLived);
-    const pages = await listManagedPages(userToken);
+    const userToken = await exchangeForLongLivedToken(shortLived.accessToken);
+    const pages = await listManagedPages(userToken.accessToken);
 
     if (pages.length === 0) {
       return failure(
