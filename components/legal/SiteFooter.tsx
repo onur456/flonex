@@ -26,10 +26,10 @@ export function SiteFooter({ compact = false, showHome = true }: SiteFooterProps
             : "flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
         }
       >
-        <Link href="/privacy" className={linkClass}>
+        <Link href="/privacy-policy" className={linkClass}>
           Privacy Policy
         </Link>
-        <Link href="/terms" className={linkClass}>
+        <Link href="/terms-of-service" className={linkClass}>
           Terms of Service
         </Link>
         {showHome ? (

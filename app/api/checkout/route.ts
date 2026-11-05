@@ -39,7 +39,7 @@ async function createPlanCheckout(
   planTierRaw: string
 ) {
   if (!isPaidPlan(planTierRaw)) {
-    return NextResponse.json({ error: "Plan must be pro or scale" }, { status: 400 });
+    return NextResponse.json({ error: "Тариф должен быть pro или scale" }, { status: 400 });
   }
 
   const planTier: PaidPlanTier = planTierRaw;
@@ -55,7 +55,7 @@ async function createPlanCheckout(
       .eq("id", userId)
       .maybeSingle();
     if (data?.plan_tier === planTier) {
-      return NextResponse.json({ error: `${plan.name} is already active` }, { status: 409 });
+      return NextResponse.json({ error: `Тариф ${plan.name} уже активен` }, { status: 409 });
     }
   }
 
@@ -90,12 +90,12 @@ async function createPlanCheckout(
       },
     },
     client_reference_id: userId,
-    success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/?checkout=canceled`,
+    success_url: `${origin}/studio?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/studio?checkout=canceled`,
   });
 
   if (!session.url) {
-    return NextResponse.json({ error: "Stripe did not return a checkout URL" }, { status: 500 });
+    return NextResponse.json({ error: "Stripe не вернул URL оплаты" }, { status: 500 });
   }
 
   return NextResponse.json({ url: session.url });
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     if (!process.env.STRIPE_SECRET_KEY?.trim()) {
       console.error("[checkout] STRIPE_SECRET_KEY is missing");
       return NextResponse.json(
-        { error: "STRIPE_SECRET_KEY is missing from .env.local" },
+        { error: "STRIPE_SECRET_KEY не найден в .env.local" },
         { status: 500 }
       );
     }
@@ -119,7 +119,7 @@ export async function POST(request: Request) {
 
     if (!userId) {
       return NextResponse.json(
-        { error: "userId is required" },
+        { error: "userId обязателен" },
         { status: 400 }
       );
     }
@@ -130,14 +130,14 @@ export async function POST(request: Request) {
 
     if (!credits || !Number.isInteger(credits) || credits < 1 || credits > 1000) {
       return NextResponse.json(
-        { error: "credits must be an integer from 1 to 1000" },
+        { error: "credits должен быть целым числом от 1 до 1000" },
         { status: 400 }
       );
     }
 
     if (priceAmount === undefined || priceAmount <= 0) {
       return NextResponse.json(
-        { error: "priceAmount is required and must be greater than 0" },
+        { error: "priceAmount обязателен и должен быть больше 0" },
         { status: 400 }
       );
     }
@@ -146,14 +146,14 @@ export async function POST(request: Request) {
     const knownPack = CREDIT_PACKS.find((pack) => pack.credits === credits);
     if (knownPack && unitAmount !== knownPack.priceAmount) {
       return NextResponse.json(
-        { error: "priceAmount does not match the credit pack price" },
+        { error: "priceAmount не совпадает с тарифом пакета кредитов" },
         { status: 400 }
       );
     }
 
     if (!knownPack && unitAmount < credits * 10) {
       return NextResponse.json(
-        { error: "Credit price is too low" },
+        { error: "Слишком низкая цена за кредиты" },
         { status: 400 }
       );
     }
@@ -182,14 +182,14 @@ export async function POST(request: Request) {
         creditsToAdd: String(credits),
       },
       client_reference_id: userId,
-      success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/?checkout=canceled`,
+      success_url: `${origin}/studio?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/studio?checkout=canceled`,
     });
 
     if (!session.url) {
       console.error("[checkout] Stripe session created without url", session.id);
       return NextResponse.json(
-        { error: "Stripe did not return a checkout URL" },
+        { error: "Stripe не вернул URL оплаты" },
         { status: 500 }
       );
     }
@@ -200,7 +200,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Could not create a checkout session: " +
+          "Не удалось создать сессию оплаты: " +
           (error instanceof Error ? error.message : ""),
       },
       { status: 500 }

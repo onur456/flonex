@@ -24,7 +24,7 @@ function LoginForm() {
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
-        router.replace("/");
+        router.replace("/studio");
       }
     });
   }, [searchParams, router]);
@@ -45,7 +45,7 @@ function LoginForm() {
         return;
       }
 
-      router.push("/");
+      router.push("/studio");
       router.refresh();
     } catch {
       setError("Could not sign in. Please try again.");

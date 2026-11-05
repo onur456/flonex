@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function DashboardABTestsPage() {
-  redirect("/?view=ab-tests");
+  redirect("/studio?view=ab-tests");
 }

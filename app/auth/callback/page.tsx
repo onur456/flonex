@@ -35,7 +35,7 @@ export default function AuthCallbackPage() {
       }
 
       if (session) {
-        router.replace("/");
+        router.replace("/studio");
         return;
       }
 
@@ -53,14 +53,14 @@ export default function AuthCallbackPage() {
           return;
         }
         if (data.session) {
-          router.replace("/");
+          router.replace("/studio");
           return;
         }
       }
 
       const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
         if (event === "SIGNED_IN" && newSession) {
-          router.replace("/");
+          router.replace("/studio");
         }
       });
 

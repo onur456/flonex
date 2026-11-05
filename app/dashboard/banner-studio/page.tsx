@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function DashboardBannerStudioPage() {
-  redirect("/?view=banner-studio");
+  redirect("/studio?view=banner-studio");
 }

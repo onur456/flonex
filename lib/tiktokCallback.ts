@@ -12,7 +12,7 @@ import {
 } from "@/lib/tiktok";
 
 function dashboardUrl(request: NextRequest, extra: Record<string, string>): URL {
-  const target = new URL("/?tab=social", `${appOrigin(request.url, request.headers)}/`);
+  const target = new URL("/studio?tab=social", `${appOrigin(request.url, request.headers)}/`);
   target.searchParams.set("view", "social");
   for (const [key, value] of Object.entries(extra)) {
     if (value) target.searchParams.set(key, value);
@@ -81,7 +81,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
   if (!isTikTokConfigured) {
     return redirectHome(request, {
       social: "error",
-      message: "TikTok is not configured",
+      message: "TikTok не настроен",
       connected: "",
     });
   }
@@ -90,7 +90,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
   if (!oauth) {
     return redirectHome(request, {
       social: "error",
-      message: "The connect link expired — click Connect again",
+      message: "Ссылка подключения истекла — нажмите Connect ещё раз",
       connected: "",
     });
   }
@@ -99,7 +99,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
   if (!code) {
     return redirectHome(request, {
       social: "error",
-      message: "TikTok did not return an authorization code",
+      message: "TikTok не вернула код авторизации",
       connected: "",
     });
   }
@@ -138,7 +138,7 @@ export async function handleTikTokOAuthCallback(request: NextRequest): Promise<N
     console.error("[tiktok/callback]", error);
     return redirectHome(request, {
       social: "error",
-      message: error instanceof Error ? error.message : "Could not connect TikTok",
+      message: error instanceof Error ? error.message : "Не удалось подключить TikTok",
       connected: "",
     });
   }
