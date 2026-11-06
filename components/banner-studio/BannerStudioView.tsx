@@ -445,7 +445,7 @@ export function BannerStudioView() {
                   aria-pressed={exportFormat === format.id}
                   onClick={() => setExportFormat(format.id)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
-                    exportFormat === format.id ? "bg-emerald-600/40 text-white" : "text-slate-400 hover:text-slate-200"
+                    exportFormat === format.id ? "bg-emerald-500 text-white" : "text-slate-400 hover:text-slate-200"
                   }`}
                 >
                   {format.label}

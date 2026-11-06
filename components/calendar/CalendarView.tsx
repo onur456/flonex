@@ -230,7 +230,7 @@ export function CalendarView({
                     <span
                       className={`h-6 w-6 inline-flex items-center justify-center rounded-full text-[11px] font-semibold ${
                         today
-                          ? "bg-emerald-600 text-white shadow-[0_0_25px_rgba(16,185,129,0.2)]"
+                          ? "bg-emerald-500 text-white shadow-[0_0_25px_rgba(16,185,129,0.2)]"
                           : muted
                             ? "text-slate-600"
                             : "text-slate-300"

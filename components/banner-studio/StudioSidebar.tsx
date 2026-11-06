@@ -78,7 +78,7 @@ function TemplatesPanel({
             aria-pressed={showAll === option.value}
             onClick={() => setShowAll(option.value)}
             className={`rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${
-              showAll === option.value ? "bg-emerald-600/40 text-white" : "text-slate-400 hover:text-slate-200"
+              showAll === option.value ? "bg-emerald-500 text-white" : "text-slate-400 hover:text-slate-200"
             }`}
           >
             {option.label}
@@ -144,7 +144,7 @@ function shapePreviewDoc(template: ShapeTemplate): BannerDocument {
         size,
         aspect,
         figure: template.figure,
-        color: "#c4b5fd",
+        color: "#6ee7b7",
       },
     ],
   };
@@ -314,7 +314,7 @@ export function StudioSidebar({ doc, image, fontsVersion, onApplyTemplate, onAdd
               onClick={() => setTab(id)}
               className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[10px] font-medium transition ${
                 active
-                  ? "bg-gradient-to-b from-emerald-500/40 to-green-400/25 text-white ring-1 ring-emerald-500/40"
+                  ? "bg-emerald-500 text-white shadow-[0_0_25px_rgba(16,185,129,0.2)]"
                   : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
               }`}
             >

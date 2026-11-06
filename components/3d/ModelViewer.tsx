@@ -33,7 +33,7 @@ function Scene({ url }: { url: string }) {
       <color attach="background" args={["#020617"]} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[4, 6, 3]} intensity={1.15} color="#f8fafc" />
-      <directionalLight position={[-3, 2, -2]} intensity={0.35} color="#c4b5fd" />
+      <directionalLight position={[-3, 2, -2]} intensity={0.35} color="#6ee7b7" />
       <hemisphereLight args={["#e2e8f0", "#1e1b4b", 0.35]} />
       <Suspense fallback={<CanvasLoader />}>
         <Center>

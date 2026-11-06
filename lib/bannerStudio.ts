@@ -294,7 +294,7 @@ export function decodeLibraryItem(raw: string): LibraryItemRef | null {
 
 export const BACKGROUND_SWATCHES = ["#0A0C0E", "#121619", "#ffffff", "#f5f5f4", "#fef3c7", "#d1fae5", "#10b981", "#e11d48"];
 
-export const COLOR_SWATCHES = ["#ffffff", "#0f172a", "#e11d48", "#f59e0b", "#10b981", "#2563eb", "#7c3aed", "#ec4899"];
+export const COLOR_SWATCHES = ["#ffffff", "#0f172a", "#e11d48", "#f59e0b", "#10b981", "#2563eb", "#059669", "#ec4899"];
 
 export function createElementId(): string {
   return crypto.randomUUID();

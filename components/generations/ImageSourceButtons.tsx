@@ -36,7 +36,7 @@ export function ImageSourceButtons({ onFile, onChooseGeneration, disabled, varia
         type="button"
         onClick={onChooseGeneration}
         disabled={disabled}
-        className={`inline-flex items-center border border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 font-semibold text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.2)] transition hover:border-emerald-400/70 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none ${sizing}`}
+        className={`inline-flex items-center bg-gradient-to-r from-emerald-500 to-green-400 font-semibold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none ${sizing}`}
       >
         <Images className={icon} />
         <span className="text-left">

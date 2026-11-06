@@ -203,7 +203,7 @@ export function GenerationsView({ onCreate, onPublish }: GenerationsViewProps) {
           <button
             type="button"
             onClick={onCreate}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-600/20 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600/30"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-400 px-4 py-2 text-sm font-semibold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)] transition hover:opacity-95"
           >
             <Sparkles className="h-4 w-4" />
             Create Content

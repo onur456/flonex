@@ -288,7 +288,7 @@ function drawSelection(ctx: CanvasRenderingContext2D, box: ElementBox, pixelSize
   const handle = 8 * pixelSize;
 
   ctx.save();
-  ctx.strokeStyle = "#a78bfa";
+  ctx.strokeStyle = "#34d399";
   ctx.lineWidth = 1.5 * pixelSize;
   ctx.setLineDash([5 * pixelSize, 4 * pixelSize]);
   ctx.strokeRect(box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2);

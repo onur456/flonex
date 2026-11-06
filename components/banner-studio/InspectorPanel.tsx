@@ -102,7 +102,7 @@ function Segmented<T extends string | number>({
             aria-pressed={active}
             onClick={() => onChange(option.id)}
             className={`rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${
-              active ? "bg-emerald-600/40 text-white" : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+              active ? "bg-emerald-500 text-white" : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
             }`}
           >
             {option.label}
