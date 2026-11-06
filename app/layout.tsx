@@ -20,9 +20,9 @@ const tiktokVerification =
   process.env.NEXT_PUBLIC_TIKTOK_VERIFICATION_CODE?.trim();
 
 export const metadata: Metadata = {
-  title: "FLONEX — AI Content Studio & Cross-Platform Auto-Publishing",
+  title: "FLONEX — Turn Product Photos into Viral Visuals",
   description:
-    "Upload a product photo, generate studio visuals, and schedule content directly to TikTok, Instagram, Facebook, and Shopify.",
+    "FLONEX generates studio-quality AI photos, high-converting motion videos, and automatically schedules them directly to TikTok, Instagram, Facebook, and Shopify.",
   verification: {
     other: {
       "facebook-domain-verification": facebookDomainVerification,
