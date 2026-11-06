@@ -9,15 +9,15 @@ interface AuthShellProps {
 
 export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-[#090A0F] text-slate-100 flex items-center justify-center p-6">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl" />
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-pink-500/15 rounded-full blur-3xl" />
       </div>
 
       <div className="relative w-full max-w-md">
         <Link href="/" className="flex items-center justify-center gap-3 mb-8">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center font-bold text-white shadow-lg shadow-purple-600/20">
             F
           </div>
           <div>
@@ -30,7 +30,7 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
           </div>
         </Link>
 
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 shadow-2xl backdrop-blur-sm">
+        <div className="bg-[#090A0F]/80 border border-white/10 rounded-2xl p-8 shadow-2xl backdrop-blur-sm">
           <div className="mb-6 text-center">
             <h2 className="text-xl font-semibold text-slate-100">{title}</h2>
             <p className="text-sm text-slate-400 mt-1">{subtitle}</p>

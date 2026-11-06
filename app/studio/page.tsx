@@ -855,13 +855,13 @@ const [isUploading, setIsUploading] = useState(false);
     : null;
 
   return (
-    <div className="flex h-screen bg-slate-950 text-slate-100 font-sans antialiased overflow-hidden">
+    <div className="flex h-screen bg-[#090A0F] text-slate-100 font-sans antialiased overflow-hidden">
       {/* SIDEBAR */}
-      <aside className="w-64 border-r border-violet-900/30 bg-[#0b0f19]/60 backdrop-blur-md flex flex-col justify-between p-4">
+      <aside className="w-64 border-r border-white/10 bg-[#090A0F]/60 backdrop-blur-md flex flex-col justify-between p-4">
         <div>
           {/* LOGO */}
           <div className="flex items-center gap-3 px-2 py-3 mb-6">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center font-bold text-white shadow-lg shadow-purple-600/20">
               F
             </div>
             <div>
@@ -999,9 +999,9 @@ const [isUploading, setIsUploading] = useState(false);
       </aside>
 
       {/* MAIN WORKSPACE */}
-      <main className="flex-1 flex flex-col overflow-y-auto bg-slate-950">
+      <main className="flex-1 flex flex-col overflow-y-auto bg-[#090A0F]">
         {/* HEADER */}
-        <header className="h-16 border-b border-slate-800/80 px-8 flex items-center justify-between bg-slate-900/20 backdrop-blur-md sticky top-0 z-10">
+        <header className="h-16 border-b border-white/10 px-8 flex items-center justify-between bg-[#090A0F]/80 backdrop-blur-md sticky top-0 z-10">
           <div>
             <h2 className="text-lg font-semibold text-slate-100">{workspaceHeader.title}</h2>
             <p className="text-xs text-slate-400">{workspaceHeader.subtitle}</p>
@@ -1014,7 +1014,7 @@ const [isUploading, setIsUploading] = useState(false);
             ) : user ? (
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-lg bg-slate-800/60 border border-slate-700/80">
-                  <div className="h-7 w-7 rounded-md bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-xs font-bold text-white">
+                  <div className="h-7 w-7 rounded-md bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-xs font-bold text-white">
                     {userLabel.charAt(0).toUpperCase()}
                   </div>
                   <span className="text-xs text-slate-200 max-w-[180px] truncate">
@@ -1040,7 +1040,7 @@ const [isUploading, setIsUploading] = useState(false);
                 </Link>
                 <Link
                   href="/register"
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 transition"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 transition"
                 >
                   Sign Up
                 </Link>
@@ -1462,7 +1462,7 @@ const [isUploading, setIsUploading] = useState(false);
                 className={`w-full py-4 rounded-xl font-bold text-white shadow-xl transition flex items-center justify-center gap-2 group cursor-pointer ${
                   isGenerating 
                     ? "bg-indigo-800 opacity-75 cursor-not-allowed" 
-                    : "bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 shadow-indigo-500/20"
+                    : "bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 shadow-purple-600/20"
                 }`}
               >
                 {isGenerating ? (
@@ -1512,7 +1512,7 @@ const [isUploading, setIsUploading] = useState(false);
                   <button
                     type="button"
                     onClick={() => openPublishModal()}
-                    className="w-full py-2.5 rounded-lg bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-xs font-bold text-white flex items-center justify-center gap-2 transition"
+                    className="w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 text-xs font-bold text-white flex items-center justify-center gap-2 transition"
                   >
                     <Send className="w-4 h-4" /> Publish to Social
                   </button>

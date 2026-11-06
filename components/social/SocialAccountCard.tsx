@@ -26,7 +26,7 @@ function AccountAvatar({ account }: { account: SocialAccount }) {
   }
 
   return (
-    <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-[10px] font-bold text-white">
+    <div className="h-6 w-6 rounded-full bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-[10px] font-bold text-white">
       {initial}
     </div>
   );
@@ -72,7 +72,7 @@ export function SocialAccountCard({
         onClick={onPublish}
         disabled={!isConnected || isPending}
         title={isConnected ? `Publish to ${meta.title}` : "Connect account first to publish"}
-        className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 transition inline-flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:opacity-40"
+        className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 transition inline-flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:opacity-40"
       >
         <Send className="w-3.5 h-3.5" />
         Publish Post

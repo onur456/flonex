@@ -87,7 +87,7 @@ const STEPS = [
   {
     n: "01",
     title: "Upload & Auto-Analyze",
-    body: "Drop any raw product image. Gemini Vision instantly detects items and generates prompts.",
+    body: "Drop any raw product image. AI Vision instantly detects items and generates prompts.",
     icon: ScanSearch,
   },
   {
@@ -132,11 +132,11 @@ const CAPABILITIES = [
     icon: Clapperboard,
     visual: (
       <div className="flex h-14 items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 to-pink-500 text-white">
           <Clapperboard className="h-3.5 w-3.5" aria-hidden />
         </span>
         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
-          <span className="block h-full w-2/3 rounded-full bg-gradient-to-r from-purple-500 to-pink-500" />
+          <span className="block h-full w-2/3 rounded-full bg-gradient-to-r from-purple-600 to-pink-500" />
         </span>
         <span className="text-[10px] font-medium text-white/50">0:08</span>
       </div>
@@ -176,9 +176,9 @@ function StudioPreview() {
     <div className="relative mx-auto mt-16 max-w-5xl">
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-8 rounded-[2.5rem] bg-gradient-to-r from-purple-500 to-pink-500 opacity-20 blur-3xl"
+        className="pointer-events-none absolute -inset-8 rounded-[2.5rem] bg-gradient-to-r from-purple-600 to-pink-500 opacity-20 blur-3xl"
       />
-      <figure className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0c0d14]/80 shadow-[0_0_80px_rgba(168,85,247,0.18)] backdrop-blur-xl">
+      <figure className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#090A0F]/80 shadow-[0_0_80px_rgba(147,51,234,0.18)] backdrop-blur-xl">
         <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
           <span className="flex gap-1.5" aria-hidden>
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -209,11 +209,11 @@ function StudioPreview() {
             <div className="flex h-44 flex-col justify-between rounded-xl border border-white/10 bg-white/[0.03] p-4">
               <div className="flex items-center gap-2 text-xs text-pink-200">
                 <Sparkles className="h-3.5 w-3.5 animate-pulse" aria-hidden />
-                Gemini Vision analyzing
+                AI Vision analyzing
               </div>
               <div className="space-y-2">
                 <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500" />
+                  <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-purple-600 to-pink-500" />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {["amber glass", "hero shot", "9:16"].map((tag) => (
@@ -235,7 +235,7 @@ function StudioPreview() {
               3 · Social Post
             </p>
             <div className="flex h-44 gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-              <div className="w-[72px] shrink-0 overflow-hidden rounded-lg bg-gradient-to-b from-purple-500/40 to-pink-500/30">
+              <div className="w-[72px] shrink-0 overflow-hidden rounded-lg bg-gradient-to-b from-purple-600/40 to-pink-500/30">
                 <div className="flex h-full flex-col justify-end p-1.5">
                   <span className="text-[8px] font-medium text-white/80">9:16</span>
                 </div>
@@ -266,7 +266,7 @@ export function LandingView() {
       </a>
 
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl" />
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-purple-600/20 blur-3xl" />
         <div className="absolute right-0 top-0 h-72 w-72 rounded-full bg-pink-500/15 blur-3xl" />
       </div>
 
@@ -275,30 +275,20 @@ export function LandingView() {
       <main id="main" className="relative">
         <section className="mx-auto max-w-6xl px-5 pb-8 pt-16 sm:px-8 sm:pt-24">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
-              <Sparkles className="h-3 w-3 text-pink-300" aria-hidden />
-              AI-powered marketing for e-commerce
-            </p>
-            <h1 className="mt-6 text-balance text-4xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem]">
+            <h1 className="text-balance text-4xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.08] lg:text-[3.5rem]">
               Turn Product Photos into Viral Visuals & Auto-Publish Everywhere
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-white/60 sm:text-lg">
               FLONEX generates studio-quality AI photos, high-converting motion videos, and
               automatically schedules them directly to TikTok, Instagram, Facebook, and Shopify.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex justify-center">
               <Link
                 href="/studio"
-                className={`${focus} inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 px-5 py-3 text-sm font-bold text-white shadow-xl shadow-purple-500/25 transition hover:opacity-95`}
+                className={`${focus} inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 px-5 py-3 text-sm font-bold text-white shadow-xl shadow-purple-600/25 transition hover:opacity-95`}
               >
                 Open AI Studio
                 <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-              <Link
-                href="/studio?view=social"
-                className={`${focus} inline-flex items-center rounded-xl border border-white/15 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-white/85 transition hover:border-white/30 hover:text-white`}
-              >
-                Connect Socials
               </Link>
             </div>
           </div>
@@ -391,24 +381,13 @@ export function LandingView() {
               Integrations
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/55">
-              Connect once in Studio. Publish and schedule from the same calendar.
+              Seamlessly connect your sales and publishing channels in one click.
             </p>
             <ul className="mt-10 divide-y divide-white/10 border-y border-white/10">
               {CHANNELS.map((channel) => (
-                <li
-                  key={channel.label}
-                  className="flex items-center justify-between gap-4 py-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <channel.icon className="h-4 w-4 text-white/70" />
-                    <span className="text-sm font-medium">{channel.label}</span>
-                  </div>
-                  <Link
-                    href={channel.label === "Shopify" ? "/studio?view=stores" : "/studio?view=social"}
-                    className={`${focus} rounded-lg text-sm text-pink-300 hover:text-pink-200`}
-                  >
-                    Connect
-                  </Link>
+                <li key={channel.label} className="flex items-center gap-3 py-4">
+                  <channel.icon className="h-4 w-4 text-white/70" />
+                  <span className="text-sm font-medium">{channel.label}</span>
                 </li>
               ))}
             </ul>

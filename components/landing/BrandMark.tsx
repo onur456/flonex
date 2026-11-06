@@ -6,7 +6,7 @@ const focus =
 export function BrandMark({ href = "/" }: { href?: string }) {
   const mark = (
     <>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-500 to-pink-500 text-sm font-bold text-white shadow-lg shadow-purple-500/20">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 text-sm font-bold text-white shadow-lg shadow-purple-600/20">
         F
       </span>
       <span className="min-w-0">

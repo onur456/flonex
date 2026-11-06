@@ -38,7 +38,7 @@ export function MarketingHeader() {
           </Link>
           <Link
             href="/studio"
-            className={`${focus} whitespace-nowrap rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-purple-500/20 transition hover:opacity-95 sm:text-sm`}
+            className={`${focus} whitespace-nowrap rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-purple-600/20 transition hover:opacity-95 sm:text-sm`}
           >
             <span className="sm:hidden">Studio</span>
             <span className="hidden sm:inline">Open AI Studio</span>
@@ -51,7 +51,7 @@ export function MarketingHeader() {
               <Menu className="h-4 w-4" aria-hidden />
               <span className="sr-only">Open menu</span>
             </summary>
-            <div className="absolute right-0 mt-2 w-52 rounded-xl border border-white/10 bg-[#0c0d14]/95 p-2 shadow-2xl backdrop-blur-xl">
+            <div className="absolute right-0 mt-2 w-52 rounded-xl border border-white/10 bg-[#090A0F]/95 p-2 shadow-2xl backdrop-blur-xl">
               {NAV.map((item) => (
                 <Link
                   key={item.href}
