@@ -61,7 +61,7 @@ interface InspectorPanelProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/50";
+  "w-full rounded-xl border border-white/10 bg-[#1F4037] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/50";
 
 const ELEMENT_TITLES: Record<BannerElement["kind"], string> = {
   text: "Text layer",
@@ -166,7 +166,7 @@ function SecondaryButton({ onClick, children, danger }: { onClick: () => void; c
       className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-[11px] font-medium transition ${
         danger
           ? "border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
-          : "border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800"
+          : "border-white/10 bg-[#1F4037] text-slate-300 hover:bg-black/20"
       }`}
     >
       {children}
@@ -190,7 +190,7 @@ function PriceGenerator({
 }) {
   const discount = discountPercent(element.price, element.oldPrice);
   return (
-    <div className="space-y-3 rounded-xl border border-white/10 bg-slate-950/40 p-3">
+    <div className="space-y-3 rounded-xl border border-white/10 bg-[#1F4037] p-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-200">Price tag generator</span>
         <select
@@ -542,7 +542,7 @@ function BannerInspector({ doc, hasImage, onDocChange, onAddText, onAddPrice }: 
         </Field>
       </div>
 
-      <p className="mt-auto flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/40 p-3 text-[11px] leading-relaxed text-slate-400">
+      <p className="mt-auto flex items-start gap-2 rounded-xl border border-white/10 bg-[#1F4037] p-3 text-[11px] leading-relaxed text-slate-400">
         <MousePointerClick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
         Click a layer on the canvas to edit its text, font and colors. Delete removes the selected layer.
       </p>

@@ -27,8 +27,8 @@ function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 flex flex-col items-center text-center gap-3">
-      <div className="h-12 w-12 rounded-full bg-slate-800/80 border border-slate-700/50 flex items-center justify-center text-slate-500">
+    <div className="rounded-2xl border border-dashed border-white/10 bg-[#1F4037] p-10 flex flex-col items-center text-center gap-3">
+      <div className="h-12 w-12 rounded-full bg-black/25 border border-white/10 flex items-center justify-center text-slate-400">
         <Icon className="w-5 h-5" />
       </div>
       <div>
@@ -42,7 +42,7 @@ function EmptyState({
 
 function LoadingState() {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 flex flex-col items-center gap-2">
+    <div className="rounded-2xl border border-dashed border-white/10 bg-[#1F4037] p-10 flex flex-col items-center gap-2">
       <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
       <p className="text-xs text-slate-400">Loading A/B tests...</p>
     </div>

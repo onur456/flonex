@@ -192,7 +192,7 @@ export function CalendarView({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-[#121619] backdrop-blur-md overflow-hidden">
+      <div className="rounded-2xl border border-white/10 bg-[#1F4037] backdrop-blur-md overflow-hidden">
         <div className="grid grid-cols-7 border-b border-white/10">
           {WEEKDAY_LABELS.map((label) => (
             <div
@@ -224,7 +224,7 @@ export function CalendarView({
                   onClick={() => setScheduleDay(day)}
                   className={`min-h-[7.5rem] border-r border-b border-white/10 p-2 text-left align-top transition hover:bg-white/[0.04] ${
                     range === "week" ? "min-h-[14rem]" : ""
-                  } ${muted ? "bg-slate-950/30" : ""}`}
+                  } ${muted ? "bg-black/20" : ""}`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <span

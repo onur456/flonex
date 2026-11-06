@@ -27,7 +27,7 @@ export function ImageSourceButtons({ onFile, onChooseGeneration, disabled, varia
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={disabled}
-        className={`inline-flex items-center border border-white/10 bg-slate-950/60 font-medium text-slate-300 transition hover:border-emerald-500/40 hover:bg-white/[0.04] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${sizing}`}
+        className={`inline-flex items-center border border-white/10 bg-[#1F4037] font-medium text-slate-300 transition hover:border-emerald-500/40 hover:bg-black/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${sizing}`}
       >
         <MonitorUp className={icon} />
         Upload from PC

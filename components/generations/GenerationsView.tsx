@@ -192,7 +192,7 @@ export function GenerationsView({ onCreate, onPublish }: GenerationsViewProps) {
       )}
 
       {!isLoading && visible.length === 0 && (
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-white/10 bg-[#1F4037] px-6 py-16 text-center">
           <LayoutGrid className="mb-3 h-8 w-8 text-slate-600" />
           <p className="text-sm font-semibold text-slate-300">
             {assets.length === 0 ? "No generations yet" : `No ${FILTERS.find((item) => item.id === filter)?.label.toLowerCase()} yet`}

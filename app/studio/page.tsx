@@ -942,7 +942,7 @@ const [isUploading, setIsUploading] = useState(false);
 
         <div>
         {/* CREDITS WIDGET */}
-        <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+        <div className="p-3.5 rounded-xl bg-[#1F4037] border border-white/10">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-slate-400 font-medium">
               Credits · {planTier === "free" ? "Free" : planTier === "pro" ? "Pro" : "Scale"}
@@ -956,7 +956,7 @@ const [isUploading, setIsUploading] = useState(false);
               {credits ?? "—"}
             </span>
           </div>
-          <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-3">
+          <div className="w-full bg-black/25 h-1.5 rounded-full overflow-hidden mb-3">
             <div 
               className="bg-gradient-to-r from-emerald-500 to-green-400 h-full transition-all duration-300"
               style={{ width: `${Math.min(100, ((credits ?? 0) / creditCap(planTier)) * 100)}%` }}
@@ -969,7 +969,7 @@ const [isUploading, setIsUploading] = useState(false);
                 type="button"
                 onClick={() => handleBuyCredits(pack)}
                 disabled={isBuyingCredits}
-                className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
+                className="px-1.5 py-1.5 rounded-lg bg-black/20 hover:bg-emerald-600/30 border border-white/10 hover:border-emerald-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
               >
                 {`${pack.credits} · ${pack.priceLabel}`}
               </button>
@@ -986,7 +986,7 @@ const [isUploading, setIsUploading] = useState(false);
                   type="button"
                   onClick={() => handleBuyPlan(tier)}
                   disabled={isBuyingCredits || locked}
-                  className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
+                  className="px-1.5 py-1.5 rounded-lg bg-black/20 hover:bg-emerald-600/30 border border-white/10 hover:border-emerald-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
                 >
                   {current ? `${plan.name} · current` : `${plan.name} · ${plan.priceLabel}`}
                 </button>
@@ -1253,7 +1253,7 @@ const [isUploading, setIsUploading] = useState(false);
               )}
 
               {/* PRODUCT INFO BLOCK (THIS IS) */}
-              <div className="bg-[#121619] border border-white/10 rounded-2xl p-5 space-y-4">
+              <div className="bg-[#1F4037] border border-white/10 rounded-2xl p-5 space-y-4">
                 <div className="flex justify-between items-center border-b border-slate-800/80 pb-2">
                   <span className="text-xs italic text-slate-400 font-serif">This is</span>
                   <span className="text-xs font-mono text-slate-500">01</span>
@@ -1268,7 +1268,7 @@ const [isUploading, setIsUploading] = useState(false);
                       value={productName}
                       onChange={(e) => setProductName(e.target.value)}
                       placeholder={isAnalyzing ? "AI is detecting title..." : "e.g. Premium Cold Brew Coffee"}
-                      className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500/80 transition"
+                      className="w-full bg-[#1F4037] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500/80 transition"
                     />
                   </div>
 
@@ -1278,7 +1278,7 @@ const [isUploading, setIsUploading] = useState(false);
                     <button
                       type="button"
                       onClick={() => setIsDropdownOpen((prev) => !prev)}
-                      className="w-full bg-slate-950/80 border border-slate-800 hover:border-slate-700 px-4 py-3 rounded-xl flex items-center justify-between text-left transition"
+                      className="w-full bg-[#1F4037] border border-white/10 hover:border-emerald-500/40 px-4 py-3 rounded-xl flex items-center justify-between text-left transition"
                     >
                       <div className="flex items-center gap-3">
                         <span className="text-xl leading-none">{selectedCategory.icon}</span>
@@ -1292,7 +1292,7 @@ const [isUploading, setIsUploading] = useState(false);
 
                     {/* СПИСОК КАТЕГОРИЙ (РАСКРЫВАЕТСЯ ВНУТРИ ПОТОКА) */}
                     {isDropdownOpen && (
-                      <div className="mt-3 grid grid-cols-1 gap-2 p-2 bg-slate-950/90 border border-slate-800 rounded-xl max-h-64 overflow-y-auto">
+                      <div className="mt-3 grid grid-cols-1 gap-2 p-2 bg-[#1F4037] border border-white/10 rounded-xl max-h-64 overflow-y-auto">
                         {CATEGORIES.map((cat) => {
                           const isSelected = selectedCategory.id === cat.id;
                           return (
@@ -1306,7 +1306,7 @@ const [isUploading, setIsUploading] = useState(false);
                               className={`flex items-start justify-between p-2.5 rounded-lg text-left transition ${
                                 isSelected
                                   ? "bg-emerald-600/20 border border-emerald-500/40 text-white"
-                                  : "hover:bg-slate-800/50 text-slate-300"
+                                  : "hover:bg-black/20 text-slate-300"
                               }`}
                             >
                               <div className="flex items-center gap-3">
@@ -1335,7 +1335,7 @@ const [isUploading, setIsUploading] = useState(false);
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 bg-slate-950/90 border border-slate-800 rounded-xl">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 bg-black/20 border border-white/10 rounded-xl">
                       {selectedCategory.options.map((option) => {
                         const isSelected = selectedOption.id === option.id;
                         return (
@@ -1347,7 +1347,7 @@ const [isUploading, setIsUploading] = useState(false);
                             className={`flex items-start justify-between gap-2 p-2.5 rounded-lg text-left transition ${
                               isSelected
                                 ? "bg-emerald-600/20 border border-emerald-500/40 text-white"
-                                : "border border-transparent hover:bg-slate-800/50 text-slate-300"
+                                : "border border-white/10 bg-[#1F4037] hover:bg-black/20 text-slate-300"
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
@@ -1367,7 +1367,7 @@ const [isUploading, setIsUploading] = useState(false);
               </div>
 
               {/* ADVANCED SETTINGS WITH PROMPT FIELD & AI IDEA BUTTON */}
-              <div className="bg-[#121619] border border-white/10 rounded-2xl p-5 space-y-4">
+              <div className="bg-[#1F4037] border border-white/10 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
                     <Sliders className="w-4 h-4 text-emerald-400" /> Advanced Parameters
@@ -1402,7 +1402,7 @@ const [isUploading, setIsUploading] = useState(false);
                           className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition ${
                             aspectRatio === ratio
                               ? "bg-emerald-600/20 border-emerald-500 text-emerald-300"
-                              : "bg-slate-800/40 border-slate-700/60 text-slate-400 hover:bg-slate-800"
+                              : "bg-[#1F4037] border-white/10 text-slate-400 hover:bg-black/20"
                           }`}
                         >
                           {ratio}
@@ -1423,7 +1423,7 @@ const [isUploading, setIsUploading] = useState(false);
                           className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition ${
                             style === st.toLowerCase()
                               ? "bg-emerald-600/20 border-emerald-500 text-emerald-300"
-                              : "bg-slate-800/40 border-slate-700/60 text-slate-400 hover:bg-slate-800"
+                              : "bg-[#1F4037] border-white/10 text-slate-400 hover:bg-black/20"
                           }`}
                         >
                           {st}
@@ -1443,7 +1443,7 @@ const [isUploading, setIsUploading] = useState(false);
                     value={customPrompt}
                     onChange={(e) => setCustomPrompt(e.target.value)}
                     placeholder={`Describe how you want your ${contentType} to look, or click 'AI Idea' above...`}
-                    className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition resize-none"
+                    className="w-full bg-[#1F4037] border border-white/10 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition resize-none"
                   />
                   <p className="text-[10px] text-slate-500 mt-1.5 leading-relaxed">
                     <span className="text-slate-400">
@@ -1605,7 +1605,7 @@ const [isUploading, setIsUploading] = useState(false);
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
+              <div className="rounded-xl border border-dashed border-white/10 bg-[#1F4037] p-8 text-center">
                 <History className="w-8 h-8 text-slate-600 mx-auto mb-2" />
                 <p className="text-sm text-slate-400">No saved images yet</p>
                 <p className="text-xs text-slate-500 mt-1">
