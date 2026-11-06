@@ -143,7 +143,7 @@ function ColorPicker({
         );
       })}
       <label
-        className="relative h-6 w-6 cursor-pointer overflow-hidden rounded-full border border-dashed border-slate-500 bg-[conic-gradient(#f43f5e,#f59e0b,#10b981,#3b82f6,#a855f7,#f43f5e)]"
+        className="relative h-6 w-6 cursor-pointer overflow-hidden rounded-full border border-dashed border-slate-500 bg-[conic-gradient(#f43f5e,#f59e0b,#10b981,#3b82f6,#d4d4d8,#f43f5e)]"
         title="Custom color"
       >
         <input

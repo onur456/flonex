@@ -34,7 +34,7 @@ function Scene({ url }: { url: string }) {
       <ambientLight intensity={0.55} />
       <directionalLight position={[4, 6, 3]} intensity={1.15} color="#f8fafc" />
       <directionalLight position={[-3, 2, -2]} intensity={0.35} color="#6ee7b7" />
-      <hemisphereLight args={["#e2e8f0", "#1e1b4b", 0.35]} />
+      <hemisphereLight args={["#e2e8f0", "#d4d4d8", 0.35]} />
       <Suspense fallback={<CanvasLoader />}>
         <Center>
           <Mesh url={url} />
