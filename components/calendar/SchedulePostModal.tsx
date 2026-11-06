@@ -292,7 +292,7 @@ export function SchedulePostModal({
 
   const shopifyActive = platform === "shopify";
   const inputClass =
-    "w-full rounded-xl border border-violet-900/30 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50";
+    "w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/50";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -307,9 +307,9 @@ export function SchedulePostModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="schedule-modal-title"
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-900/30 bg-[#0b0f19]/90 backdrop-blur-xl shadow-[0_0_25px_rgba(124,58,237,0.3)]"
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#121619]/90 backdrop-blur-xl shadow-[0_0_25px_rgba(16,185,129,0.2)]"
       >
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-violet-900/30 bg-[#0b0f19]/95 backdrop-blur">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-[#121619]/95 backdrop-blur">
           <div>
             <h2 id="schedule-modal-title" className="text-base font-semibold text-white">
               Schedule Post
@@ -331,7 +331,7 @@ export function SchedulePostModal({
         <div className="p-6 space-y-6">
           {isLoading ? (
             <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-400">
-              <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
               Loading planner...
             </div>
           ) : (
@@ -339,7 +339,7 @@ export function SchedulePostModal({
               <section className="space-y-2">
                 <h3 className="text-xs font-medium text-slate-400">Media</h3>
                 {assets.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-violet-900/40 bg-slate-950/40 p-8 text-center">
+                  <div className="rounded-xl border border-dashed border-white/10 bg-slate-950/40 p-8 text-center">
                     <ImageIcon className="w-7 h-7 text-slate-600 mx-auto mb-2" />
                     <p className="text-xs text-slate-400">No generations found. Create an AI Photo or Video first.</p>
                   </div>
@@ -354,8 +354,8 @@ export function SchedulePostModal({
                           onClick={() => setSelectedUrl(asset.url)}
                           className={`relative aspect-square rounded-xl overflow-hidden border bg-slate-950 ${
                             selected
-                              ? "border-violet-500 ring-2 ring-violet-500/30"
-                              : "border-violet-900/30 hover:border-violet-500/40"
+                              ? "border-emerald-500 ring-2 ring-emerald-500/30"
+                              : "border-white/10 hover:border-emerald-500/40"
                           }`}
                         >
                           {asset.type === "video" ? (
@@ -400,8 +400,8 @@ export function SchedulePostModal({
                         onClick={() => setPlatform(item.id)}
                         className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
                           active
-                            ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
-                            : "border-violet-900/30 bg-slate-950/40 text-slate-300 hover:border-violet-500/20 hover:bg-white/[0.05]"
+                            ? "border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 text-white"
+                            : "border-white/10 bg-slate-950/40 text-slate-300 hover:border-emerald-500/20 hover:bg-white/[0.05]"
                         } ${disabled ? "opacity-40 cursor-not-allowed hover:bg-slate-950/40" : ""}`}
                       >
                         <PlatformTile platform={item.id} size="sm" />
@@ -421,8 +421,8 @@ export function SchedulePostModal({
                     onClick={() => setPlatform("shopify")}
                     className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
                       shopifyActive
-                        ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
-                        : "border-violet-900/30 bg-slate-950/40 text-slate-300 hover:border-violet-500/20 hover:bg-white/[0.05]"
+                        ? "border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 text-white"
+                        : "border-white/10 bg-slate-950/40 text-slate-300 hover:border-emerald-500/20 hover:bg-white/[0.05]"
                     } ${!shopifyConnected ? "opacity-40 cursor-not-allowed hover:bg-slate-950/40" : ""}`}
                   >
                     <div className="h-8 w-8 rounded-lg shrink-0 bg-gradient-to-tr from-[#95bf47] to-lime-400 flex items-center justify-center text-white shadow-lg shadow-slate-950/40">
@@ -446,7 +446,7 @@ export function SchedulePostModal({
               </section>
 
               {shopifyActive && shopifyConnected && (
-                <section className="space-y-3 rounded-2xl border border-violet-900/30 bg-slate-950/40 p-4">
+                <section className="space-y-3 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
                   <h3 className="text-xs font-medium text-slate-400">Shopify product</h3>
 
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2">
@@ -541,7 +541,7 @@ export function SchedulePostModal({
                     type="button"
                     onClick={handleEnhance}
                     disabled={isEnhancing || !platform}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-600/20 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-violet-600/30 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-600/20 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-600/30 disabled:opacity-50"
                   >
                     {isEnhancing ? (
                       <Loader2 className="w-3 h-3 animate-spin" />
@@ -602,7 +602,7 @@ export function SchedulePostModal({
           )}
         </div>
 
-        <footer className="sticky bottom-0 flex justify-end gap-2 px-6 py-4 border-t border-violet-900/30 bg-[#0b0f19]/95">
+        <footer className="sticky bottom-0 flex justify-end gap-2 px-6 py-4 border-t border-white/10 bg-[#121619]/95">
           <button
             type="button"
             onClick={onClose}
@@ -621,7 +621,7 @@ export function SchedulePostModal({
               !platform ||
               (shopifyActive && (!shopifyConnected || !productTitle.trim()))
             }
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 via-indigo-500 to-fuchsia-500 shadow-[0_0_25px_rgba(124,58,237,0.3)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_25px_rgba(16,185,129,0.2)] disabled:opacity-50"
           >
             {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             {shopifyActive ? "Publish to Shopify" : "Schedule Post"}

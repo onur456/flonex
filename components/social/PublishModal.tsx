@@ -308,7 +308,7 @@ export function PublishModal({
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs text-slate-400 font-medium">Generated media</h3>
               {media?.type && (
-                <span className="text-[10px] font-medium text-indigo-300 uppercase tracking-wide">
+                <span className="text-[10px] font-medium text-emerald-300 uppercase tracking-wide">
                   {media.type === "video" ? "Kling AI video" : "AI photo"}
                 </span>
               )}
@@ -316,7 +316,7 @@ export function PublishModal({
 
             {isLoadingAssets ? (
               <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-800 bg-slate-950/40 py-10 text-xs text-slate-400">
-                <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
+                <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
                 Loading generations...
               </div>
             ) : pickerItems.length === 0 ? (
@@ -345,7 +345,7 @@ export function PublishModal({
                       disabled={isPublishing}
                       className={`relative aspect-square rounded-xl overflow-hidden border bg-slate-950 transition ${
                         isSelected
-                          ? "border-indigo-500 ring-2 ring-indigo-500/30"
+                          ? "border-emerald-500 ring-2 ring-emerald-500/30"
                           : "border-slate-800 hover:border-slate-600"
                       } disabled:opacity-60`}
                     >
@@ -364,7 +364,7 @@ export function PublishModal({
                         />
                       )}
                       {isSelected && (
-                        <span className="absolute top-1.5 right-1.5 h-5 w-5 rounded-full bg-indigo-500 text-white flex items-center justify-center shadow">
+                        <span className="absolute top-1.5 right-1.5 h-5 w-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                         </span>
                       )}
@@ -406,7 +406,7 @@ export function PublishModal({
                   type="button"
                   onClick={handleEnhanceCaption}
                   disabled={isEnhancing || isPublishing}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 text-[11px] font-semibold transition active:scale-95 disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold transition active:scale-95 disabled:opacity-50"
                 >
                   {isEnhancing ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -424,7 +424,7 @@ export function PublishModal({
                 onChange={(event) => setCaption(event.target.value)}
                 disabled={isPublishing}
                 placeholder="Write the post copy and hashtags, or click AI Generate Caption..."
-                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/80 transition resize-none disabled:opacity-60"
+                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition resize-none disabled:opacity-60"
               />
 
               <p
@@ -463,7 +463,7 @@ export function PublishModal({
                         !available
                           ? "border-slate-800 bg-slate-950/40 opacity-50 cursor-not-allowed"
                           : checked
-                            ? "border-indigo-500/60 bg-indigo-600/15 cursor-pointer"
+                            ? "border-emerald-500/60 bg-emerald-600/15 cursor-pointer"
                             : "border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer"
                       }`}
                     >
@@ -472,7 +472,7 @@ export function PublishModal({
                         checked={checked}
                         disabled={!available || isPublishing}
                         onChange={() => togglePlatform(platform.id)}
-                        className="h-3.5 w-3.5 accent-indigo-500 disabled:cursor-not-allowed"
+                        className="h-3.5 w-3.5 accent-emerald-500 disabled:cursor-not-allowed"
                       />
                       <PlatformTile platform={platform.id} size="sm" />
                       <div className="min-w-0">
@@ -509,7 +509,7 @@ export function PublishModal({
                     key={option.mode}
                     className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
                       scheduleMode === option.mode
-                        ? "border-indigo-500/60 bg-indigo-600/15"
+                        ? "border-emerald-500/60 bg-emerald-600/15"
                         : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
                     }`}
                   >
@@ -520,7 +520,7 @@ export function PublishModal({
                       checked={scheduleMode === option.mode}
                       disabled={isPublishing}
                       onChange={() => setScheduleMode(option.mode)}
-                      className="h-3.5 w-3.5 accent-indigo-500"
+                      className="h-3.5 w-3.5 accent-emerald-500"
                     />
                     <div>
                       <p className="text-xs font-semibold text-slate-200">{option.title}</p>
@@ -547,7 +547,7 @@ export function PublishModal({
                       onChange={(event) =>
                         setSchedule((prev) => ({ ...prev, date: event.target.value }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500/80 transition"
+                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/80 transition"
                     />
                   </div>
                   <div>
@@ -565,7 +565,7 @@ export function PublishModal({
                       onChange={(event) =>
                         setSchedule((prev) => ({ ...prev, time: event.target.value }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500/80 transition"
+                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/80 transition"
                     />
                   </div>
                 </div>

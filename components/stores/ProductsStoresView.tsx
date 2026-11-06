@@ -106,7 +106,7 @@ export function ProductsStoresView({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <Store className="w-4 h-4 text-indigo-400" /> E-Commerce Stores
+            <Store className="w-4 h-4 text-emerald-400" /> E-Commerce Stores
           </div>
           <p className="text-xs text-slate-400 mt-1">
             Connect your e-commerce platforms to automatically push AI generations
@@ -135,7 +135,7 @@ export function ProductsStoresView({
                   ? "Connect at least one store first"
                   : "Publish the latest generation to Shopify"
               }
-              className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-400 hover:opacity-95 text-xs font-semibold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)] transition inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Send className="w-3.5 h-3.5" />
               Publish Latest
@@ -157,7 +157,7 @@ export function ProductsStoresView({
           </div>
           <Link
             href="/login"
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-400 hover:opacity-95 text-xs font-semibold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)] transition"
           >
             Sign In
           </Link>
@@ -199,7 +199,7 @@ export function ProductsStoresView({
 
           {isLoading && connectedCount === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 flex flex-col items-center gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
+              <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
               <p className="text-xs text-slate-400">Loading connected stores...</p>
             </div>
           ) : (

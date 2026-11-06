@@ -28,7 +28,7 @@ export function BadgeLibrary({ badges, onAdd }: BadgeLibraryProps) {
           onClick={() => onAdd(badge)}
           title="Drag onto the canvas or click to add"
           style={{ backgroundColor: badge.background, color: badge.color }}
-          className={`inline-flex cursor-grab items-center justify-center text-center text-[11px] font-bold leading-tight shadow-sm ring-1 ring-white/10 transition hover:scale-105 hover:ring-violet-400/60 active:cursor-grabbing ${SHAPE_CLASS[badge.shape]}`}
+          className={`inline-flex cursor-grab items-center justify-center text-center text-[11px] font-bold leading-tight shadow-sm ring-1 ring-white/10 transition hover:scale-105 hover:ring-emerald-400/60 active:cursor-grabbing ${SHAPE_CLASS[badge.shape]}`}
         >
           {badge.text}
         </button>

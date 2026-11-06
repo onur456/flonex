@@ -61,7 +61,7 @@ interface InspectorPanelProps {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-violet-900/30 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50";
+  "w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/50";
 
 const ELEMENT_TITLES: Record<BannerElement["kind"], string> = {
   text: "Text layer",
@@ -92,7 +92,7 @@ function Segmented<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-violet-900/30 bg-slate-950/40 p-1">
+    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-white/10 bg-slate-950/40 p-1">
       {options.map((option) => {
         const active = option.id === value;
         return (
@@ -102,7 +102,7 @@ function Segmented<T extends string | number>({
             aria-pressed={active}
             onClick={() => onChange(option.id)}
             className={`rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${
-              active ? "bg-violet-600/40 text-white" : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
+              active ? "bg-emerald-600/40 text-white" : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
             }`}
           >
             {option.label}
@@ -137,7 +137,7 @@ function ColorPicker({
             onClick={() => onChange(color)}
             style={{ backgroundColor: color }}
             className={`h-6 w-6 rounded-full border transition ${
-              active ? "border-white ring-2 ring-violet-500/60" : "border-white/15 hover:scale-110"
+              active ? "border-white ring-2 ring-emerald-500/60" : "border-white/15 hover:scale-110"
             }`}
           />
         );
@@ -190,14 +190,14 @@ function PriceGenerator({
 }) {
   const discount = discountPercent(element.price, element.oldPrice);
   return (
-    <div className="space-y-3 rounded-xl border border-violet-900/30 bg-slate-950/40 p-3">
+    <div className="space-y-3 rounded-xl border border-white/10 bg-slate-950/40 p-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-200">Price tag generator</span>
         <select
           value={element.currency}
           onChange={(event) => onChange({ currency: event.target.value as CurrencyCode })}
           aria-label="Currency"
-          className="rounded-lg border border-violet-900/30 bg-slate-950 px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-violet-500/50"
+          className="rounded-lg border border-white/10 bg-slate-950 px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500/50"
         >
           {CURRENCIES.map((code) => (
             <option key={code} value={code}>
@@ -245,7 +245,7 @@ function PriceGenerator({
         disabled={discount === null}
         onClick={() => discount !== null && onAddDiscountBadge(discount)}
         title={discount === null ? "Set an old price higher than the price" : undefined}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-violet-500/30 bg-violet-600/15 px-2.5 py-2 text-[11px] font-medium text-violet-200 transition hover:bg-violet-600/25 disabled:opacity-40"
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-600/15 px-2.5 py-2 text-[11px] font-medium text-emerald-200 transition hover:bg-emerald-600/25 disabled:opacity-40"
       >
         <BadgePercent className="h-3.5 w-3.5" />
         {discount !== null ? `Add “-${discount}% OFF” badge` : "Add discount badge"}
@@ -280,7 +280,7 @@ function RangeField({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full accent-violet-500"
+        className="w-full accent-emerald-500"
       />
     </Field>
   );
@@ -363,8 +363,8 @@ function TypographyFields({
                 onClick={() => onElementChange({ fontId: font.id })}
                 className={`rounded-xl border px-2 py-2 text-left transition ${
                   active
-                    ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
-                    : "border-violet-900/30 bg-slate-950/40 text-slate-300 hover:border-violet-500/20 hover:bg-white/[0.05]"
+                    ? "border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 text-white"
+                    : "border-white/10 bg-slate-950/40 text-slate-300 hover:border-emerald-500/20 hover:bg-white/[0.05]"
                 }`}
               >
                 <span className="block text-lg leading-none" style={{ fontFamily: BANNER_FONT_FAMILY[font.id] }}>
@@ -420,13 +420,13 @@ function TypographyFields({
       )}
 
       {selected.kind === "text" && (
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-violet-900/30 bg-slate-950/40 px-3 py-2.5">
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2.5">
           <span className="text-xs font-medium text-slate-400">Text shadow</span>
           <input
             type="checkbox"
             checked={Boolean(selected.shadow)}
             onChange={(event) => onElementChange({ shadow: event.target.checked })}
-            className="h-4 w-4 accent-violet-500"
+            className="h-4 w-4 accent-emerald-500"
           />
         </label>
       )}
@@ -524,7 +524,7 @@ function BannerInspector({ doc, hasImage, onDocChange, onAddText, onAddPrice }: 
                 step={0.05}
                 value={doc.imageDim}
                 onChange={(event) => onDocChange({ imageDim: Number(event.target.value) })}
-                className="w-full accent-violet-500"
+                className="w-full accent-emerald-500"
               />
             </Field>
           </>
@@ -542,8 +542,8 @@ function BannerInspector({ doc, hasImage, onDocChange, onAddText, onAddPrice }: 
         </Field>
       </div>
 
-      <p className="mt-auto flex items-start gap-2 rounded-xl border border-violet-900/30 bg-slate-950/40 p-3 text-[11px] leading-relaxed text-slate-400">
-        <MousePointerClick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-400" />
+      <p className="mt-auto flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/40 p-3 text-[11px] leading-relaxed text-slate-400">
+        <MousePointerClick className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
         Click a layer on the canvas to edit its text, font and colors. Delete removes the selected layer.
       </p>
     </div>

@@ -67,7 +67,7 @@ function TemplatesPanel({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-1 rounded-xl border border-violet-900/30 bg-slate-950/40 p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-slate-950/40 p-1">
         {[
           { value: false, label: "This size" },
           { value: true, label: "All sizes" },
@@ -78,7 +78,7 @@ function TemplatesPanel({
             aria-pressed={showAll === option.value}
             onClick={() => setShowAll(option.value)}
             className={`rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${
-              showAll === option.value ? "bg-violet-600/40 text-white" : "text-slate-400 hover:text-slate-200"
+              showAll === option.value ? "bg-emerald-600/40 text-white" : "text-slate-400 hover:text-slate-200"
             }`}
           >
             {option.label}
@@ -100,7 +100,7 @@ function TemplatesPanel({
                   type="button"
                   onClick={() => onApply(item)}
                   title={`Apply “${item.name}”`}
-                  className="group overflow-hidden rounded-xl border border-violet-900/30 bg-slate-950/40 text-left transition hover:border-violet-500/60"
+                  className="group overflow-hidden rounded-xl border border-white/10 bg-slate-950/40 text-left transition hover:border-emerald-500/60"
                 >
                   <BannerPreview
                     doc={item.doc}
@@ -174,7 +174,7 @@ function ShapeGrid({
             onClick={() => onAdd(ref)}
             title={shape.label}
             aria-label={`Add ${shape.label.toLowerCase()}`}
-            className="flex aspect-square cursor-grab items-center justify-center rounded-xl border border-violet-900/30 bg-slate-950/50 transition hover:border-violet-500/50 hover:bg-white/[0.04] active:cursor-grabbing"
+            className="flex aspect-square cursor-grab items-center justify-center rounded-xl border border-white/10 bg-slate-950/50 transition hover:border-emerald-500/50 hover:bg-white/[0.04] active:cursor-grabbing"
           >
             <BannerPreview doc={SHAPE_PREVIEWS.get(shape.id)!} width={36} fontsVersion={fontsVersion} />
           </button>
@@ -194,7 +194,7 @@ function ElementsPanel({ fontsVersion, onAdd }: { fontsVersion: number; onAdd: (
 
   return (
     <div className="space-y-4">
-      <label className="flex items-center gap-2 rounded-xl border border-violet-900/30 bg-slate-950/60 px-3 py-2 focus-within:border-violet-500/50">
+      <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 focus-within:border-emerald-500/50">
         <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
         <input
           value={query}
@@ -252,7 +252,7 @@ function TextPanel({ onAdd }: { onAdd: (ref: LibraryItemRef) => void }) {
               onDragStart={(event) => startLibraryDrag(event, ref)}
               onClick={() => onAdd(ref)}
               style={{ fontFamily: BANNER_FONT_FAMILY[preset.fontId] }}
-              className={`block w-full cursor-grab rounded-xl border border-violet-900/30 bg-slate-950/50 px-3 py-2.5 text-left text-slate-100 transition hover:border-violet-500/50 hover:bg-white/[0.04] active:cursor-grabbing ${TEXT_PRESET_CLASS[preset.id]}`}
+              className={`block w-full cursor-grab rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-left text-slate-100 transition hover:border-emerald-500/50 hover:bg-white/[0.04] active:cursor-grabbing ${TEXT_PRESET_CLASS[preset.id]}`}
             >
               {preset.label}
             </button>
@@ -273,7 +273,7 @@ function TextPanel({ onAdd }: { onAdd: (ref: LibraryItemRef) => void }) {
                 onDragStart={(event) => startLibraryDrag(event, ref)}
                 onClick={() => onAdd(ref)}
                 title={combo.label}
-                className="flex aspect-[4/3] cursor-grab flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border border-violet-900/30 bg-slate-950/60 px-2 text-center text-white transition hover:border-violet-500/50 hover:bg-white/[0.04] active:cursor-grabbing"
+                className="flex aspect-[4/3] cursor-grab flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border border-white/10 bg-slate-950/60 px-2 text-center text-white transition hover:border-emerald-500/50 hover:bg-white/[0.04] active:cursor-grabbing"
               >
                 {combo.parts.map((part) => (
                   <span
@@ -314,7 +314,7 @@ export function StudioSidebar({ doc, image, fontsVersion, onApplyTemplate, onAdd
               onClick={() => setTab(id)}
               className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[10px] font-medium transition ${
                 active
-                  ? "bg-gradient-to-b from-violet-600/40 to-indigo-600/30 text-white ring-1 ring-violet-500/40"
+                  ? "bg-gradient-to-b from-emerald-500/40 to-green-400/25 text-white ring-1 ring-emerald-500/40"
                   : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-200"
               }`}
             >

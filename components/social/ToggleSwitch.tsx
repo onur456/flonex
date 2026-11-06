@@ -24,7 +24,7 @@ export function ToggleSwitch({
       onClick={() => onChange(!checked)}
       className={`relative h-5 w-9 shrink-0 rounded-full border transition disabled:opacity-40 disabled:cursor-not-allowed ${
         checked
-          ? "bg-indigo-600 border-indigo-500"
+          ? "bg-emerald-600 border-emerald-500"
           : "bg-slate-800 border-slate-700 hover:border-slate-600"
       }`}
     >

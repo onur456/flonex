@@ -162,7 +162,7 @@ export const BADGE_LIBRARY: readonly BadgeTemplate[] = [
   { id: "discount-20", text: "-20% OFF", background: "#e11d48", color: "#ffffff", shape: "pill" },
   { id: "best-seller", text: "Best Seller", background: "#f59e0b", color: "#1c1917", shape: "tag" },
   { id: "free-shipping", text: "Free Shipping", background: "#10b981", color: "#ffffff", shape: "pill" },
-  { id: "new", text: "NEW", background: "#7c3aed", color: "#ffffff", shape: "circle" },
+  { id: "new", text: "NEW", background: "#10b981", color: "#ffffff", shape: "circle" },
   { id: "limited", text: "Limited Edition", background: "#0f172a", color: "#f8fafc", shape: "tag" },
   { id: "sale", text: "SALE", background: "#ef4444", color: "#ffffff", shape: "circle" },
   { id: "top-rated", text: "Top Rated ★", background: "#2563eb", color: "#ffffff", shape: "tag" },
@@ -292,7 +292,7 @@ export function decodeLibraryItem(raw: string): LibraryItemRef | null {
   return { kind: kind as LibraryItemKind, id };
 }
 
-export const BACKGROUND_SWATCHES = ["#0b0f19", "#111827", "#ffffff", "#f5f5f4", "#fef3c7", "#ede9fe", "#7c3aed", "#e11d48"];
+export const BACKGROUND_SWATCHES = ["#0A0C0E", "#121619", "#ffffff", "#f5f5f4", "#fef3c7", "#d1fae5", "#10b981", "#e11d48"];
 
 export const COLOR_SWATCHES = ["#ffffff", "#0f172a", "#e11d48", "#f59e0b", "#10b981", "#2563eb", "#7c3aed", "#ec4899"];
 
@@ -324,7 +324,7 @@ export function createShape(template: ShapeTemplate, x: number, y: number): Shap
     size: template.size,
     aspect: template.aspect,
     figure: template.figure,
-    color: "#7c3aed",
+    color: "#10b981",
   };
 }
 
@@ -422,7 +422,7 @@ export function clamp01(value: number): number {
 
 export const INITIAL_BANNER: BannerDocument = {
   presetId: "square",
-  background: "#0b0f19",
+  background: "#0A0C0E",
   imageFit: "cover",
   imageDim: 0.25,
   elements: [
@@ -471,7 +471,7 @@ export const INITIAL_BANNER: BannerDocument = {
       oldPrice: 49.99,
       currency: "USD",
       color: "#ffffff",
-      background: "#7c3aed",
+      background: "#10b981",
     },
   ],
 };

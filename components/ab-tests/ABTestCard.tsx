@@ -50,8 +50,8 @@ function VariantTile({
           badge === "winner"
             ? "border-amber-400/60 shadow-[0_0_25px_rgba(251,191,36,0.18)]"
             : badge === "leading"
-              ? "border-violet-500/50"
-              : "border-violet-900/30"
+              ? "border-emerald-500/50"
+              : "border-white/10"
         }`}
       >
         <VariantImage src={variant.imageUrl} alt={`${productTitle} — variant ${variantKey}`} />
@@ -68,7 +68,7 @@ function VariantTile({
           </motion.span>
         )}
         {badge === "leading" && (
-          <span className="absolute right-2 top-2 rounded-md border border-violet-500/40 bg-slate-950/80 px-2 py-1 text-[10px] font-semibold tracking-wide text-violet-200 backdrop-blur">
+          <span className="absolute right-2 top-2 rounded-md border border-emerald-500/40 bg-slate-950/80 px-2 py-1 text-[10px] font-semibold tracking-wide text-emerald-200 backdrop-blur">
             LEADING
           </span>
         )}
@@ -79,7 +79,7 @@ function VariantTile({
           {variantKey === "A" ? (
             <ShoppingBag className="w-3 h-3 shrink-0 text-emerald-400" />
           ) : (
-            <Sparkles className="w-3 h-3 shrink-0 text-violet-300" />
+            <Sparkles className="w-3 h-3 shrink-0 text-emerald-300" />
           )}
           <span className="truncate">
             <span className="font-semibold">{variantKey}</span> · {VARIANT_LABEL[variantKey]}
@@ -120,7 +120,7 @@ export function ABTestCard({ test, onApplyWinner }: ABTestCardProps) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: "easeOut" }}
-      className="rounded-2xl border border-violet-900/30 bg-[#0b0f19]/60 backdrop-blur-md p-5 flex flex-col gap-4"
+      className="rounded-2xl border border-white/10 bg-[#121619]/60 backdrop-blur-md p-5 flex flex-col gap-4"
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -164,7 +164,7 @@ export function ABTestCard({ test, onApplyWinner }: ABTestCardProps) {
           dimmed={pick === "A"}
           productTitle={test.productTitle}
         />
-        <span className="pointer-events-none absolute left-1/2 top-[calc((100%-1.5rem)/2)] -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full border border-violet-900/40 bg-[#0b0f19] flex items-center justify-center text-[10px] font-bold uppercase text-slate-400">
+        <span className="pointer-events-none absolute left-1/2 top-[calc((100%-1.5rem)/2)] -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full border border-white/10 bg-[#121619] flex items-center justify-center text-[10px] font-bold uppercase text-slate-400">
           vs
         </span>
       </div>
@@ -192,7 +192,7 @@ export function ABTestCard({ test, onApplyWinner }: ABTestCardProps) {
                 ? `Make variant ${pick} the main product image in Shopify`
                 : "Not enough traffic to pick a winner yet"
             }
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 via-indigo-500 to-fuchsia-500 shadow-[0_0_25px_rgba(124,58,237,0.3)] transition hover:opacity-95 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_25px_rgba(16,185,129,0.2)] transition hover:opacity-95 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
           >
             {isApplying ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

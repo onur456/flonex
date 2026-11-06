@@ -43,7 +43,7 @@ function EmptyState({
 function LoadingState() {
   return (
     <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-10 flex flex-col items-center gap-2">
-      <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
+      <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
       <p className="text-xs text-slate-400">Loading A/B tests...</p>
     </div>
   );
@@ -109,7 +109,7 @@ export function ABTestsView({ authReady, isSignedIn }: ABTestsViewProps) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-              <FlaskConical className="w-4 h-4 text-indigo-400" /> Image A/B Tests
+              <FlaskConical className="w-4 h-4 text-emerald-400" /> Image A/B Tests
             </div>
             <p className="text-xs text-slate-400 mt-1">
               Compare your current Shopify image with a FLONEX generation and keep the winner.
@@ -119,7 +119,7 @@ export function ABTestsView({ authReady, isSignedIn }: ABTestsViewProps) {
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 via-indigo-500 to-fuchsia-500 shadow-[0_0_25px_rgba(124,58,237,0.3)] transition hover:opacity-95"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_25px_rgba(16,185,129,0.2)] transition hover:opacity-95"
             >
               <Plus className="w-4 h-4" />
               Start A/B Test
@@ -137,7 +137,7 @@ export function ABTestsView({ authReady, isSignedIn }: ABTestsViewProps) {
           >
             <Link
               href="/login"
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-green-400 hover:opacity-95 text-xs font-semibold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)] transition"
             >
               Sign In
             </Link>

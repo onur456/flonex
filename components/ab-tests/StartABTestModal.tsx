@@ -39,20 +39,20 @@ export function productKey(shopDomain: string, productId: string): string {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-violet-900/30 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50";
+  "w-full rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/50";
 
 function tileClass(selected: boolean) {
   return `relative aspect-[4/5] rounded-xl overflow-hidden border bg-slate-950 transition disabled:opacity-40 disabled:cursor-not-allowed ${
     selected
-      ? "border-violet-500 ring-2 ring-violet-500/30"
-      : "border-violet-900/30 hover:border-violet-500/40"
+      ? "border-emerald-500 ring-2 ring-emerald-500/30"
+      : "border-white/10 hover:border-emerald-500/40"
   }`;
 }
 
 function StepTitle({ step, title }: { step: number; title: string }) {
   return (
     <h3 className="text-xs font-medium text-slate-400">
-      <span className="mr-1.5 text-violet-300 tabular-nums">{step}.</span>
+      <span className="mr-1.5 text-emerald-300 tabular-nums">{step}.</span>
       {title}
     </h3>
   );
@@ -60,7 +60,7 @@ function StepTitle({ step, title }: { step: number; title: string }) {
 
 function EmptyHint({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-violet-900/40 bg-slate-950/40 p-6 text-center">
+    <div className="rounded-xl border border-dashed border-white/10 bg-slate-950/40 p-6 text-center">
       <ImageIcon className="w-6 h-6 text-slate-600 mx-auto mb-2" />
       <p className="text-xs text-slate-400">{children}</p>
     </div>
@@ -82,7 +82,7 @@ function GenerationTile({
     <button type="button" disabled={disabled} onClick={onSelect} className={tileClass(selected)}>
       <VariantImage src={asset.url} alt={asset.productName ?? "FLONEX generation"} />
       {selected && (
-        <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-full bg-violet-600 flex items-center justify-center">
+        <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-full bg-emerald-600 flex items-center justify-center">
           <Check className="w-3 h-3 text-white" />
         </span>
       )}
@@ -222,9 +222,9 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.98 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-violet-900/30 bg-[#0b0f19]/90 backdrop-blur-xl shadow-[0_0_25px_rgba(124,58,237,0.3)]"
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#121619]/90 backdrop-blur-xl shadow-[0_0_25px_rgba(16,185,129,0.2)]"
       >
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-violet-900/30 bg-[#0b0f19]/95 backdrop-blur">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 border-b border-white/10 bg-[#121619]/95 backdrop-blur">
           <div>
             <h2 id="ab-test-modal-title" className="text-base font-semibold text-white">
               Start A/B Test
@@ -246,7 +246,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
         <div className="p-6 space-y-6">
           {isLoading ? (
             <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-400">
-              <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
               Loading stores and generations...
             </div>
           ) : stores.length === 0 ? (
@@ -282,7 +282,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
 
                 {isLoadingProducts ? (
                   <div className="flex items-center gap-2 py-6 justify-center text-xs text-slate-400">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-400" /> Loading products...
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" /> Loading products...
                   </div>
                 ) : filteredProducts.length === 0 ? (
                   <p className="py-6 text-center text-xs text-slate-500">
@@ -301,11 +301,11 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
                           onClick={() => selectProduct(item)}
                           className={`flex items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition ${
                             active
-                              ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
-                              : "border-violet-900/30 bg-slate-950/40 text-slate-300 hover:border-violet-500/20 hover:bg-white/[0.05]"
+                              ? "border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 text-white"
+                              : "border-white/10 bg-slate-950/40 text-slate-300 hover:border-emerald-500/20 hover:bg-white/[0.05]"
                           } ${busy ? "opacity-40 cursor-not-allowed hover:bg-slate-950/40" : ""}`}
                         >
-                          <div className="h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-violet-900/30 bg-slate-950">
+                          <div className="h-10 w-10 shrink-0 rounded-lg overflow-hidden border border-white/10 bg-slate-950">
                             <VariantImage src={item.imageUrl} alt="" compact />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -314,7 +314,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
                               {busy ? "Test already running" : item.status.toLowerCase()}
                             </p>
                           </div>
-                          {active && <Check className="w-4 h-4 shrink-0 text-violet-300" />}
+                          {active && <Check className="w-4 h-4 shrink-0 text-emerald-300" />}
                         </button>
                       );
                     })}
@@ -385,8 +385,8 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
                         aria-pressed={active}
                         className={`rounded-xl border px-3 py-2.5 text-sm font-medium tabular-nums transition ${
                           active
-                            ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
-                            : "border-violet-900/30 bg-slate-950/40 text-slate-300 hover:border-violet-500/20 hover:bg-white/[0.05]"
+                            ? "border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 text-white"
+                            : "border-white/10 bg-slate-950/40 text-slate-300 hover:border-emerald-500/20 hover:bg-white/[0.05]"
                         }`}
                       >
                         {days} days
@@ -406,7 +406,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
           )}
         </div>
 
-        <footer className="sticky bottom-0 flex justify-end gap-2 px-6 py-4 border-t border-violet-900/30 bg-[#0b0f19]/95">
+        <footer className="sticky bottom-0 flex justify-end gap-2 px-6 py-4 border-t border-white/10 bg-[#121619]/95">
           <button
             type="button"
             onClick={onClose}
@@ -419,7 +419,7 @@ export function StartABTestModal({ busyProductKeys, onClose, onStarted }: StartA
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 via-indigo-500 to-fuchsia-500 shadow-[0_0_25px_rgba(124,58,237,0.3)] disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_25px_rgba(16,185,129,0.2)] disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -393,7 +393,7 @@ export function BannerStudioView() {
       <section className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex rounded-xl border border-violet-900/30 bg-slate-950/40 p-1">
+            <div className="flex rounded-xl border border-white/10 bg-slate-950/40 p-1">
               <button
                 type="button"
                 onClick={undo}
@@ -437,7 +437,7 @@ export function BannerStudioView() {
                 {exportedName}
               </span>
             )}
-            <div className="flex rounded-xl border border-violet-900/30 bg-slate-950/40 p-1">
+            <div className="flex rounded-xl border border-white/10 bg-slate-950/40 p-1">
               {EXPORT_FORMATS.map((format) => (
                 <button
                   key={format.id}
@@ -445,7 +445,7 @@ export function BannerStudioView() {
                   aria-pressed={exportFormat === format.id}
                   onClick={() => setExportFormat(format.id)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
-                    exportFormat === format.id ? "bg-violet-600/40 text-white" : "text-slate-400 hover:text-slate-200"
+                    exportFormat === format.id ? "bg-emerald-600/40 text-white" : "text-slate-400 hover:text-slate-200"
                   }`}
                 >
                   {format.label}
@@ -456,7 +456,7 @@ export function BannerStudioView() {
               type="button"
               onClick={handleExport}
               disabled={isExporting || isPhotoLoading}
-              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 via-indigo-500 to-fuchsia-500 shadow-[0_0_25px_rgba(124,58,237,0.3)] transition hover:opacity-95 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_25px_rgba(16,185,129,0.2)] transition hover:opacity-95 disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
             >
               {isExporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
               Export {exportFormat === "png" ? "PNG" : "JPG"}
@@ -475,9 +475,9 @@ export function BannerStudioView() {
           onDropItem={dropLibraryItem}
         />
 
-        <div className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1 [scrollbar-color:#4c1d95_transparent] [scrollbar-width:thin]">
+        <div className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1 [scrollbar-color:#10b981_transparent] [scrollbar-width:thin]">
           <ImageSourceButtons onFile={handleUpload} onChooseGeneration={() => setIsPickerOpen(true)} />
-          <span className="mx-1 h-10 w-px shrink-0 bg-violet-900/40" aria-hidden />
+          <span className="mx-1 h-10 w-px shrink-0 bg-white/10" aria-hidden />
 
           <button
             type="button"
@@ -485,8 +485,8 @@ export function BannerStudioView() {
             aria-pressed={!photo}
             className={`h-16 w-16 shrink-0 rounded-xl border bg-slate-950/40 flex flex-col items-center justify-center gap-1 text-[10px] transition ${
               photo
-                ? "border-violet-900/30 text-slate-500 hover:border-violet-500/40 hover:text-slate-300"
-                : "border-violet-500 text-slate-200 ring-2 ring-violet-500/30"
+                ? "border-white/10 text-slate-500 hover:border-emerald-500/40 hover:text-slate-300"
+                : "border-emerald-500 text-slate-200 ring-2 ring-emerald-500/30"
             }`}
           >
             <ImageOff className="w-4 h-4" />
@@ -496,7 +496,7 @@ export function BannerStudioView() {
           {photo?.source === "upload" && (
             <button
               type="button"
-              className="h-16 w-16 shrink-0 rounded-xl overflow-hidden border border-violet-500 ring-2 ring-violet-500/30"
+              className="h-16 w-16 shrink-0 rounded-xl overflow-hidden border border-emerald-500 ring-2 ring-emerald-500/30"
               title={photo.label}
             >
               <img src={photo.url} alt={photo.label} className="h-full w-full object-cover" />
@@ -525,7 +525,7 @@ export function BannerStudioView() {
                   }
                   title={asset.productName ?? undefined}
                   className={`h-16 w-16 shrink-0 rounded-xl overflow-hidden border bg-slate-950 transition ${
-                    active ? "border-violet-500 ring-2 ring-violet-500/30" : "border-violet-900/30 hover:border-violet-500/40"
+                    active ? "border-emerald-500 ring-2 ring-emerald-500/30" : "border-white/10 hover:border-emerald-500/40"
                   }`}
                 >
                   <img src={asset.url} alt="" loading="lazy" className="h-full w-full object-cover" />

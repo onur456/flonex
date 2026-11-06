@@ -92,9 +92,9 @@ function PickerBody({ onClose, onSelect, selectedUrl }: Omit<GenerationPickerMod
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.98 }}
         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-        className="relative flex max-h-[min(80vh,760px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-violet-900/40 bg-[#0b0f19]/95 shadow-[0_0_60px_rgba(124,58,237,0.25)]"
+        className="relative flex max-h-[min(80vh,760px)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121619]/95 shadow-[0_0_60px_rgba(16,185,129,0.2)]"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-violet-900/30 px-6 py-4">
+        <header className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-slate-100">
               FLONEX Generations
@@ -112,7 +112,7 @@ function PickerBody({ onClose, onSelect, selectedUrl }: Omit<GenerationPickerMod
         </header>
 
         <div className="flex items-center gap-2 px-6 pt-4">
-          <label className="flex flex-1 items-center gap-2 rounded-xl border border-violet-900/30 bg-slate-950/60 px-3 py-2 focus-within:border-violet-500/50">
+          <label className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 focus-within:border-emerald-500/50">
             <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
             <input
               ref={searchRef}
@@ -128,13 +128,13 @@ function PickerBody({ onClose, onSelect, selectedUrl }: Omit<GenerationPickerMod
             disabled={state.status === "loading"}
             title="Refresh"
             aria-label="Refresh generations"
-            className="rounded-xl border border-violet-900/30 bg-slate-950/60 p-2.5 text-slate-400 transition hover:border-violet-500/40 hover:text-slate-200 disabled:opacity-40"
+            className="rounded-xl border border-white/10 bg-slate-950/60 p-2.5 text-slate-400 transition hover:border-emerald-500/40 hover:text-slate-200 disabled:opacity-40"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${state.status === "loading" ? "animate-spin" : ""}`} />
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 [scrollbar-color:#4c1d95_transparent] [scrollbar-width:thin]">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 [scrollbar-color:#10b981_transparent] [scrollbar-width:thin]">
           {state.status === "loading" && (
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5" aria-label="Loading generations">
               {Array.from({ length: 10 }, (_, index) => (
@@ -150,7 +150,7 @@ function PickerBody({ onClose, onSelect, selectedUrl }: Omit<GenerationPickerMod
               <button
                 type="button"
                 onClick={reload}
-                className="rounded-xl border border-violet-500/30 bg-violet-600/15 px-4 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-600/25"
+                className="rounded-xl border border-emerald-500/30 bg-emerald-600/15 px-4 py-2 text-xs font-medium text-emerald-200 transition hover:bg-emerald-600/25"
               >
                 Try again
               </button>
@@ -181,10 +181,10 @@ function PickerBody({ onClose, onSelect, selectedUrl }: Omit<GenerationPickerMod
                       onClick={() => onSelect(asset)}
                       aria-pressed={selected}
                       title={label}
-                      className={`group relative block aspect-square w-full overflow-hidden rounded-xl border bg-slate-950 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+                      className={`group relative block aspect-square w-full overflow-hidden rounded-xl border bg-slate-950 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                         selected
-                          ? "border-violet-500 ring-2 ring-violet-500/40"
-                          : "border-violet-900/30 hover:border-violet-500/60"
+                          ? "border-emerald-500 ring-2 ring-emerald-500/40"
+                          : "border-white/10 hover:border-emerald-500/60"
                       }`}
                     >
                       <img
@@ -200,7 +200,7 @@ function PickerBody({ onClose, onSelect, selectedUrl }: Omit<GenerationPickerMod
                         </span>
                       </span>
                       {selected && (
-                        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-violet-600 text-white shadow">
+                        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white shadow">
                           <Check className="h-3 w-3" />
                         </span>
                       )}
@@ -213,7 +213,7 @@ function PickerBody({ onClose, onSelect, selectedUrl }: Omit<GenerationPickerMod
         </div>
 
         {state.status === "ready" && state.assets.length > 0 && (
-          <footer className="border-t border-violet-900/30 px-6 py-3 text-[11px] text-slate-500">
+          <footer className="border-t border-white/10 px-6 py-3 text-[11px] text-slate-500">
             {state.assets.length} image{state.assets.length === 1 ? "" : "s"} · click one to use it
           </footer>
         )}

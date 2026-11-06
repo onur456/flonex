@@ -21,13 +21,13 @@ export function PresetPicker({ value, onChange }: PresetPickerProps) {
             onClick={() => onChange(preset.id)}
             className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
               active
-                ? "border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/30 to-purple-600/30 text-white"
-                : "border-transparent text-slate-400 hover:border-violet-500/20 hover:bg-white/[0.05] hover:text-slate-200"
+                ? "border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 text-white"
+                : "border-transparent text-slate-400 hover:border-emerald-500/20 hover:bg-white/[0.05] hover:text-slate-200"
             }`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center">
               <span
-                className={`block rounded-[3px] border-2 ${active ? "border-violet-300" : "border-slate-500"}`}
+                className={`block rounded-[3px] border-2 ${active ? "border-emerald-300" : "border-slate-500"}`}
                 style={{ width: (preset.width / longSide) * 28, height: (preset.height / longSide) * 28 }}
               />
             </span>

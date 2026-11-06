@@ -203,7 +203,7 @@ export function GenerationsView({ onCreate, onPublish }: GenerationsViewProps) {
           <button
             type="button"
             onClick={onCreate}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-600/20 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-600/30"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-600/20 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600/30"
           >
             <Sparkles className="h-4 w-4" />
             Create Content
@@ -217,7 +217,7 @@ export function GenerationsView({ onCreate, onPublish }: GenerationsViewProps) {
             const busy = busyId === asset.id;
             return (
               <li key={asset.id}>
-                <article className="group relative overflow-hidden rounded-xl border border-violet-900/30 bg-slate-950 transition hover:border-violet-500/50">
+                <article className="group relative overflow-hidden rounded-xl border border-white/10 bg-slate-950 transition hover:border-emerald-500/50">
                   <div className="relative aspect-[3/4] bg-slate-900">
                     <AssetPreview asset={asset} />
                     <span className="absolute left-2 top-2 rounded-md border border-white/10 bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-100">
@@ -225,11 +225,11 @@ export function GenerationsView({ onCreate, onPublish }: GenerationsViewProps) {
                     </span>
                     {busy && (
                       <div className="absolute inset-0 flex items-center justify-center bg-slate-950/55">
-                        <Loader2 className="h-5 w-5 animate-spin text-violet-200" />
+                        <Loader2 className="h-5 w-5 animate-spin text-emerald-200" />
                       </div>
                     )}
                   </div>
-                  <div className="space-y-2 border-t border-violet-900/20 px-3 py-2.5">
+                  <div className="space-y-2 border-t border-white/10 px-3 py-2.5">
                     <div className="min-w-0">
                       <p className="truncate text-xs font-medium text-slate-100">{asset.title}</p>
                       <p className="text-[10px] tabular-nums text-slate-500">
@@ -352,10 +352,10 @@ function ActionButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex h-7 flex-1 items-center justify-center rounded-lg border text-slate-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:opacity-40 ${
+      className={`inline-flex h-7 flex-1 items-center justify-center rounded-lg border text-slate-300 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-40 ${
         danger
           ? "border-rose-500/20 hover:border-rose-400/40 hover:bg-rose-500/10 hover:text-rose-200"
-          : "border-violet-900/30 hover:border-violet-500/40 hover:bg-white/[0.06] hover:text-white"
+          : "border-white/10 hover:border-emerald-500/40 hover:bg-white/[0.06] hover:text-white"
       }`}
     >
       {children}

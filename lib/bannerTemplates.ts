@@ -99,7 +99,7 @@ export const BANNER_TEMPLATES: readonly BannerTemplate[] = [
     badge(0.86, 0.42, 5, "NEW", "#b45309", "#ffffff", "circle"),
     price(0.5, 0.86, 7, 59, null, "#1c1917", "#fafaf9"),
   ]),
-  template("spotlight", "Product spotlight", "square", "#0b0f19", 0.15, [
+  template("spotlight", "Product spotlight", "square", "#0A0C0E", 0.15, [
     shape(0.5, 0.9, 100, 0.2, "rect", "#7c3aed", 0.92),
     text(0.5, 0.865, 5, "montserrat", 800, "Wireless Headphones"),
     text(0.5, 0.935, 2.6, "geist", 400, "Free shipping · 2-year warranty", "#ede9fe"),
@@ -133,7 +133,7 @@ export const BANNER_TEMPLATES: readonly BannerTemplate[] = [
     price(0.5, 0.8, 8, 89, 119, "#f59e0b", "#1c1917"),
     text(0.5, 0.92, 3, "geist", 600, "TAP TO SHOP", "#cbd5e1", true),
   ]),
-  template("hero-split", "Hero split", "marketplace", "#0b0f19", 0, [
+  template("hero-split", "Hero split", "marketplace", "#0A0C0E", 0, [
     shape(0.2, 0.5, 107, 0.94, "rect", "#7c3aed"),
     shape(0.36, 0.15, 8, 1, "sparkle", "#fde68a"),
     text(0.2, 0.33, 16, "bebas", 400, "Summer Deals"),

@@ -27,7 +27,7 @@ export function ImageSourceButtons({ onFile, onChooseGeneration, disabled, varia
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={disabled}
-        className={`inline-flex items-center border border-violet-900/40 bg-slate-950/60 font-medium text-slate-300 transition hover:border-violet-500/40 hover:bg-white/[0.04] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${sizing}`}
+        className={`inline-flex items-center border border-white/10 bg-slate-950/60 font-medium text-slate-300 transition hover:border-emerald-500/40 hover:bg-white/[0.04] hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${sizing}`}
       >
         <MonitorUp className={icon} />
         Upload from PC
@@ -36,7 +36,7 @@ export function ImageSourceButtons({ onFile, onChooseGeneration, disabled, varia
         type="button"
         onClick={onChooseGeneration}
         disabled={disabled}
-        className={`inline-flex items-center border border-violet-500/40 bg-gradient-to-r from-violet-600/30 via-indigo-600/25 to-fuchsia-600/30 font-semibold text-violet-100 shadow-[0_0_20px_rgba(124,58,237,0.2)] transition hover:border-violet-400/70 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none ${sizing}`}
+        className={`inline-flex items-center border border-emerald-500/40 bg-gradient-to-r from-emerald-500/30 to-green-400/30 font-semibold text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.2)] transition hover:border-emerald-400/70 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none ${sizing}`}
       >
         <Images className={icon} />
         <span className="text-left">

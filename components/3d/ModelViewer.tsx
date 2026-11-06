@@ -20,7 +20,7 @@ function CanvasLoader() {
   return (
     <Html center>
       <div className="flex items-center gap-2 rounded-lg bg-slate-950/80 px-3 py-2 text-[11px] text-slate-300 border border-slate-800">
-        <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-400" />
+        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
         Loading mesh...
       </div>
     </Html>

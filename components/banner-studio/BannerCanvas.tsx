@@ -49,7 +49,7 @@ const HANDLE_GRAB = 9;
 const CORNER_CURSORS = ["nwse-resize", "nesw-resize", "nesw-resize", "nwse-resize"];
 
 const CHECKERBOARD = {
-  backgroundImage: "conic-gradient(#111827 25%, #0b0f19 0 50%, #111827 0 75%, #0b0f19 0)",
+  backgroundImage: "conic-gradient(#121619 25%, #0A0C0E 0 50%, #121619 0 75%, #0A0C0E 0)",
   backgroundSize: "24px 24px",
 };
 
@@ -210,7 +210,7 @@ export function BannerCanvas({
 
   return (
     <div
-      className="relative flex-1 min-h-0 rounded-2xl border border-violet-900/30 overflow-hidden"
+      className="relative flex-1 min-h-0 rounded-2xl border border-white/10 overflow-hidden"
       style={CHECKERBOARD}
     >
       <div
@@ -229,7 +229,7 @@ export function BannerCanvas({
           aria-label={`${preset.label} banner canvas`}
           style={{ width: displayWidth, height: displayHeight }}
           className={`block touch-none shadow-2xl shadow-black/50 ring-1 ring-white/10 transition-[outline-color] outline outline-2 outline-offset-4 ${
-            isDropTarget ? "outline-violet-400/80" : "outline-transparent"
+            isDropTarget ? "outline-emerald-400/80" : "outline-transparent"
           }`}
         />
       </div>

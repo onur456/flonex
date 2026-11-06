@@ -986,7 +986,7 @@ const [isUploading, setIsUploading] = useState(false);
                   type="button"
                   onClick={() => handleBuyPlan(tier)}
                   disabled={isBuyingCredits || locked}
-                  className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-violet-600/30 border border-slate-700 hover:border-violet-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
+                  className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
                 >
                   {current ? `${plan.name} · current` : `${plan.name} · ${plan.priceLabel}`}
                 </button>
