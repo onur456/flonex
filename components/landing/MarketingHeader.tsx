@@ -3,7 +3,7 @@ import { Menu } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 
 const focus =
-  "rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400";
+  "rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
 
 const NAV = [
   { href: "/#features", label: "Features" },
@@ -13,7 +13,7 @@ const NAV = [
 
 export function MarketingHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#090A0F]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0A0C0E]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
         <BrandMark />
 
@@ -22,7 +22,7 @@ export function MarketingHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className={`${focus} text-sm text-white/65 transition hover:text-white`}
+              className={`${focus} text-sm text-zinc-400 transition hover:text-white`}
             >
               {item.label}
             </Link>
@@ -32,13 +32,13 @@ export function MarketingHeader() {
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className={`${focus} hidden px-3 py-1.5 text-sm font-medium text-white/70 transition hover:text-white sm:inline`}
+            className={`${focus} hidden px-3 py-1.5 text-sm font-medium text-zinc-400 transition hover:text-white sm:inline`}
           >
             Sign In
           </Link>
           <Link
             href="/studio"
-            className={`${focus} whitespace-nowrap rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 px-3 py-1.5 text-xs font-semibold text-white shadow-lg shadow-purple-600/20 transition hover:opacity-95 sm:text-sm`}
+            className={`${focus} whitespace-nowrap rounded-lg bg-gradient-to-r from-emerald-500 to-green-400 px-3 py-1.5 text-xs font-semibold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)] transition hover:opacity-95 sm:text-sm`}
           >
             <span className="sm:hidden">Studio</span>
             <span className="hidden sm:inline">Open AI Studio</span>
@@ -51,19 +51,19 @@ export function MarketingHeader() {
               <Menu className="h-4 w-4" aria-hidden />
               <span className="sr-only">Open menu</span>
             </summary>
-            <div className="absolute right-0 mt-2 w-52 rounded-xl border border-white/10 bg-[#090A0F]/95 p-2 shadow-2xl backdrop-blur-xl">
+            <div className="absolute right-0 mt-2 w-52 rounded-xl border border-white/10 bg-[#121619] p-2 shadow-2xl backdrop-blur-xl">
               {NAV.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`${focus} block px-3 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white`}
+                  className={`${focus} block px-3 py-2 text-sm text-zinc-400 hover:bg-white/5 hover:text-white`}
                 >
                   {item.label}
                 </Link>
               ))}
               <Link
                 href="/login"
-                className={`${focus} block px-3 py-2 text-sm text-white/75 hover:bg-white/5 hover:text-white sm:hidden`}
+                className={`${focus} block px-3 py-2 text-sm text-zinc-400 hover:bg-white/5 hover:text-white sm:hidden`}
               >
                 Sign In
               </Link>

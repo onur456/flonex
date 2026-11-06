@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const linkClass =
-  "text-slate-400 hover:text-slate-100 underline-offset-2 hover:underline rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400";
+  "text-zinc-400 hover:text-slate-100 underline-offset-2 hover:underline rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
 
 interface SiteFooterProps {
   /** Tight version for the app sidebar. */

@@ -82,7 +82,7 @@ export default function AuthCallbackPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center gap-4">
-      <Loader2 className="w-8 h-8 animate-spin text-indigo-400" />
+      <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
       <p className="text-sm text-slate-400">{message}</p>
     </div>
   );

@@ -855,20 +855,20 @@ const [isUploading, setIsUploading] = useState(false);
     : null;
 
   return (
-    <div className="flex h-screen bg-[#090A0F] text-slate-100 font-sans antialiased overflow-hidden">
+    <div className="flex h-screen bg-[#0A0C0E] text-slate-100 font-sans antialiased overflow-hidden">
       {/* SIDEBAR */}
-      <aside className="w-64 border-r border-white/10 bg-[#090A0F]/60 backdrop-blur-md flex flex-col justify-between p-4">
+      <aside className="w-64 border-r border-white/10 bg-[#0A0C0E]/60 backdrop-blur-md flex flex-col justify-between p-4">
         <div>
           {/* LOGO */}
           <div className="flex items-center gap-3 px-2 py-3 mb-6">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center font-bold text-white shadow-lg shadow-purple-600/20">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-green-400 flex items-center justify-center font-bold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)]">
               F
             </div>
             <div>
               <h1 className="text-xl font-extrabold tracking-wider bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
                 FLONEX
               </h1>
-              <p className="text-[10px] text-indigo-400 font-medium tracking-widest uppercase">AI CMO Engine</p>
+              <p className="text-[10px] text-emerald-400 font-medium tracking-widest uppercase">AI CMO Engine</p>
             </div>
           </div>
 
@@ -958,7 +958,7 @@ const [isUploading, setIsUploading] = useState(false);
           </div>
           <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mb-3">
             <div 
-              className="bg-gradient-to-r from-amber-500 to-indigo-500 h-full transition-all duration-300"
+              className="bg-gradient-to-r from-emerald-500 to-green-400 h-full transition-all duration-300"
               style={{ width: `${Math.min(100, ((credits ?? 0) / creditCap(planTier)) * 100)}%` }}
             />
           </div>
@@ -969,7 +969,7 @@ const [isUploading, setIsUploading] = useState(false);
                 type="button"
                 onClick={() => handleBuyCredits(pack)}
                 disabled={isBuyingCredits}
-                className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
+                className="px-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/40 text-[10px] font-semibold text-slate-300 hover:text-white transition disabled:opacity-50"
               >
                 {`${pack.credits} · ${pack.priceLabel}`}
               </button>
@@ -999,9 +999,9 @@ const [isUploading, setIsUploading] = useState(false);
       </aside>
 
       {/* MAIN WORKSPACE */}
-      <main className="flex-1 flex flex-col overflow-y-auto bg-[#090A0F]">
+      <main className="flex-1 flex flex-col overflow-y-auto bg-[#0A0C0E]">
         {/* HEADER */}
-        <header className="h-16 border-b border-white/10 px-8 flex items-center justify-between bg-[#090A0F]/80 backdrop-blur-md sticky top-0 z-10">
+        <header className="h-16 border-b border-white/10 px-8 flex items-center justify-between bg-[#0A0C0E]/80 backdrop-blur-md sticky top-0 z-10">
           <div>
             <h2 className="text-lg font-semibold text-slate-100">{workspaceHeader.title}</h2>
             <p className="text-xs text-slate-400">{workspaceHeader.subtitle}</p>
@@ -1014,7 +1014,7 @@ const [isUploading, setIsUploading] = useState(false);
             ) : user ? (
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-lg bg-slate-800/60 border border-slate-700/80">
-                  <div className="h-7 w-7 rounded-md bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-xs font-bold text-white">
+                  <div className="h-7 w-7 rounded-md bg-gradient-to-tr from-emerald-500 to-green-400 flex items-center justify-center text-xs font-bold text-white">
                     {userLabel.charAt(0).toUpperCase()}
                   </div>
                   <span className="text-xs text-slate-200 max-w-[180px] truncate">
@@ -1040,7 +1040,7 @@ const [isUploading, setIsUploading] = useState(false);
                 </Link>
                 <Link
                   href="/register"
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 transition"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-400 hover:opacity-95 transition"
                 >
                   Sign Up
                 </Link>
@@ -1201,9 +1201,9 @@ const [isUploading, setIsUploading] = useState(false);
               
               {/* UPLOAD BOX */}
               {/* UPLOAD BOX */}
-<div className="border-2 border-dashed border-slate-800 hover:border-indigo-500/50 bg-slate-900/40 rounded-2xl p-6 text-center transition-colors">
+<div className="border-2 border-dashed border-white/10 hover:border-emerald-500/50 bg-[#121619] rounded-2xl p-6 text-center transition-colors">
   {isUploading ? (
-    <div className="flex flex-col items-center gap-2 text-indigo-400">
+    <div className="flex flex-col items-center gap-2 text-emerald-400">
       <Loader2 className="w-8 h-8 animate-spin" />
       <span className="text-sm font-medium">Uploading photo...</span>
     </div>
@@ -1216,7 +1216,7 @@ const [isUploading, setIsUploading] = useState(false);
       />
 
       {isAnalyzing && (
-        <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center text-xs text-indigo-400 font-medium gap-2">
+        <div className="absolute inset-0 bg-slate-950/70 flex items-center justify-center text-xs text-emerald-400 font-medium gap-2">
           <Loader2 className="w-4 h-4 animate-spin" />
           <span>AI is detecting product details...</span>
         </div>
@@ -1234,7 +1234,7 @@ const [isUploading, setIsUploading] = useState(false);
     </div>
   ) : (
     <label className="flex flex-col items-center justify-center gap-2 cursor-pointer py-4">
-      <div className="p-3 bg-slate-800/80 rounded-full text-indigo-400">
+      <div className="p-3 bg-slate-800/80 rounded-full text-emerald-400">
         <Upload className="w-6 h-6" />
       </div>
       <p className="text-sm font-medium text-slate-200">Drop product photo here</p>
@@ -1253,7 +1253,7 @@ const [isUploading, setIsUploading] = useState(false);
               )}
 
               {/* PRODUCT INFO BLOCK (THIS IS) */}
-              <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 space-y-4">
+              <div className="bg-[#121619] border border-white/10 rounded-2xl p-5 space-y-4">
                 <div className="flex justify-between items-center border-b border-slate-800/80 pb-2">
                   <span className="text-xs italic text-slate-400 font-serif">This is</span>
                   <span className="text-xs font-mono text-slate-500">01</span>
@@ -1268,7 +1268,7 @@ const [isUploading, setIsUploading] = useState(false);
                       value={productName}
                       onChange={(e) => setProductName(e.target.value)}
                       placeholder={isAnalyzing ? "AI is detecting title..." : "e.g. Premium Cold Brew Coffee"}
-                      className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500/80 transition"
+                      className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500/80 transition"
                     />
                   </div>
 
@@ -1305,7 +1305,7 @@ const [isUploading, setIsUploading] = useState(false);
                               }}
                               className={`flex items-start justify-between p-2.5 rounded-lg text-left transition ${
                                 isSelected
-                                  ? "bg-indigo-600/20 border border-indigo-500/40 text-white"
+                                  ? "bg-emerald-600/20 border border-emerald-500/40 text-white"
                                   : "hover:bg-slate-800/50 text-slate-300"
                               }`}
                             >
@@ -1316,7 +1316,7 @@ const [isUploading, setIsUploading] = useState(false);
                                   <div className="text-[10px] text-slate-400">({cat.subtitle})</div>
                                 </div>
                               </div>
-                              {isSelected && <Check className="w-4 h-4 text-indigo-400 mt-1" />}
+                              {isSelected && <Check className="w-4 h-4 text-emerald-400 mt-1" />}
                             </button>
                           );
                         })}
@@ -1346,7 +1346,7 @@ const [isUploading, setIsUploading] = useState(false);
                             title={option.prompt}
                             className={`flex items-start justify-between gap-2 p-2.5 rounded-lg text-left transition ${
                               isSelected
-                                ? "bg-indigo-600/20 border border-indigo-500/40 text-white"
+                                ? "bg-emerald-600/20 border border-emerald-500/40 text-white"
                                 : "border border-transparent hover:bg-slate-800/50 text-slate-300"
                             }`}
                           >
@@ -1357,7 +1357,7 @@ const [isUploading, setIsUploading] = useState(false);
                                 <div className="text-[10px] text-slate-400 truncate">({option.subtitle})</div>
                               </div>
                             </div>
-                            {isSelected && <Check className="w-4 h-4 text-indigo-400 mt-1 shrink-0" />}
+                            {isSelected && <Check className="w-4 h-4 text-emerald-400 mt-1 shrink-0" />}
                           </button>
                         );
                       })}
@@ -1367,10 +1367,10 @@ const [isUploading, setIsUploading] = useState(false);
               </div>
 
               {/* ADVANCED SETTINGS WITH PROMPT FIELD & AI IDEA BUTTON */}
-              <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 space-y-4">
+              <div className="bg-[#121619] border border-white/10 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-                    <Sliders className="w-4 h-4 text-indigo-400" /> Advanced Parameters
+                    <Sliders className="w-4 h-4 text-emerald-400" /> Advanced Parameters
                   </div>
 
                   {/* AI IDEA BUTTON */}
@@ -1378,7 +1378,7 @@ const [isUploading, setIsUploading] = useState(false);
                     type="button"
                     onClick={handleGenerateIdea}
                     disabled={isSuggestingPrompt}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 text-xs font-semibold transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 text-xs font-semibold transition active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {isSuggestingPrompt ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1401,7 +1401,7 @@ const [isUploading, setIsUploading] = useState(false);
                           onClick={() => setAspectRatio(ratio)}
                           className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition ${
                             aspectRatio === ratio
-                              ? "bg-indigo-600/20 border-indigo-500 text-indigo-300"
+                              ? "bg-emerald-600/20 border-emerald-500 text-emerald-300"
                               : "bg-slate-800/40 border-slate-700/60 text-slate-400 hover:bg-slate-800"
                           }`}
                         >
@@ -1422,7 +1422,7 @@ const [isUploading, setIsUploading] = useState(false);
                           onClick={() => setStyle(st.toLowerCase())}
                           className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition ${
                             style === st.toLowerCase()
-                              ? "bg-indigo-600/20 border-indigo-500 text-indigo-300"
+                              ? "bg-emerald-600/20 border-emerald-500 text-emerald-300"
                               : "bg-slate-800/40 border-slate-700/60 text-slate-400 hover:bg-slate-800"
                           }`}
                         >
@@ -1443,7 +1443,7 @@ const [isUploading, setIsUploading] = useState(false);
                     value={customPrompt}
                     onChange={(e) => setCustomPrompt(e.target.value)}
                     placeholder={`Describe how you want your ${contentType} to look, or click 'AI Idea' above...`}
-                    className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/80 transition resize-none"
+                    className="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/80 transition resize-none"
                   />
                   <p className="text-[10px] text-slate-500 mt-1.5 leading-relaxed">
                     <span className="text-slate-400">
@@ -1461,8 +1461,8 @@ const [isUploading, setIsUploading] = useState(false);
                 disabled={isGenerating || isUploading || isAnalyzing}
                 className={`w-full py-4 rounded-xl font-bold text-white shadow-xl transition flex items-center justify-center gap-2 group cursor-pointer ${
                   isGenerating 
-                    ? "bg-indigo-800 opacity-75 cursor-not-allowed" 
-                    : "bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 shadow-purple-600/20"
+                    ? "bg-emerald-800 opacity-75 cursor-not-allowed" 
+                    : "bg-gradient-to-r from-emerald-500 to-green-400 hover:opacity-95 shadow-[0_0_25px_rgba(16,185,129,0.2)]"
                 }`}
               >
                 {isGenerating ? (
@@ -1481,12 +1481,12 @@ const [isUploading, setIsUploading] = useState(false);
             </div>
 
             {/* PREVIEW CANVAS (RIGHT - 5 COLS) */}
-            <div className="lg:col-span-5 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 min-h-[440px] flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <div className="lg:col-span-5 bg-[#121619] border border-white/10 rounded-2xl p-6 min-h-[440px] flex flex-col items-center justify-center text-center relative overflow-hidden">
               {isGenerating ? (
                 <div className="flex flex-col items-center gap-3">
                   <div className="relative flex items-center justify-center">
-                    <div className="w-16 h-16 rounded-full border-4 border-indigo-500/20 border-t-indigo-500 animate-spin" />
-                    <Sparkles className="w-6 h-6 text-indigo-400 absolute animate-pulse" />
+                    <div className="w-16 h-16 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 animate-spin" />
+                    <Sparkles className="w-6 h-6 text-emerald-400 absolute animate-pulse" />
                   </div>
                   <p className="text-sm font-medium text-slate-300">Creating Studio Visuals...</p>
                   <p className="text-xs text-slate-500">
@@ -1512,7 +1512,7 @@ const [isUploading, setIsUploading] = useState(false);
                   <button
                     type="button"
                     onClick={() => openPublishModal()}
-                    className="w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-500 hover:opacity-95 text-xs font-bold text-white flex items-center justify-center gap-2 transition"
+                    className="w-full py-2.5 rounded-lg bg-gradient-to-r from-emerald-500 to-green-400 hover:opacity-95 text-xs font-bold text-white flex items-center justify-center gap-2 transition"
                   >
                     <Send className="w-4 h-4" /> Publish to Social
                   </button>
@@ -1544,7 +1544,7 @@ const [isUploading, setIsUploading] = useState(false);
           <div className="pt-6 border-t border-slate-800/80">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-300">
-                <History className="w-4 h-4 text-indigo-400" /> Saved Generations
+                <History className="w-4 h-4 text-emerald-400" /> Saved Generations
               </div>
               <span className="text-xs text-slate-500">{history.length} saved</span>
             </div>
@@ -1578,8 +1578,8 @@ const [isUploading, setIsUploading] = useState(false);
                     }}
                     className={`group relative h-36 rounded-xl overflow-hidden border bg-slate-900 transition text-left ${
                       generatedImage === item.result_image_url
-                        ? "border-indigo-500 ring-2 ring-indigo-500/30"
-                        : "border-slate-800 hover:border-indigo-500/50"
+                        ? "border-emerald-500 ring-2 ring-emerald-500/30"
+                        : "border-slate-800 hover:border-emerald-500/50"
                     }`}
                   >
                     {isVideoMediaUrl(item.result_image_url) ? (

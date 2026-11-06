@@ -4,10 +4,10 @@ import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
 export const GLASS_TAB_GROUP =
-  "rounded-2xl border border-white/10 bg-[#090A0F]/60 backdrop-blur-md";
+  "rounded-2xl border border-white/10 bg-[#121619]/80 backdrop-blur-md";
 
 const ACTIVE_PILL =
-  "pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-purple-600/30 to-pink-500/30 backdrop-blur-xl border border-white/10 shadow-[0_0_25px_rgba(147,51,234,0.3)]";
+  "pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500/30 to-green-400/30 backdrop-blur-xl border border-white/10 shadow-[0_0_25px_rgba(16,185,129,0.2)]";
 
 const TAB_TRANSITION = { type: "spring" as const, stiffness: 400, damping: 30 };
 

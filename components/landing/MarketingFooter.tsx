@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandMark } from "./BrandMark";
 
 const focus =
-  "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400";
+  "rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400";
 
 const LINKS = [
   { href: "/privacy-policy", label: "Privacy Policy" },
@@ -22,14 +22,14 @@ export function MarketingFooter() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`${focus} text-sm font-medium text-white/70 underline-offset-4 hover:text-white hover:underline`}
+                className={`${focus} text-sm font-medium text-zinc-400 underline-offset-4 hover:text-white hover:underline`}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
         </div>
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-zinc-500">
           © 2026 FLONEX AI Studio. All rights reserved.
         </p>
       </div>
