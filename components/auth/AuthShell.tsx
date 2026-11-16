@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BrandMark } from "@/components/landing/BrandMark";
 
 interface AuthShellProps {
   title: string;
@@ -16,19 +16,9 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
       </div>
 
       <div className="relative w-full max-w-md">
-        <Link href="/" className="flex items-center justify-center gap-3 mb-8">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-green-400 flex items-center justify-center font-bold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)]">
-            F
-          </div>
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-wider text-white">
-              FLONEX
-            </h1>
-            <p className="text-[10px] text-emerald-400 font-medium tracking-widest uppercase text-center">
-              AI CMO Engine
-            </p>
-          </div>
-        </Link>
+        <div className="mb-8 flex justify-center">
+          <BrandMark subtitle="AI CMO Engine" titleAs="h1" />
+        </div>
 
         <div className="bg-[#121619] border border-white/10 rounded-2xl p-8 shadow-[0_0_25px_rgba(16,185,129,0.2)] backdrop-blur-sm">
           <div className="mb-6 text-center">

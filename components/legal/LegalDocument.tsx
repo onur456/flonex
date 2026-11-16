@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BrandMark } from "@/components/landing/BrandMark";
 import { LEGAL_DRAFT_NOTICE, LEGAL_UPDATED } from "./legalMeta";
 import { SiteFooter } from "./SiteFooter";
 
@@ -44,19 +45,7 @@ export function LegalDocument({
 
       <header className="relative border-b border-white/10 bg-[#0A0C0E]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <Link href="/" className="flex items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-green-400 text-sm font-bold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)]">
-              F
-            </span>
-            <span>
-              <span className="block text-lg font-extrabold tracking-wider text-white">
-                FLONEX
-              </span>
-              <span className="block text-[10px] font-medium uppercase tracking-widest text-emerald-400">
-                AI CMO Engine
-              </span>
-            </span>
-          </Link>
+          <BrandMark subtitle="AI CMO Engine" />
           <nav aria-label="Document" className="flex items-center gap-4">
             <Link href={otherHref} className={navLink}>
               {otherLabel}

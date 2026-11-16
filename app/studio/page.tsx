@@ -36,6 +36,7 @@ import { ABTestsView } from "@/components/ab-tests/ABTestsView";
 import { BannerStudioView } from "@/components/banner-studio/BannerStudioView";
 import { GenerationsView } from "@/components/generations/GenerationsView";
 import { ImageTo3DTab } from "@/components/3d/ImageTo3DTab";
+import { BrandMark } from "@/components/landing/BrandMark";
 import { GlassTabButton, GLASS_TAB_GROUP } from "@/components/ui/GlassTabButton";
 import { PublishModal, type PublishMedia } from "@/components/social/PublishModal";
 import { SocialAccounts, type SocialNotice } from "@/components/social/SocialAccounts";
@@ -859,17 +860,8 @@ const [isUploading, setIsUploading] = useState(false);
       {/* SIDEBAR */}
       <aside className="w-64 border-r border-white/10 bg-[#0A0C0E]/60 backdrop-blur-md flex flex-col justify-between p-4">
         <div>
-          {/* LOGO */}
-          <div className="flex items-center gap-3 px-2 py-3 mb-6">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-green-400 flex items-center justify-center font-bold text-white shadow-[0_0_25px_rgba(16,185,129,0.2)]">
-              F
-            </div>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-wider bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-                FLONEX
-              </h1>
-              <p className="text-[10px] text-emerald-400 font-medium tracking-widest uppercase">AI CMO Engine</p>
-            </div>
+          <div className="px-2 py-3 mb-6">
+            <BrandMark href={null} subtitle="AI CMO Engine" titleAs="h1" />
           </div>
 
           {/* NAVIGATION */}

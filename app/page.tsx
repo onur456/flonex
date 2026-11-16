@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { LandingView } from "@/components/landing/LandingView";
 
 export const metadata: Metadata = {
-  title: "FLONEX — Turn Product Photos into Viral Visuals",
+  title: "Flonex — Turn Product Photos into Viral Visuals",
   description:
     "FLONEX generates studio-quality AI photos, high-converting motion videos, and automatically schedules them directly to TikTok, Instagram, Facebook, and Shopify.",
 };
