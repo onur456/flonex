@@ -311,6 +311,8 @@ const [isUploading, setIsUploading] = useState(false);
   // Промпт и AI Idea
   const [customPrompt, setCustomPrompt] = useState("");
   const [isSuggestingPrompt, setIsSuggestingPrompt] = useState(false);
+  const [ideaError, setIdeaError] = useState<string | null>(null);
+  const ideaRequestRef = useRef(false);
 
   // Выбранный подвариант всегда попадает в промпт как основа сцены,
   // а текст из поля Prompt уточняет её.
@@ -325,32 +327,56 @@ const [isUploading, setIsUploading] = useState(false);
   };
 
   const handleGenerateIdea = async () => {
+    if (ideaRequestRef.current || isSuggestingPrompt) return;
+
+    ideaRequestRef.current = true;
     setIsSuggestingPrompt(true);
+    setIdeaError(null);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 30_000);
+
     try {
       const res = await fetch("/api/suggest-prompt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          contentType, 
+        signal: controller.signal,
+        body: JSON.stringify({
+          contentType,
           style,
           productName,
           category: selectedCategory.title,
           shotType: selectedOption.title,
-          shotTypePrompt: selectedOption.prompt
+          shotTypePrompt: selectedOption.prompt,
+          imageUrl: uploadedPublicUrl,
         }),
       });
 
+      const data = (await res.json().catch(() => ({}))) as {
+        prompt?: string;
+        error?: string;
+      };
+
       if (!res.ok) {
-        throw new Error(`Server status: ${res.status}`);
+        throw new Error(data.error || `Server status: ${res.status}`);
       }
 
-      const data = await res.json();
-      if (data && data.prompt) {
+      if (data.prompt) {
         setCustomPrompt(data.prompt);
+      } else {
+        throw new Error("AI Idea returned an empty prompt");
       }
     } catch (err) {
+      const timedOut = err instanceof DOMException && err.name === "AbortError";
+      setIdeaError(
+        timedOut
+          ? "AI Idea timed out. Try again in a moment."
+          : "AI Idea could not generate a prompt. Try again."
+      );
       console.error("Idea generation error:", err);
     } finally {
+      window.clearTimeout(timeoutId);
+      ideaRequestRef.current = false;
       setIsSuggestingPrompt(false);
     }
   };
@@ -808,6 +834,7 @@ const [isUploading, setIsUploading] = useState(false);
           style,
           productName,
           category: selectedCategory.id,
+          contentType,
         }),
       });
 
@@ -1380,6 +1407,9 @@ const [isUploading, setIsUploading] = useState(false);
                     AI Idea
                   </button>
                 </div>
+                {ideaError && (
+                  <p className="text-xs text-amber-300/90">{ideaError}</p>
+                )}
 
                 <div className="grid grid-cols-2 gap-4">
                   {/* ASPECT RATIO */}

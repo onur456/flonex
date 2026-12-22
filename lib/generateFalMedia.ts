@@ -55,11 +55,12 @@ export async function generateImageResponse(
     }
 
     const prompt = pickString(body, "prompt");
-    const imageUrl = pickString(body, "image_url", "imageUrl");
+    const imageUrl = pickString(body, "image_url", "imageUrl", "image");
     const aspectRatio = pickString(body, "aspect_ratio", "aspectRatio");
     const style = pickString(body, "style") || "commercial";
     const productName = pickString(body, "productName", "product_name");
     const category = pickString(body, "category");
+    const contentType = pickString(body, "contentType", "content_type") || "photo";
 
     if (!prompt && !imageUrl) {
       return NextResponse.json(
@@ -78,15 +79,24 @@ export async function generateImageResponse(
         ? `${resolvedPrompt}. Framed in ${aspectRatio} aspect ratio.`
         : resolvedPrompt;
 
+    const cardFidelity =
+      "exact same product from the reference photo, preserve original colors, materials, shape and pattern. macro commercial product photography, ultra sharp focus, realistic reflections, clean studio lighting, rich micro-texture, natural shadows. no borders, no white bars, no letterbox, no text, no watermarks, no collages, no extra UI elements, no floating graphics";
+
+    const finalPrompt =
+      contentType === "card" && !promptWithRatio.includes("exact same product from the reference photo")
+        ? `${promptWithRatio}. ${cardFidelity}`
+        : promptWithRatio;
+
     const input: Record<string, unknown> = {
-      prompt: promptWithRatio,
+      prompt: finalPrompt,
       size: mapAspectRatioToImageSize(aspectRatio),
       output_format: "jpeg",
     };
 
     if (imageUrl) {
       input.image = imageUrl;
-      input.strength = 0.8;
+      // Lower strength keeps the reference product closer. Same model and price.
+      input.strength = 0.4;
     }
 
     console.log("[generate-image] Calling WaveSpeedAI", {
@@ -115,7 +125,7 @@ export async function generateImageResponse(
     const savedGeneration = await saveGenerationRecord({
       originalImageUrl: imageUrl || storedUrl,
       resultImageUrl: storedUrl,
-      prompt: resolvedPrompt,
+      prompt: finalPrompt,
       style,
       productName,
       category,

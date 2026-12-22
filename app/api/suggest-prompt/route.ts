@@ -1,112 +1,147 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
+import {
+  GEMINI_ANALYZE_MODELS,
+  generateGeminiContent,
+} from "@/lib/gemini";
 
-const MODEL = "gemini-3.6-flash";
+export const maxDuration = 30;
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
+function fallbackPrompt(productName: string, shotTypePrompt: string): string {
+  const subject = productName.trim() || "the product from the reference photo";
+  const scene = shotTypePrompt.trim() || "commercial studio product photo";
+  return `${subject}, exact same product from the reference photo, preserve original colors, materials, shape and pattern, ${scene}`;
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+async function loadReferenceImage(
+  imageUrl: string
+): Promise<{ mimeType: string; base64Data: string } | null> {
+  const response = await fetch(imageUrl, { signal: AbortSignal.timeout(8_000) });
+  if (!response.ok) return null;
+
+  const mimeType = response.headers.get("content-type")?.split(";")[0]?.trim() || "";
+  if (!mimeType.startsWith("image/")) return null;
+
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_IMAGE_BYTES) return null;
+
+  return {
+    mimeType,
+    base64Data: Buffer.from(bytes).toString("base64"),
+  };
+}
+
+function readGeminiText(result: unknown): string {
+  const payload = result as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+  };
+  return payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+}
 
 export async function POST(request: Request) {
-  const fallbackIdeas = [
-    "High-end commercial product scene, dramatic studio lighting, minimalist presentation, subtle surface reflections, 8k resolution",
-    "Modern e-commerce setting, ultra-detailed composition, clean soft shadows, professional studio background, perfectly framed",
-    "Aesthetic studio environment, premium lighting setup, sleek surfaces, highly detailed product photography, cinematic depth of field",
-    "Luxury product display, golden hour natural light, organic textures, editorial product layout, photorealistic 8k render",
-    "Vibrant product presentation, sharp focus, dynamic ambient lighting, modern aesthetic, high conversion marketplace layout",
-    "Sleek tech backdrop with neon subtle accents, macro lens focus, professional studio photography, ultra-crisp detail",
-    "Soft pastel studio backdrop, elegant geometric props, soft shadow balance, commercial hero shot, highly detailed",
-    "Industrial concrete pedestal, harsh sunlight with Venetian blind shadows, dramatic contrast, high fashion product shot",
-  ];
-
-  const getRandomFallback = () => {
-    return fallbackIdeas[
-      Math.floor(Math.random() * fallbackIdeas.length)
-    ];
-  };
-
   try {
     const body = await request.json().catch(() => ({}));
 
-    const contentType = body?.contentType || "photo";
-    const style = body?.style || "commercial";
-    const productName = body?.productName || "";
-    const category = body?.category || "";
-    const shotType = body?.shotType || "";
-    const shotTypePrompt = body?.shotTypePrompt || "";
+    const contentType = typeof body?.contentType === "string" ? body.contentType : "photo";
+    const style = typeof body?.style === "string" ? body.style : "commercial";
+    const productName = typeof body?.productName === "string" ? body.productName : "";
+    const category = typeof body?.category === "string" ? body.category : "";
+    const shotType = typeof body?.shotType === "string" ? body.shotType : "";
+    const shotTypePrompt =
+      typeof body?.shotTypePrompt === "string" ? body.shotTypePrompt : "";
+    const imageUrl = typeof body?.imageUrl === "string" ? body.imageUrl.trim() : "";
 
     const apiKey = process.env.GEMINI_API_KEY;
-
     if (!apiKey) {
-      console.warn(
-        "[Gemini API] GEMINI_API_KEY is missing"
-      );
-
+      console.warn("[Gemini API] GEMINI_API_KEY is missing");
       return NextResponse.json({
-        prompt: getRandomFallback(),
+        prompt: fallbackPrompt(productName, shotTypePrompt),
       });
     }
 
-    const ai = new GoogleGenAI({
-      apiKey,
-    });
-
-    const randomSeed = Math.random()
-      .toString(36)
-      .substring(2, 10);
+    const reference =
+      imageUrl && isHttpUrl(imageUrl) ? await loadReferenceImage(imageUrl) : null;
 
     const promptText = `
-You are a creative AI prompt engineer for commercial e-commerce product photography.
+You are writing one English prompt for commercial product photography.
 
-Generate ONE unique, creative, high-converting English prompt for generating a product visual.
+Look at the attached product photo when it is provided. Describe THIS exact product. Do not invent a different item, metal, color, stone, or pattern.
+
+Required product facts, copied from the photo when one is attached:
+- primary material
+- exact body color
+- colors of inlays, inserts, stones, or patterns
+- shape
+- surface texture
+
+If a photo is attached, name only the product visible in that photo. Do not substitute a different metal, color, stone, or pattern. Do not describe a product that is not in the photo.
+If no photo is attached, stay generic and do not invent a specific product design.
 
 Content type: ${contentType}
 Style: ${style}
-${productName ? `Product: ${productName}` : ""}
+${productName ? `Product name hint: ${productName}` : ""}
 ${category ? `Category: ${category}` : ""}
 ${shotType ? `Shot type: ${shotType}` : ""}
 ${shotTypePrompt ? `Shot type means: ${shotTypePrompt}` : ""}
-Random Seed: ${randomSeed}
 
 Instructions:
-- Be highly creative and unique every time.
-- Create a realistic commercial product photography scene.
-- Respect the shot type above: the scene must stay that kind of shot.
-- Include appropriate lighting, composition, background and atmosphere.
-- Make the result suitable for an e-commerce marketplace.
+- Keep the product identical to the reference photo.
+- You may change only the scene, lighting, and camera described by the shot type.
 - Return ONLY the prompt text.
 - Do NOT use quotation marks.
 - Do NOT add introductions or explanations.
-- Keep it under 35 words.
+- Keep it under 70 words so the product facts are not dropped.
 `;
 
-    const interaction = await ai.interactions.create({
-      model: MODEL,
-      input: promptText,
-    });
-
-    const generatedText =
-      interaction.output_text?.trim();
-
-    if (generatedText) {
-      console.log(
-        "Gemini AI Idea generated successfully"
-      );
-
-      return NextResponse.json({
-        prompt: generatedText,
+    const parts: Array<Record<string, unknown>> = [{ text: promptText }];
+    if (reference) {
+      parts.push({
+        inline_data: {
+          mime_type: reference.mimeType,
+          data: reference.base64Data,
+        },
       });
     }
 
+    const { result } = await generateGeminiContent({
+      apiKey,
+      models: GEMINI_ANALYZE_MODELS,
+      attemptsPerModel: 1,
+      body: {
+        contents: [{ parts }],
+        generationConfig: {
+          temperature: 0.4,
+        },
+      },
+    });
+
+    const generatedText = readGeminiText(result);
+    if (generatedText) {
+      return NextResponse.json({ prompt: generatedText });
+    }
+
     return NextResponse.json({
-      prompt: getRandomFallback(),
+      prompt: fallbackPrompt(productName, shotTypePrompt),
     });
   } catch (error) {
     console.error(
       "[Gemini Error Details]:",
-      error instanceof Error
-        ? error.message
-        : error
+      error instanceof Error ? error.message : error
     );
 
-    return NextResponse.json({
-      prompt: getRandomFallback(),
-    });
+    return NextResponse.json(
+      { error: "AI Idea could not generate a prompt. Try again." },
+      { status: 502 }
+    );
   }
 }
