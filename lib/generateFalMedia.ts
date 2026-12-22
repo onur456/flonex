@@ -20,7 +20,9 @@ import {
   buildGenerationPrompt,
   imageStrength,
   resolveShotOption,
+  shotKeepsReferenceImage,
 } from "@/lib/shotPrompt";
+import { describeProductFromPhoto } from "@/lib/describeProduct";
 
 function missingWaveSpeedKeyResponse() {
   console.error("[WaveSpeedAI] WAVESPEED_API_KEY is missing from environment variables");
@@ -79,13 +81,18 @@ export async function generateImageResponse(
       prompt ||
       `Studio product placement, style: ${style}, professional studio lighting, 8k render, photorealistic`;
 
-    const model = imageUrl ? WAVESPEED_IMAGE_TO_IMAGE_MODEL : WAVESPEED_IMAGE_MODEL;
-    const promptWithRatio =
-      aspectRatio && imageUrl
-        ? `${resolvedPrompt}. Framed in ${aspectRatio} aspect ratio.`
-        : resolvedPrompt;
-
     const shotOption = resolveShotOption(category, shotType);
+    const keepReference = Boolean(imageUrl) && shotKeepsReferenceImage(contentType, shotOption);
+    const productDescription = imageUrl ? await describeProductFromPhoto(imageUrl) : null;
+    const promptWithProduct = productDescription
+      ? `Exact product from the photo: ${productDescription}. ${resolvedPrompt}`
+      : resolvedPrompt;
+    const promptWithRatio =
+      aspectRatio
+        ? `${promptWithProduct}. Framed in ${aspectRatio} aspect ratio.`
+        : promptWithProduct;
+
+    const model = keepReference ? WAVESPEED_IMAGE_TO_IMAGE_MODEL : WAVESPEED_IMAGE_MODEL;
     const finalPrompt = buildGenerationPrompt({
       prompt: promptWithRatio,
       categoryId: category,
@@ -101,14 +108,15 @@ export async function generateImageResponse(
       output_format: "jpeg",
     };
 
-    if (imageUrl) {
+    if (keepReference && imageUrl) {
       input.image = imageUrl;
       input.strength = imageStrength(contentType, shotOption);
     }
 
     console.log("[generate-image] Calling WaveSpeedAI", {
       model,
-      hasImage: Boolean(imageUrl),
+      hasImage: keepReference,
+      shotType: shotType || null,
       aspectRatio: aspectRatio || "3:4",
     });
 
@@ -177,19 +185,61 @@ export async function generateVideoResponse(
       );
     }
 
+    const shotOption = resolveShotOption(category, shotType);
+    const keepReference = shotKeepsReferenceImage("video", shotOption);
+    const productDescription = await describeProductFromPhoto(imageUrl);
     const resolvedPrompt = buildGenerationPrompt({
-      prompt:
+      prompt: [
+        productDescription ? `Exact product from the photo: ${productDescription}.` : "",
         prompt ||
-        "Subtle cinematic product motion, professional lighting, the product stays clearly visible, smooth camera movement",
+          "Subtle cinematic product motion, professional lighting, the product stays clearly visible, smooth camera movement",
+      ]
+        .filter(Boolean)
+        .join(" "),
       categoryId: category,
       shotType,
       imageUrl,
       medium: "video",
     });
 
+    let videoSourceUrl = imageUrl;
+    if (!keepReference) {
+      const stillPrompt = buildGenerationPrompt({
+        prompt: [
+          productDescription ? `Exact product from the photo: ${productDescription}.` : "",
+          prompt || "Commercial product photo of the requested shot",
+        ]
+          .filter(Boolean)
+          .join(" "),
+        categoryId: category,
+        shotType,
+        imageUrl,
+        medium: "photo",
+      });
+      const stillResult = await runWaveSpeedModel(
+        WAVESPEED_IMAGE_MODEL,
+        {
+          prompt: stillPrompt,
+          size: "768*1024",
+          output_format: "jpeg",
+        },
+        { timeoutMs: 90_000 }
+      );
+      const stillUrl = extractImageUrl(stillResult);
+      if (!stillUrl) {
+        return NextResponse.json(
+          { error: "WaveSpeedAI did not return the shot image for the video" },
+          { status: 500 }
+        );
+      }
+      videoSourceUrl = stillUrl;
+    }
+
     console.log("[generate-video] Calling WaveSpeedAI", {
       model: WAVESPEED_VIDEO_MODEL,
       hasImage: true,
+      shotType: shotType || null,
+      generatedStill: !keepReference,
       duration: WAVESPEED_VIDEO_DURATION_SECONDS,
     });
 
@@ -197,11 +247,11 @@ export async function generateVideoResponse(
       WAVESPEED_VIDEO_MODEL,
       {
         prompt: resolvedPrompt,
-        image: imageUrl,
+        image: videoSourceUrl,
         duration: WAVESPEED_VIDEO_DURATION_SECONDS,
       },
       {
-        timeoutMs: 240_000,
+        timeoutMs: keepReference ? 240_000 : 180_000,
       }
     );
 

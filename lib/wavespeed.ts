@@ -1,8 +1,8 @@
 const WAVESPEED_BASE_URL = "https://api.wavespeed.ai/api/v3";
 
 export const WAVESPEED_IMAGE_MODEL = "wavespeed-ai/z-image/turbo";
-/** Z-Image Turbo accepts an optional reference `image`, so photo edits use the same model. */
-export const WAVESPEED_IMAGE_TO_IMAGE_MODEL = WAVESPEED_IMAGE_MODEL;
+/** Same Z-Image Turbo family, dedicated image-to-image endpoint. Same $0.005 price. */
+export const WAVESPEED_IMAGE_TO_IMAGE_MODEL = "wavespeed-ai/z-image-turbo/image-to-image";
 /** Published Wan 3.0 image-to-video slug. Change this if WaveSpeed renames the model. */
 export const WAVESPEED_VIDEO_MODEL = "alibaba/wan-3.0/image-to-video";
 export const WAVESPEED_3D_MODEL = "wavespeed-ai/trellis-2/image-to-3d";

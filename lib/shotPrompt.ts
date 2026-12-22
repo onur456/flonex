@@ -23,8 +23,19 @@ export function isDetailShot(option: CategoryOption | undefined): boolean {
 }
 
 export function imageStrength(contentType: string, option: CategoryOption | undefined): number {
-  if (contentType === "card" || isDetailShot(option)) return 0.5;
-  return 0.78;
+  if (contentType === "card" || isDetailShot(option)) return 0.45;
+  return 0.55;
+}
+
+/** Flat, catalog, detail, and card shots can stay close to the uploaded photo. Every other shot needs a new scene. */
+export function shotKeepsReferenceImage(
+  contentType: string | undefined,
+  option: CategoryOption | undefined
+): boolean {
+  if (contentType === "card") return true;
+  if (!option) return true;
+  if (isDetailShot(option)) return true;
+  return /flat_lay|props_flat_lay|packaging|clean_studio|studio_isolated/.test(option.id);
 }
 
 export function buildGenerationPrompt(input: {
@@ -63,6 +74,12 @@ export function buildGenerationPrompt(input: {
         "Animate this same product. Keep it recognizable in every frame. Do not replace it with a different item."
       );
     }
+  }
+
+  if (option && !shotKeepsReferenceImage(input.contentType, option)) {
+    parts.push(
+      "This shot needs a new scene. Do not show the product lying flat on a plain white background. Do not copy the layout of a catalog packshot."
+    );
   }
 
   if (option && /worn|wearing/.test(shotText(option))) {
