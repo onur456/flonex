@@ -1,19 +1,18 @@
 import { NextResponse } from "next/server";
 import { withSettledCharge } from "@/lib/billing";
+import { asJsonRecord, pickString } from "@/lib/fal";
 import {
-  FAL_3D_MODEL,
-  FalRequestError,
-  asJsonRecord,
+  WAVESPEED_3D_MODEL,
+  WaveSpeedRequestError,
   extractModelUrl,
-  getFalKey,
-  pickString,
-  runFalModel,
-} from "@/lib/fal";
+  getWaveSpeedKey,
+  runWaveSpeedModel,
+} from "@/lib/wavespeed";
 import { saveGenerationRecord } from "@/lib/saveGeneratedImage";
 import { saveGlbToStorage } from "@/lib/save3dModel";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 function isHttpUrl(value: string): boolean {
   try {
@@ -25,14 +24,14 @@ function isHttpUrl(value: string): boolean {
 }
 
 /**
- * Image → 3D через Fal.ai TripoSR. GLB сразу кладём в `3d-models`, чтобы
- * просмотрщик не зависел от короткоживущих ссылок Fal.
+ * Image → 3D через WaveSpeedAI Trellis 2. GLB сразу кладём в `3d-models`, чтобы
+ * просмотрщик не зависел от короткоживущих ссылок WaveSpeed.
  */
 export async function POST(request: Request) {
   try {
-    if (!getFalKey()) {
+    if (!getWaveSpeedKey()) {
       return NextResponse.json(
-        { error: "FAL_KEY API key is missing from .env.local" },
+        { error: "WAVESPEED_API_KEY API key is missing from .env.local" },
         { status: 500 }
       );
     }
@@ -49,31 +48,28 @@ export async function POST(request: Request) {
 
     return withSettledCharge(request, "GENERATION_3D", async (auth) => {
       try {
-      console.log("[generate-3d] Calling Fal.ai", { model: FAL_3D_MODEL });
+      console.log("[generate-3d] Calling WaveSpeedAI", { model: WAVESPEED_3D_MODEL });
 
-      const result = await runFalModel(
-        FAL_3D_MODEL,
+      const result = await runWaveSpeedModel(
+        WAVESPEED_3D_MODEL,
         {
-          image_url: imageUrl,
-          output_format: "glb",
-          do_remove_background: true,
-          foreground_ratio: 0.9,
-          mc_resolution: 256,
+          image: imageUrl,
+          remove_background: true,
         },
-        { timeoutMs: 90_000, pollMs: 1_500 }
+        { timeoutMs: 240_000 }
       );
 
-      const falModelUrl = extractModelUrl(result);
+      const generatedModelUrl = extractModelUrl(result);
 
-      if (!falModelUrl) {
-        console.error("[generate-3d] Fal.ai did not return model_mesh.url:", result);
+      if (!generatedModelUrl) {
+        console.error("[generate-3d] WaveSpeedAI did not return an output URL:", result);
         return NextResponse.json(
-          { error: "Fal.ai did not return a 3D model (model_mesh.url)" },
+          { error: "WaveSpeedAI did not return a 3D model" },
           { status: 500 }
         );
       }
 
-      const storedUrl = (await saveGlbToStorage(falModelUrl)) || falModelUrl;
+      const storedUrl = (await saveGlbToStorage(generatedModelUrl)) || generatedModelUrl;
       const productName = pickString(body, "productName", "product_name");
 
       const savedGeneration = await saveGenerationRecord({
@@ -93,16 +89,16 @@ export async function POST(request: Request) {
         generation: savedGeneration,
       });
       } catch (error) {
-        if (error instanceof FalRequestError) {
-          console.error("[generate-3d] Fal.ai error:", error.message, error.payload);
+        if (error instanceof WaveSpeedRequestError) {
+          console.error("[generate-3d] WaveSpeedAI error:", error.message, error.payload);
           return NextResponse.json({ error: error.message }, { status: error.status || 500 });
         }
         throw error;
       }
     });
   } catch (error) {
-    if (error instanceof FalRequestError) {
-      console.error("[generate-3d] Fal.ai error:", error.message, error.payload);
+    if (error instanceof WaveSpeedRequestError) {
+      console.error("[generate-3d] WaveSpeedAI error:", error.message, error.payload);
       return NextResponse.json(
         { error: error.message },
         { status: error.status || 500 }
