@@ -21,7 +21,7 @@ function readGeminiText(result: unknown): string {
   return payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
 }
 
-export async function describeProductFromPhoto(imageUrl: string): Promise<string | null> {
+async function describeProductFromPhotoInner(imageUrl: string): Promise<string | null> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || !isHttpUrl(imageUrl)) return null;
 
@@ -65,4 +65,13 @@ export async function describeProductFromPhoto(imageUrl: string): Promise<string
     console.error("[describe-product] Failed:", error instanceof Error ? error.message : error);
     return null;
   }
+}
+
+export async function describeProductFromPhoto(imageUrl: string): Promise<string | null> {
+  return Promise.race([
+    describeProductFromPhotoInner(imageUrl),
+    new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), 15_000);
+    }),
+  ]);
 }

@@ -223,7 +223,7 @@ export async function generateVideoResponse(
           size: "768*1024",
           output_format: "jpeg",
         },
-        { timeoutMs: 90_000 }
+        { timeoutMs: 60_000 }
       );
       const stillUrl = extractImageUrl(stillResult);
       if (!stillUrl) {
@@ -251,7 +251,7 @@ export async function generateVideoResponse(
         duration: WAVESPEED_VIDEO_DURATION_SECONDS,
       },
       {
-        timeoutMs: keepReference ? 240_000 : 180_000,
+        timeoutMs: keepReference ? 240_000 : 200_000,
       }
     );
 
