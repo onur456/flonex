@@ -1194,7 +1194,8 @@ const [isUploading, setIsUploading] = useState(false);
           <div className={contentType === "3d" ? "" : "hidden"}>
             <ImageTo3DTab
               latestImageUrl={
-                generatedImage && !generatedIsVideo ? generatedImage : null
+                uploadedPublicUrl ||
+                (generatedImage && !generatedIsVideo ? generatedImage : null)
               }
               productName={productName}
               credits={credits ?? 0}

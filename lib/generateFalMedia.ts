@@ -16,6 +16,11 @@ import {
   saveGeneratedImageToStorage,
   saveGenerationRecord,
 } from "@/lib/saveGeneratedImage";
+import {
+  buildGenerationPrompt,
+  imageStrength,
+  resolveShotOption,
+} from "@/lib/shotPrompt";
 
 function missingWaveSpeedKeyResponse() {
   console.error("[WaveSpeedAI] WAVESPEED_API_KEY is missing from environment variables");
@@ -80,36 +85,15 @@ export async function generateImageResponse(
         ? `${resolvedPrompt}. Framed in ${aspectRatio} aspect ratio.`
         : resolvedPrompt;
 
-    const cardFidelity =
-      "exact same product from the reference photo, preserve original colors, materials, shape and pattern. macro commercial product photography, ultra sharp focus, realistic reflections, clean studio lighting, rich micro-texture, natural shadows. no borders, no white bars, no letterbox, no text, no watermarks, no collages, no extra UI elements, no floating graphics";
-
-    const detailShots = new Set([
-      "fabric_detail",
-      "macro",
-      "detail_macro",
-      "material_detail",
-      "texture_swatch",
-    ]);
-    const wornShots = new Set(["on_model", "worn"]);
-
-    const referenceInstruction = imageUrl
-      ? "The reference photo shows the product only. Create a new photograph for the requested shot. Keep this exact product: same colors, materials, shape and pattern. Do not return a cropped copy of the reference photo."
-      : "";
-    const wornInstruction = wornShots.has(shotType)
-      ? "A real person must be visibly wearing the product. Show the garment on the body, not laid flat."
-      : "";
-    const framingInstruction = detailShots.has(shotType)
-      ? ""
-      : "Show the entire product in frame, uncropped.";
-
-    const shotPrompt = [promptWithRatio, referenceInstruction, wornInstruction, framingInstruction]
-      .filter(Boolean)
-      .join(" ");
-
-    const finalPrompt =
-      contentType === "card" && !shotPrompt.includes("exact same product from the reference photo")
-        ? `${shotPrompt}. ${cardFidelity}`
-        : shotPrompt;
+    const shotOption = resolveShotOption(category, shotType);
+    const finalPrompt = buildGenerationPrompt({
+      prompt: promptWithRatio,
+      categoryId: category,
+      shotType,
+      contentType,
+      imageUrl,
+      medium: "photo",
+    });
 
     const input: Record<string, unknown> = {
       prompt: finalPrompt,
@@ -119,10 +103,7 @@ export async function generateImageResponse(
 
     if (imageUrl) {
       input.image = imageUrl;
-      // Higher strength lets the shot change the scene. Same model and price.
-      // Detail and card shots stay closer to the reference photo.
-      input.strength =
-        contentType === "card" || detailShots.has(shotType) ? 0.5 : 0.78;
+      input.strength = imageStrength(contentType, shotOption);
     }
 
     console.log("[generate-image] Calling WaveSpeedAI", {
@@ -183,10 +164,11 @@ export async function generateVideoResponse(
     }
 
     const prompt = pickString(body, "prompt");
-    const imageUrl = pickString(body, "image_url", "imageUrl");
+    const imageUrl = pickString(body, "image_url", "imageUrl", "image");
     const style = pickString(body, "style") || "commercial";
     const productName = pickString(body, "productName", "product_name");
     const category = pickString(body, "category");
+    const shotType = pickString(body, "shotType", "shot_type");
 
     if (!imageUrl) {
       return NextResponse.json(
@@ -195,9 +177,15 @@ export async function generateVideoResponse(
       );
     }
 
-    const resolvedPrompt =
-      prompt ||
-      "Subtle cinematic product motion, professional lighting, the product stays clearly visible, smooth camera movement";
+    const resolvedPrompt = buildGenerationPrompt({
+      prompt:
+        prompt ||
+        "Subtle cinematic product motion, professional lighting, the product stays clearly visible, smooth camera movement",
+      categoryId: category,
+      shotType,
+      imageUrl,
+      medium: "video",
+    });
 
     console.log("[generate-video] Calling WaveSpeedAI", {
       model: WAVESPEED_VIDEO_MODEL,

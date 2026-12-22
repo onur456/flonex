@@ -96,8 +96,9 @@ ${shotTypePrompt ? `Shot type means: ${shotTypePrompt}` : ""}
 
 Instructions:
 - Keep the product identical to the reference photo.
-- The shot type must be obvious in the final image. If the shot is On model or Worn on model, a person must be wearing the product.
-- You may change the scene, lighting, and camera described by the shot type. Do not copy the reference photo's flat lay or crop unless the shot asks for that.
+- The selected shot type must be obvious in the final result, for this category and for photo, card, or video.
+- Follow the shot type meaning exactly. If that shot shows the product worn, held, served, opened, poured, or placed in a scene, the prompt must say so.
+- You may change the scene, lighting, and camera described by the shot type. Do not copy the reference photo's framing unless the shot asks for that.
 - Return ONLY the prompt text.
 - Do NOT use quotation marks.
 - Do NOT add introductions or explanations.

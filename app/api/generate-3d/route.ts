@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }
 
     const body = asJsonRecord(await request.json().catch(() => ({})));
-    const imageUrl = pickString(body, "imageUrl", "image_url");
+    const imageUrl = pickString(body, "imageUrl", "image_url", "image");
 
     if (!imageUrl || !isHttpUrl(imageUrl)) {
       return NextResponse.json(
