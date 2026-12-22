@@ -61,6 +61,7 @@ export async function generateImageResponse(
     const productName = pickString(body, "productName", "product_name");
     const category = pickString(body, "category");
     const contentType = pickString(body, "contentType", "content_type") || "photo";
+    const shotType = pickString(body, "shotType", "shot_type") || "";
 
     if (!prompt && !imageUrl) {
       return NextResponse.json(
@@ -82,10 +83,33 @@ export async function generateImageResponse(
     const cardFidelity =
       "exact same product from the reference photo, preserve original colors, materials, shape and pattern. macro commercial product photography, ultra sharp focus, realistic reflections, clean studio lighting, rich micro-texture, natural shadows. no borders, no white bars, no letterbox, no text, no watermarks, no collages, no extra UI elements, no floating graphics";
 
+    const detailShots = new Set([
+      "fabric_detail",
+      "macro",
+      "detail_macro",
+      "material_detail",
+      "texture_swatch",
+    ]);
+    const wornShots = new Set(["on_model", "worn"]);
+
+    const referenceInstruction = imageUrl
+      ? "The reference photo shows the product only. Create a new photograph for the requested shot. Keep this exact product: same colors, materials, shape and pattern. Do not return a cropped copy of the reference photo."
+      : "";
+    const wornInstruction = wornShots.has(shotType)
+      ? "A real person must be visibly wearing the product. Show the garment on the body, not laid flat."
+      : "";
+    const framingInstruction = detailShots.has(shotType)
+      ? ""
+      : "Show the entire product in frame, uncropped.";
+
+    const shotPrompt = [promptWithRatio, referenceInstruction, wornInstruction, framingInstruction]
+      .filter(Boolean)
+      .join(" ");
+
     const finalPrompt =
-      contentType === "card" && !promptWithRatio.includes("exact same product from the reference photo")
-        ? `${promptWithRatio}. ${cardFidelity}`
-        : promptWithRatio;
+      contentType === "card" && !shotPrompt.includes("exact same product from the reference photo")
+        ? `${shotPrompt}. ${cardFidelity}`
+        : shotPrompt;
 
     const input: Record<string, unknown> = {
       prompt: finalPrompt,
@@ -95,8 +119,10 @@ export async function generateImageResponse(
 
     if (imageUrl) {
       input.image = imageUrl;
-      // Lower strength keeps the reference product closer. Same model and price.
-      input.strength = 0.4;
+      // Higher strength lets the shot change the scene. Same model and price.
+      // Detail and card shots stay closer to the reference photo.
+      input.strength =
+        contentType === "card" || detailShots.has(shotType) ? 0.5 : 0.78;
     }
 
     console.log("[generate-image] Calling WaveSpeedAI", {

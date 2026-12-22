@@ -317,13 +317,13 @@ const [isUploading, setIsUploading] = useState(false);
   // Выбранный подвариант всегда попадает в промпт как основа сцены,
   // а текст из поля Prompt уточняет её.
   const buildPrompt = () => {
-    const subject = productName.trim() || "product";
-    const scene = `${subject} ${selectedOption.prompt}`;
+    const subject = productName.trim() || "the product";
+    const scene = `${selectedOption.title}: ${subject}, ${selectedOption.prompt}`;
     const extra = customPrompt.trim();
 
     return extra
       ? `${scene}. ${extra}`
-      : `${scene}, commercial ${style} style, professional studio lighting, photorealistic 8k render`;
+      : `${scene}. Commercial ${style} style, professional studio lighting, photorealistic.`;
   };
 
   const handleGenerateIdea = async () => {
@@ -835,6 +835,7 @@ const [isUploading, setIsUploading] = useState(false);
           productName,
           category: selectedCategory.id,
           contentType,
+          shotType: selectedOption.id,
         }),
       });
 
@@ -1528,7 +1529,7 @@ const [isUploading, setIsUploading] = useState(false);
                         className="w-full h-full object-contain bg-black"
                       />
                     ) : (
-                      <img src={generatedImage} alt="Generated Visual" className="w-full h-full object-cover" />
+                      <img src={generatedImage} alt="Generated Visual" className="w-full h-full object-contain bg-slate-950" />
                     )}
                   </div>
                   <button
